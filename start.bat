@@ -1,3 +1,3 @@
 @echo off
-set JAVA_HOME=C:\jdk1.8.0_131
+set JAVA_HOME=C:\Program Files\Java\jdk-17
 ./mvnw spring-boot:run
