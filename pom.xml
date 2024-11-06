@@ -1,11 +1,16 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<<<<<<< HEAD
 <project xmlns="http://maven.apache.org/POM/4.0.0"
 	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+=======
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+>>>>>>> 31987782f122c2188dd22d36b9895cdcfd7af50c
 	xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
 	<modelVersion>4.0.0</modelVersion>
 	<parent>
 		<groupId>org.springframework.boot</groupId>
 		<artifactId>spring-boot-starter-parent</artifactId>
+<<<<<<< HEAD
 		<version>2.7.6</version>
 		<relativePath />
 	</parent>
@@ -29,6 +34,31 @@
 	</scm>
 	<properties>
 		<java.version>8</java.version>
+=======
+		<version>3.3.5</version>
+		<relativePath/> <!-- lookup parent from repository -->
+	</parent>
+	<groupId>com.pinpype</groupId>
+	<artifactId>batman</artifactId>
+	<version>0.0.1-SNAPSHOT</version>
+	<name>batman</name>
+	<description>for batman</description>
+	<url/>
+	<licenses>
+		<license/>
+	</licenses>
+	<developers>
+		<developer/>
+	</developers>
+	<scm>
+		<connection/>
+		<developerConnection/>
+		<tag/>
+		<url/>
+	</scm>
+	<properties>
+		<java.version>17</java.version>
+>>>>>>> 31987782f122c2188dd22d36b9895cdcfd7af50c
 	</properties>
 	<dependencies>
 		<dependency>
@@ -45,6 +75,7 @@
 		</dependency>
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
+<<<<<<< HEAD
 			<artifactId>spring-boot-starter-test</artifactId>
 			<scope>test</scope>
 		</dependency>
@@ -52,6 +83,15 @@
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-devtools</artifactId>
 			<optional>true</optional>
+=======
+			<artifactId>spring-boot-devtools</artifactId>
+			<optional>true</optional>
+		</dependency>
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-test</artifactId>
+			<scope>test</scope>
+>>>>>>> 31987782f122c2188dd22d36b9895cdcfd7af50c
 		</dependency>
 		<dependency>
 			<groupId>org.springframework.security</groupId>
@@ -72,6 +112,14 @@
 			<artifactId>mariadb-java-client</artifactId>
 			<version>3.4.1</version>
 		</dependency>
+<<<<<<< HEAD
+=======
+		<dependency>
+			<groupId>org.bouncycastle</groupId>
+			<artifactId>bcprov-jdk18on</artifactId>
+			<version>1.78.1</version>
+		</dependency>
+>>>>>>> 31987782f122c2188dd22d36b9895cdcfd7af50c
 	</dependencies>
 
 	<build>
@@ -83,4 +131,8 @@
 		</plugins>
 	</build>
 
+<<<<<<< HEAD
 </project>
+=======
+</project>
+>>>>>>> 31987782f122c2188dd22d36b9895cdcfd7af50c

@@ -1,9 +1,40 @@
 {
   "properties": [
     {
+<<<<<<< HEAD
       "name": "api-prefix",
       "type": "java.lang.String",
       "description": "A description for 'api-prefix'"
+=======
+      "name": "secret-key.auth-token",
+      "type": "java.lang.String",
+      "description": "A description for 'secret-key.auth-token'"
+    },
+    {
+      "name": "secret-key.refresh-token",
+      "type": "java.lang.String",
+      "description": "A description for 'secret-key.refresh-token'"
+    },
+    {
+      "name": "api-prefix",
+      "type": "java.lang.String",
+      "description": "A description for 'api-prefix'"
+    },
+    {
+      "name": "payment-token",
+      "type": "java.lang.String",
+      "description": "A description for 'payment-token'"
+    },
+    {
+      "name": "upload-image-path",
+      "type": "java.lang.String",
+      "description": "A description for 'upload-image-path'"
+    },
+    {
+      "name": "upload-file-path",
+      "type": "java.lang.String",
+      "description": "A description for 'upload-file-path'"
+>>>>>>> 31987782f122c2188dd22d36b9895cdcfd7af50c
     }
   ]
 }
