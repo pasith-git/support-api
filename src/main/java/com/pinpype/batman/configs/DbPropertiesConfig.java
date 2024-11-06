@@ -9,7 +9,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 
 @Configuration
-@PropertySource("classpath:db.properties")
+@PropertySource("db.properties")
 @Getter
 @NoArgsConstructor
 @AllArgsConstructor

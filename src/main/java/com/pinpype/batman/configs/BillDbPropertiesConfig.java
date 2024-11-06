@@ -9,26 +9,26 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 
 @Configuration
-@PropertySource("classpath:bp.properties")
+@PropertySource("bp.properties")
 @Getter
 @NoArgsConstructor
 @AllArgsConstructor
 public class BillDbPropertiesConfig {
-    @Value("${db.jdbc.url}")
+    @Value("${bp.db.jdbc.url}")
     private String dbJdbcUrl;
 
-    @Value("${db.host}")
+    @Value("${bp.db.host}")
     private String dbHost;
 
-    @Value("${db.port}")
+    @Value("${bp.db.port}")
     private String dbPort;
 
-    @Value("${db.user}")
+    @Value("${bp.db.user}")
     private String dbUser;
 
-    @Value("${db.password}")
+    @Value("${bp.db.password}")
     private String dbPassword;
 
-    @Value("${db.name}")
+    @Value("${bp.db.name}")
     private String dbName;
 }

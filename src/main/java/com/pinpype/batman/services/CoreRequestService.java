@@ -12,6 +12,7 @@ import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -19,12 +20,18 @@ import org.springframework.security.crypto.argon2.Argon2PasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
+import com.pinpype.batman.builders.QueryBuilder;
+import com.pinpype.batman.builders.QueryStringBuilder;
 import com.pinpype.batman.connectors.HikariConnector;
 import com.pinpype.batman.dto.CreateUserDto;
 import com.pinpype.batman.dto.UpdateUserDto;
 import com.pinpype.batman.exceptions.HttpException;
 import com.pinpype.batman.helpers.DateHelper;
 import com.pinpype.batman.helpers.MessageHelper;
+import com.pinpype.batman.helpers.ModelField;
+import com.pinpype.batman.helpers.query.DataFilter;
+import com.pinpype.batman.helpers.query.DataFilterQuery;
+import com.pinpype.batman.helpers.query.DataTypeFilter;
 import com.pinpype.batman.models.CoreRequest;
 import com.pinpype.batman.models.User;
 import com.zaxxer.hikari.HikariDataSource;
@@ -58,16 +65,47 @@ public class CoreRequestService {
         coreRequest.setServerIp(serverIp);
     }
 
-    public List<Map<String, Object>> getAll() throws Exception {
+    public List<Map<String, Object>> getAll(List<DataFilter> dataFilters) throws Exception {
         List<Map<String, Object>> data = new ArrayList<>();
         HikariDataSource dataSource = hikariConnector.connectBillDb();
-        String sql = "SELECT * FROM tb_core_request";
+
+        String[] coreRequestColumns = List
+                .of(ModelField.coreRequestFields)
+                .toArray(String[]::new);
+
+        String queryCoreRequestColumns = new QueryStringBuilder().setPrefix("tcr").setColumn(coreRequestColumns)
+                .getQueryColumns();
+
+        QueryBuilder queryBuilder = new QueryBuilder();
+
+        String resultColumns = String.join(", ",
+                List.of(queryCoreRequestColumns).stream()
+                        .filter(value -> !value.isEmpty()).collect(Collectors.toList()));
+
+        queryBuilder
+                .select(String.format(
+                        "%s",
+                        resultColumns))
+                .from("tb_core_request tcr");
+
+        DataFilterQuery dataFilterQuery = new DataFilterQuery();
+
+        dataFilterQuery.filter(dataFilters, queryBuilder);
+
         try (Connection connection = dataSource.getConnection();
-                PreparedStatement preparedStatement = connection.prepareStatement(sql)) {
+                PreparedStatement preparedStatement = connection.prepareStatement(queryBuilder.build())) {
+
+            int i = 1;
+            for (Map.Entry<String, Object> entry : dataFilterQuery.parameterList.entrySet()) {
+                Object value = entry.getValue();
+                preparedStatement.setObject(i, value);
+                i++;
+            }
+
             try (ResultSet resultSet = preparedStatement.executeQuery()) {
                 while (resultSet.next()) {
                     CoreRequest item = new CoreRequest();
-                    mapResultSetToCoreRequestModel(item, resultSet, "");
+                    mapResultSetToCoreRequestModel(item, resultSet, "tcr.");
                     data.add(item.getDynamicProperties());
                 }
             } catch (Exception e) {

@@ -35,6 +35,7 @@ public class HikariConnector {
     @Primary
     public HikariDataSource connectBillDb() {
         HikariConfig config = new HikariConfig();
+        System.out.println(billDbPropertiesConfig.getDbJdbcUrl());
         config.setJdbcUrl(billDbPropertiesConfig.getDbJdbcUrl());
         config.setUsername(billDbPropertiesConfig.getDbUser());
         config.setPassword(billDbPropertiesConfig.getDbPassword());

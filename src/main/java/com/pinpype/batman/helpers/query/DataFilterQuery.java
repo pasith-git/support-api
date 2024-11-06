@@ -5,12 +5,12 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
-import com.pinpype.batman.helpers.QueryBuilder;
+import com.pinpype.batman.builders.QueryBuilder;
 
 public class DataFilterQuery {
     public Map<String, Object> parameterList = new HashMap<>();
 
-    public void filter(List<DataFilter> filters, QueryBuilder builder, Boolean isPrepareStatement) {
+    public void filter(List<DataFilter> filters, QueryBuilder builder) {
         for (int i = 0; i < filters.size(); i++) {
             final int index = i;
             DataFilter filter = filters.get(i);

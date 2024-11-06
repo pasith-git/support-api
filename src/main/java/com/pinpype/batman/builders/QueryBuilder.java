@@ -1,4 +1,4 @@
-package com.pinpype.batman.helpers;
+package com.pinpype.batman.builders;
 
 import java.util.List;
 import java.util.ArrayList;
