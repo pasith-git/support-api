@@ -32,65 +32,65 @@ import org.springframework.web.bind.annotation.PutMapping;
 @Validated
 public class UserController {
 
-    @Autowired
-    private UserService userService;
+        @Autowired
+        private UserService userService;
 
-    @GetMapping
-    public ResponseEntity<Map<String, Object>> getUser(HttpServletRequest request, HttpServletResponse response,
-            @Valid @RequestBody CreateUserDto createDto) throws Exception {
+        @GetMapping
+        public ResponseEntity<Map<String, Object>> getAll(HttpServletRequest request, HttpServletResponse response)
+                        throws Exception {
 
-        List<Map<String, Object>> users = this.userService.getUsers();
+                List<Map<String, Object>> users = this.userService.getUsers();
 
-        return ResponseEntity.status(HttpStatus.OK).body(new ResponseBuilder()
-                .setTimestamp()
-                .setMethod(request.getMethod())
-                .setPath(request.getRequestURI())
-                .setStatus(HttpStatus.OK)
-                .setData(users)
-                .getResponse());
-    }
+                return ResponseEntity.status(HttpStatus.OK).body(new ResponseBuilder()
+                                .setTimestamp()
+                                .setMethod(request.getMethod())
+                                .setPath(request.getRequestURI())
+                                .setStatus(HttpStatus.OK)
+                                .setData(users)
+                                .getResponse());
+        }
 
-    @PostMapping
-    public ResponseEntity<Map<String, Object>> createUser(HttpServletRequest request, HttpServletResponse response,
-            @Valid @RequestBody CreateUserDto createDto) throws Exception {
+        @PostMapping
+        public ResponseEntity<Map<String, Object>> createOne(HttpServletRequest request, HttpServletResponse response,
+                        @Valid @RequestBody CreateUserDto createDto) throws Exception {
 
-        User createdUser = this.userService.createUser(createDto);
+                User createdUser = this.userService.createUser(createDto);
 
-        return ResponseEntity.status(HttpStatus.OK).body(new ResponseBuilder()
-                .setTimestamp()
-                .setMethod(request.getMethod())
-                .setPath(request.getRequestURI())
-                .setStatus(HttpStatus.OK)
-                .setMessage(MessageHelper.CREATED_SUCCESSFULLY)
-                .setData(createdUser.getDynamicProperties())
-                .getResponse());
-    }
+                return ResponseEntity.status(HttpStatus.OK).body(new ResponseBuilder()
+                                .setTimestamp()
+                                .setMethod(request.getMethod())
+                                .setPath(request.getRequestURI())
+                                .setStatus(HttpStatus.OK)
+                                .setMessage(MessageHelper.CREATED_SUCCESSFULLY)
+                                .setData(createdUser.getDynamicProperties())
+                                .getResponse());
+        }
 
-    @PutMapping("/{id}")
-    public ResponseEntity<Map<String, Object>> updateUser(HttpServletRequest request, @PathVariable Long id,
-            @RequestBody UpdateUserDto updateUserDto) throws Exception {
-        User user = userService.updateUser(id, updateUserDto);
-        return ResponseEntity.status(HttpStatus.OK).body(new ResponseBuilder()
-                .setMethod(request.getMethod())
-                .setPath(request.getRequestURI())
-                .setStatus(HttpStatus.OK)
-                .setMessage(MessageHelper.UPDATED_SUCCESSFULLY)
-                .setData(user.getDynamicProperties())
-                .getResponse());
-    }
+        @PutMapping("/{id}")
+        public ResponseEntity<Map<String, Object>> updateOne(HttpServletRequest request, @PathVariable Long id,
+                        @RequestBody UpdateUserDto updateUserDto) throws Exception {
+                User user = userService.updateUser(id, updateUserDto);
+                return ResponseEntity.status(HttpStatus.OK).body(new ResponseBuilder()
+                                .setMethod(request.getMethod())
+                                .setPath(request.getRequestURI())
+                                .setStatus(HttpStatus.OK)
+                                .setMessage(MessageHelper.UPDATED_SUCCESSFULLY)
+                                .setData(user.getDynamicProperties())
+                                .getResponse());
+        }
 
-    @DeleteMapping("/{id}/forever")
-    public ResponseEntity<Map<String, Object>> deleteUserForever(HttpServletRequest request, @PathVariable Long id)
-            throws Exception {
+        @DeleteMapping("/{id}/forever")
+        public ResponseEntity<Map<String, Object>> deleteForever(HttpServletRequest request, @PathVariable Long id)
+                        throws Exception {
 
-        User user = userService.deleteUser(id);
-        return ResponseEntity.status(HttpStatus.OK).body(new ResponseBuilder()
-                .setMethod(request.getMethod())
-                .setPath(request.getRequestURI())
-                .setStatus(HttpStatus.OK)
-                .setMessage(MessageHelper.DELETED_SUCCESSFULLY)
-                .setData(user.getDynamicProperties())
-                .getResponse());
-    }
+                User user = userService.deleteUser(id);
+                return ResponseEntity.status(HttpStatus.OK).body(new ResponseBuilder()
+                                .setMethod(request.getMethod())
+                                .setPath(request.getRequestURI())
+                                .setStatus(HttpStatus.OK)
+                                .setMessage(MessageHelper.DELETED_SUCCESSFULLY)
+                                .setData(user.getDynamicProperties())
+                                .getResponse());
+        }
 
 }

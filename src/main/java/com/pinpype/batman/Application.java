@@ -1,4 +1,4 @@
-package com.example.demo;
+package com.pinpype.batman;
 
 import java.util.TimeZone;
 
@@ -37,5 +37,4 @@ public class Application {
 	public void init() {
 		TimeZone.setDefault(TimeZone.getTimeZone("UTC"));
 	}
-
 }

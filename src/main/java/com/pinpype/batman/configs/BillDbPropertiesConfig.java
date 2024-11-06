@@ -1,4 +1,4 @@
-package com.example.demo.configs;
+package com.pinpype.batman.configs;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Configuration;
@@ -9,12 +9,11 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 
 @Configuration
-@PropertySource("classpath:db.properties")
+@PropertySource("classpath:bp.properties")
 @Getter
 @NoArgsConstructor
 @AllArgsConstructor
-public class DbPropertiesConfig {
-
+public class BillDbPropertiesConfig {
     @Value("${db.jdbc.url}")
     private String dbJdbcUrl;
 
@@ -32,5 +31,4 @@ public class DbPropertiesConfig {
 
     @Value("${db.name}")
     private String dbName;
-
 }

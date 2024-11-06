@@ -4,6 +4,7 @@ import java.sql.CallableStatement;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
+import java.sql.SQLException;
 import java.sql.Timestamp;
 import java.sql.Types;
 import java.time.OffsetDateTime;
@@ -42,31 +43,36 @@ public class UserService {
                 2);
     }
 
+    public void mapResultSetToUserModel(User user, ResultSet resultSet, String inputPrefix) throws SQLException {
+        String prefix = inputPrefix != "" ? inputPrefix : "";
+        Long id = resultSet.getLong(String.format("%sid", prefix));
+        String username = resultSet.getString(String.format("%susername", prefix));
+        String email = resultSet.getString(String.format("%semail", prefix));
+        String password = resultSet.getString(String.format("%spassword", prefix));
+        Boolean isActive = resultSet.getBoolean(String.format("%sis_active", prefix));
+        Boolean isDeleted = resultSet.getBoolean(String.format("%sis_deleted", prefix));
+        Timestamp createdAt = resultSet.getTimestamp(String.format("%screated_at", prefix));
+        Timestamp updatedAt = resultSet.getTimestamp(String.format("%supdated_at", prefix));
+        user.setId(id);
+        user.setUsername(username);
+        user.setEmail(email);
+        user.setIsActive(isActive);
+        user.setIsDeleted(isDeleted);
+        user.setCreatedAt(DateHelper.convertToOffsetDateTime(createdAt));
+        user.setUpdatedAt(DateHelper.convertToOffsetDateTime(updatedAt));
+    }
+
     public List<Map<String, Object>> getUsers() throws Exception {
-        List<Map<String, Object>> users = new ArrayList<>();
+        List<Map<String, Object>> data = new ArrayList<>();
         HikariDataSource dataSource = hikariConnector.connect();
         String sql = "SELECT * FROM users";
         try (Connection connection = dataSource.getConnection();
                 PreparedStatement preparedStatement = connection.prepareStatement(sql)) {
             try (ResultSet resultSet = preparedStatement.executeQuery()) {
                 while (resultSet.next()) {
-                    User user = new User();
-                    Long id = resultSet.getLong("id");
-                    String username = resultSet.getString("username");
-                    String email = resultSet.getString("email");
-                    String password = resultSet.getString("password");
-                    Boolean isActive = resultSet.getBoolean("is_active");
-                    Boolean isDeleted = resultSet.getBoolean("is_deleted");
-                    Timestamp createdAt = resultSet.getTimestamp("created_at");
-                    Timestamp updatedAt = resultSet.getTimestamp("updated_at");
-                    user.setId(id);
-                    user.setUsername(username);
-                    user.setEmail(email);
-                    user.setIsActive(isActive);
-                    user.setIsDeleted(isDeleted);
-                    user.setCreatedAt(DateHelper.convertToOffsetDateTime(createdAt));
-                    user.setUpdatedAt(DateHelper.convertToOffsetDateTime(updatedAt));
-                    users.add(user.getDynamicProperties());
+                    User item = new User();
+                    mapResultSetToUserModel(item, resultSet, "");
+                    data.add(item.getDynamicProperties());
                 }
             } catch (Exception e) {
                 throw e;
@@ -75,12 +81,12 @@ public class UserService {
             throw e;
         }
 
-        return users;
+        return data;
 
     }
 
     public User getUserById(Long inputId) throws Exception {
-        User user = new User();
+        User data = new User();
         HikariDataSource dataSource = hikariConnector.connect();
         String sql = "SELECT * FROM users WHERE id = ?";
         try (Connection connection = dataSource.getConnection();
@@ -88,21 +94,7 @@ public class UserService {
             preparedStatement.setLong(1, inputId);
             try (ResultSet resultSet = preparedStatement.executeQuery()) {
                 if (resultSet.next()) {
-                    Long id = resultSet.getLong("id");
-                    String username = resultSet.getString("username");
-                    String email = resultSet.getString("email");
-                    String password = resultSet.getString("password");
-                    Boolean isActive = resultSet.getBoolean("is_active");
-                    Boolean isDeleted = resultSet.getBoolean("is_deleted");
-                    Timestamp createdAt = resultSet.getTimestamp("created_at");
-                    Timestamp updatedAt = resultSet.getTimestamp("updated_at");
-                    user.setId(id);
-                    user.setUsername(username);
-                    user.setEmail(email);
-                    user.setIsActive(isActive);
-                    user.setIsDeleted(isDeleted);
-                    user.setCreatedAt(DateHelper.convertToOffsetDateTime(createdAt));
-                    user.setUpdatedAt(DateHelper.convertToOffsetDateTime(updatedAt));
+                    mapResultSetToUserModel(data, resultSet, "");
                 }
             } catch (Exception e) {
                 throw e;
@@ -111,7 +103,7 @@ public class UserService {
             throw e;
         }
 
-        return user;
+        return data;
 
     }
 
@@ -171,14 +163,16 @@ public class UserService {
             throw e;
         }
 
-        return this.getUserById(activeId);
+        User updatedData = this.getUserById(activeId);
+
+        return updatedData;
     }
 
     public User deleteUser(Long inputId) throws Exception {
 
-        User deletedUser = this.getUserById(inputId);
+        User deletedData = this.getUserById(inputId);
 
-        if(deletedUser.getId() == null){
+        if (deletedData.getId() == null) {
             throw new HttpException(MessageHelper.NOT_FOUND, HttpStatus.NOT_FOUND);
         }
 
@@ -196,6 +190,6 @@ public class UserService {
             throw e;
         }
 
-        return deletedUser;
+        return deletedData;
     }
 }
