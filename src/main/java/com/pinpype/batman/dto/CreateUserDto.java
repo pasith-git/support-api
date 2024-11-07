@@ -36,6 +36,6 @@ public class CreateUserDto {
     private Boolean isActive;
 
     private Set<String> groupNames = new HashSet<String>();
-    private Set<String> roleNames = new HashSet<String>();
+    private Set<Long> roleIds = new HashSet<Long>();
 
 }

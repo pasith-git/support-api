@@ -26,6 +26,7 @@ public class HikariConnector {
         config.setJdbcUrl(dbPropertiesConfig.getDbJdbcUrl());
         config.setUsername(dbPropertiesConfig.getDbUser());
         config.setPassword(dbPropertiesConfig.getDbPassword());
+        config.setAutoCommit(false);
 
         HikariDataSource ds = new HikariDataSource(config);
         return ds;
@@ -39,6 +40,7 @@ public class HikariConnector {
         config.setJdbcUrl(billDbPropertiesConfig.getDbJdbcUrl());
         config.setUsername(billDbPropertiesConfig.getDbUser());
         config.setPassword(billDbPropertiesConfig.getDbPassword());
+        config.setAutoCommit(false);
 
         HikariDataSource ds = new HikariDataSource(config);
         return ds;

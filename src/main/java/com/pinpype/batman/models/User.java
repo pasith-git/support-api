@@ -82,4 +82,9 @@ public class User {
         this.updatedAt = updatedAt;
         this.setProperty("updated_at", updatedAt);
     }
+
+    public void setRoles(Set<Role> roles) {
+        this.roles = roles;
+        this.setProperty("roles", roles);
+    }
 }

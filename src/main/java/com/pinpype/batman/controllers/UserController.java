@@ -1,7 +1,9 @@
 package com.pinpype.batman.controllers;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -18,6 +20,7 @@ import com.pinpype.batman.builders.ResponseBuilder;
 import com.pinpype.batman.dto.CreateUserDto;
 import com.pinpype.batman.dto.UpdateUserDto;
 import com.pinpype.batman.helpers.MessageHelper;
+import com.pinpype.batman.helpers.query.DataFilter;
 import com.pinpype.batman.models.User;
 import com.pinpype.batman.services.UserService;
 
@@ -39,14 +42,17 @@ public class UserController {
         public ResponseEntity<Map<String, Object>> getAll(HttpServletRequest request, HttpServletResponse response)
                         throws Exception {
 
-                List<Map<String, Object>> users = this.userService.getUsers();
+                List<DataFilter> dataFilters = new ArrayList<DataFilter>();
+
+                List<Object> data = this.userService.getAll(dataFilters, Optional.of(List.of()),
+                                Optional.of(List.of()));
 
                 return ResponseEntity.status(HttpStatus.OK).body(new ResponseBuilder()
                                 .setTimestamp()
                                 .setMethod(request.getMethod())
                                 .setPath(request.getRequestURI())
                                 .setStatus(HttpStatus.OK)
-                                .setData(users)
+                                .setData(data)
                                 .getResponse());
         }
 
@@ -54,7 +60,7 @@ public class UserController {
         public ResponseEntity<Map<String, Object>> createOne(HttpServletRequest request, HttpServletResponse response,
                         @Valid @RequestBody CreateUserDto createDto) throws Exception {
 
-                User createdUser = this.userService.createUser(createDto);
+                User createdUser = this.userService.createOne(createDto);
 
                 return ResponseEntity.status(HttpStatus.OK).body(new ResponseBuilder()
                                 .setTimestamp()
@@ -69,7 +75,7 @@ public class UserController {
         @PutMapping("/{id}")
         public ResponseEntity<Map<String, Object>> updateOne(HttpServletRequest request, @PathVariable Long id,
                         @RequestBody UpdateUserDto updateUserDto) throws Exception {
-                User user = userService.updateUser(id, updateUserDto);
+                User user = userService.updateOne(id, updateUserDto);
                 return ResponseEntity.status(HttpStatus.OK).body(new ResponseBuilder()
                                 .setMethod(request.getMethod())
                                 .setPath(request.getRequestURI())
@@ -83,7 +89,7 @@ public class UserController {
         public ResponseEntity<Map<String, Object>> deleteForever(HttpServletRequest request, @PathVariable Long id)
                         throws Exception {
 
-                User user = userService.deleteUser(id);
+                User user = userService.deleteOne(id);
                 return ResponseEntity.status(HttpStatus.OK).body(new ResponseBuilder()
                                 .setMethod(request.getMethod())
                                 .setPath(request.getRequestURI())

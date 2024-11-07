@@ -24,14 +24,6 @@ public class UpdateUserDto {
     @ValidPassword(isNullable = true)
     private String password;
 
-    private Set<String> groupNames = new HashSet<String>();
-
-    private Boolean clearGroups;
-
-    private Set<String> roleNames = new HashSet<String>();
-
-    private Boolean clearRoles;
-
     private Boolean clearEID;
 
     private Boolean clearFullname;
@@ -47,5 +39,13 @@ public class UpdateUserDto {
     private Boolean clearIsDeleted;
 
     private String fullname;
+
+    private Set<Long> groupIds = new HashSet<Long>();
+
+    private Boolean clearGroups;
+
+    private Set<Long> roleIds = new HashSet<Long>();
+
+    private Boolean clearRoles;
 
 }
