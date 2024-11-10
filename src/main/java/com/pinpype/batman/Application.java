@@ -28,7 +28,7 @@ public class Application {
 						.allowedHeaders("*")
 						.allowedMethods("*")
 						.allowedOrigins("http://localhost:3001", "http://localhost:3000", "http://localhost:3003")
-						.exposedHeaders("X-total-length", "PP-auth-token");
+						.exposedHeaders("X-total-length", "PP-auth-token", "X-Authorization-Refresh");
 			}
 		};
 	}

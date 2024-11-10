@@ -4,6 +4,8 @@ import java.sql.SQLException;
 import java.util.HashMap;
 import java.util.Map;
 
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
@@ -22,13 +24,12 @@ import jakarta.servlet.http.HttpServletRequest;
 
 @ControllerAdvice
 public class GlobalExceptionHandler {
+    private static final Logger logger = LogManager.getLogger(GlobalExceptionHandler.class);
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<Map<String, Object>> handleValidationExceptions(
             MethodArgumentNotValidException ex, HttpServletRequest request) {
-        System.out.println("============================");
-        System.out.print(ex);
-        System.out.println("============================");
+        logger.error(ex);
         String method = request.getMethod();
         String path = request.getRequestURI();
 
@@ -51,9 +52,7 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(HttpMessageNotReadableException.class)
     public ResponseEntity<Map<String, Object>> handleUnrecognizedPropertyException(
             UnrecognizedPropertyException ex, HttpServletRequest request) {
-        System.out.println("============================");
-        System.out.print(ex);
-        System.out.println("============================");
+        logger.error(ex);
         String method = request.getMethod();
         String path = request.getRequestURI();
         String fieldName = ex.getPropertyName();
@@ -71,9 +70,7 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(SQLException.class)
     public ResponseEntity<Map<String, Object>> handleDataIntegrityViolationException(
             SQLException ex, HttpServletRequest request) {
-        System.out.println("============================");
-        System.out.print(ex);
-        System.out.println("============================");
+        logger.error(ex);
         String method = request.getMethod();
         String path = request.getRequestURI();
 
@@ -88,9 +85,7 @@ public class GlobalExceptionHandler {
     }
 
     private String handleSqlException(SQLException ex) {
-        System.out.println("============================");
-        System.out.print(ex);
-        System.out.println("============================");
+        logger.error(ex);
         String sqlState = ex.getSQLState();
         switch (sqlState) {
             case "23000":
@@ -127,9 +122,7 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(HttpException.class)
     public ResponseEntity<Map<String, Object>> handleHttpException(
             HttpException ex, HttpServletRequest request) {
-        System.out.println("============================");
-        System.out.print(ex);
-        System.out.println("============================");
+        logger.error(ex);
         String method = request.getMethod();
         String path = request.getRequestURI();
         return ResponseEntity.status(ex.getStatus()).body(new ResponseBuilder()
@@ -145,9 +138,7 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(HttpRequestMethodNotSupportedException.class)
     public ResponseEntity<Map<String, Object>> handleHttpRequestMethodNotSupportedException(
             HttpRequestMethodNotSupportedException ex, HttpServletRequest request) {
-        System.out.println("============================");
-        System.out.print(ex);
-        System.out.println("============================");
+        logger.error(ex);
         String method = request.getMethod();
         String path = request.getRequestURI();
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ResponseBuilder()
@@ -162,9 +153,7 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(NoHandlerFoundException.class)
     public ResponseEntity<Map<String, Object>> noHandlerFoundException(
             NoHandlerFoundException ex, HttpServletRequest request) {
-        System.out.println("============================");
-        System.out.print(ex);
-        System.out.println("============================");
+        logger.error(ex);
         String method = request.getMethod();
         String path = request.getRequestURI();
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ResponseBuilder()
@@ -180,9 +169,7 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(Exception.class)
     public ResponseEntity<Map<String, Object>> handleException(
             Exception ex, HttpServletRequest request) {
-        System.out.println("============================");
-        System.out.print(ex);
-        System.out.println("============================");
+        logger.error(ex);
         String method = request.getMethod();
         String path = request.getRequestURI();
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(new ResponseBuilder()

@@ -31,9 +31,9 @@ public class CreateUserDto {
     @ValidPassword
     private String password;
 
-    private Boolean isDeleted;
+    private Boolean isDeleted = false;
 
-    private Boolean isActive;
+    private Boolean isActive = false;
 
     private Set<String> groupNames = new HashSet<String>();
     private Set<Long> roleIds = new HashSet<Long>();

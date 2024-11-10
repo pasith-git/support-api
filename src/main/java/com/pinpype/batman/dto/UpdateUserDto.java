@@ -5,6 +5,7 @@ import java.util.Set;
 import com.pinpype.batman.dto.validators.Trimmed;
 import com.pinpype.batman.dto.validators.ValidPassword;
 
+import java.time.OffsetDateTime;
 import java.util.HashSet;
 import jakarta.validation.constraints.*;
 import lombok.*;
@@ -24,28 +25,24 @@ public class UpdateUserDto {
     @ValidPassword(isNullable = true)
     private String password;
 
-    private Boolean clearEID;
-
-    private Boolean clearFullname;
-
-    private Boolean clearEmail;
-
     private Boolean isDeleted;
 
     private Boolean isActive;
 
     private Boolean isSuperadmin;
 
-    private Boolean clearIsDeleted;
+    private Boolean clearIsDeleted = false;
 
     private String fullname;
 
-    private Set<Long> groupIds = new HashSet<Long>();
-
-    private Boolean clearGroups;
-
     private Set<Long> roleIds = new HashSet<Long>();
 
-    private Boolean clearRoles;
+    private Boolean clearRoles = false;
+
+    private OffsetDateTime lastLogin;
+    
+    private String profileImagePath;
+
+    private Boolean clearProfileImagePath = false;
 
 }

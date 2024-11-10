@@ -26,6 +26,7 @@ public class CoreRequest {
     private OffsetDateTime dateLog;
     private String serverIp;
 
+    @ToString.Exclude
     private Map<String, Object> dynamicProperties = new LinkedHashMap<>();
 
     public void removeProperty(String key) {

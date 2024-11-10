@@ -22,6 +22,7 @@ public class Role {
     private OffsetDateTime updatedAt;
     private Set<User> users = new HashSet<>();
 
+    @ToString.Exclude
     private Map<String, Object> dynamicProperties = new LinkedHashMap<>();
 
 

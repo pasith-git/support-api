@@ -21,6 +21,8 @@ public class UpdateRoleDto {
 
     private String description;
 
-    private Boolean isDeleted;
+    private Boolean isDeleted = false;
+
+    private Boolean clearDescription = false;
 
 }

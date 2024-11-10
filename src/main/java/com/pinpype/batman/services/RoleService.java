@@ -7,11 +7,10 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Timestamp;
 import java.sql.Types;
-import java.time.OffsetDateTime;
-import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -27,11 +26,9 @@ import com.pinpype.batman.dto.CreateRoleDto;
 import com.pinpype.batman.dto.UpdateRoleDto;
 import com.pinpype.batman.exceptions.HttpException;
 import com.pinpype.batman.helpers.DateHelper;
-import com.pinpype.batman.helpers.MessageHelper;
 import com.pinpype.batman.helpers.ModelField;
 import com.pinpype.batman.helpers.query.DataFilter;
 import com.pinpype.batman.helpers.query.DataFilterQuery;
-import com.pinpype.batman.models.CoreRequest;
 import com.pinpype.batman.models.Role;
 import com.zaxxer.hikari.HikariDataSource;
 
@@ -40,15 +37,6 @@ public class RoleService {
 
     @Autowired
     private HikariConnector hikariConnector;
-
-    public PasswordEncoder passwordEncoder() {
-        return new Argon2PasswordEncoder(
-                16,
-                32,
-                4,
-                8,
-                2);
-    }
 
     public void mapResultSetToModel(Role model, ResultSet resultSet, String inputPrefix) throws SQLException {
         String prefix = inputPrefix != "" ? inputPrefix : "";
@@ -66,12 +54,65 @@ public class RoleService {
         model.setUpdatedAt(DateHelper.convertToOffsetDateTime(updatedAt));
     }
 
-    public List<Map<String, Object>> getAll(List<DataFilter> dataFilters) throws Exception {
+    public Long getCount(List<DataFilter> dataFilters) throws Exception {
+        HikariDataSource dataSource = hikariConnector.connect();
+        QueryBuilder queryBuilder = new QueryBuilder();
+
+        queryBuilder
+                .select(String.format(
+                        "COUNT(*)"))
+                .groupBy("r.id")
+                .from("roles r");
+
+        DataFilterQuery dataFilterQuery = new DataFilterQuery();
+
+        dataFilterQuery.filter(dataFilters, queryBuilder);
+
+        Long data = 0L;
+
+        try (Connection connection = dataSource.getConnection();
+                PreparedStatement ps = connection.prepareStatement(queryBuilder.build())) {
+
+            int i = 1;
+            for (Map.Entry<String, Object> entry : dataFilterQuery.parameterList.entrySet()) {
+                Object value = entry.getValue();
+                ps.setObject(i, value);
+                i++;
+            }
+
+            try (ResultSet resultSet = ps.executeQuery()) {
+                if (resultSet.next()) {
+                    data = resultSet.getLong(1);
+                }
+            } catch (Exception e) {
+                throw e;
+            }
+        } catch (Exception e) {
+            throw e;
+        }
+        return data;
+    }
+
+    public List<Map<String, Object>> getAll(List<DataFilter> dataFilters, Optional<List<String>> includeFields,
+            Optional<List<String>> excludeFields) throws Exception {
         List<Map<String, Object>> data = new ArrayList<>();
         HikariDataSource dataSource = hikariConnector.connect();
 
         String[] mainColumns = List
                 .of(ModelField.roleFields)
+                .stream()
+                .filter(column -> {
+                    if (includeFields.isPresent()) {
+                        return includeFields.get().contains(column);
+                    } else {
+                        if (excludeFields.isPresent()) {
+                            return !excludeFields.get().contains(column);
+                        } else {
+                            return true;
+                        }
+                    }
+
+                })
                 .toArray(String[]::new);
 
         String queryMainColumns = new QueryStringBuilder().setPrefix("r").setColumn(mainColumns)
@@ -94,16 +135,16 @@ public class RoleService {
         dataFilterQuery.filter(dataFilters, queryBuilder);
 
         try (Connection connection = dataSource.getConnection();
-                PreparedStatement preparedStatement = connection.prepareStatement(queryBuilder.build())) {
+                PreparedStatement ps = connection.prepareStatement(queryBuilder.build())) {
 
             int i = 1;
             for (Map.Entry<String, Object> entry : dataFilterQuery.parameterList.entrySet()) {
                 Object value = entry.getValue();
-                preparedStatement.setObject(i, value);
+                ps.setObject(i, value);
                 i++;
             }
 
-            try (ResultSet resultSet = preparedStatement.executeQuery()) {
+            try (ResultSet resultSet = ps.executeQuery()) {
                 while (resultSet.next()) {
                     Role item = new Role();
                     mapResultSetToModel(item, resultSet, "r.");
@@ -125,9 +166,9 @@ public class RoleService {
         HikariDataSource dataSource = hikariConnector.connect();
         String sql = "SELECT * FROM roles WHERE id = ?";
         try (Connection connection = dataSource.getConnection();
-                PreparedStatement preparedStatement = connection.prepareStatement(sql)) {
-            preparedStatement.setLong(1, inputId);
-            try (ResultSet resultSet = preparedStatement.executeQuery()) {
+                PreparedStatement ps = connection.prepareStatement(sql)) {
+            ps.setLong(1, inputId);
+            try (ResultSet resultSet = ps.executeQuery()) {
                 if (resultSet.next()) {
                     mapResultSetToModel(data, resultSet, "");
                 }
@@ -147,20 +188,19 @@ public class RoleService {
 
         HikariDataSource dataSource = hikariConnector.connect();
 
-        String sql = "{CALL create_role(?, ?, ?, ?, ?, ?, ?, ?, ?)}";
+        String sql = "{CALL create_role(?, ?, ?, ?)}";
         try (Connection connection = dataSource.getConnection();
                 CallableStatement cs = connection.prepareCall(sql)) {
+            connection.setAutoCommit(false);
 
             cs.setString(1, inputDto.getName());
             cs.setString(2, inputDto.getDescription());
-            cs.setBoolean(3, inputDto.getIsDeleted() != null ? inputDto.getIsDeleted() : false);
-            cs.setTimestamp(4, Timestamp.valueOf(OffsetDateTime.now(ZoneOffset.UTC).toLocalDateTime()));
-            cs.setTimestamp(5, Timestamp.valueOf(OffsetDateTime.now(ZoneOffset.UTC).toLocalDateTime()));
-            cs.registerOutParameter(6, Types.BIGINT);
+            cs.setBoolean(3, inputDto.getIsDeleted());
+            cs.registerOutParameter(4, Types.BIGINT);
 
             Boolean hasRS = cs.execute();
 
-            activeId = cs.getLong(6);
+            activeId = cs.getLong(4);
 
             try (ResultSet rs = cs.getResultSet()) {
                 if (hasRS) {
@@ -187,19 +227,21 @@ public class RoleService {
 
         HikariDataSource dataSource = hikariConnector.connect();
 
-        String sql = "{CALL update_role(?, ?, ?, ?, ?, ?, ?, ?, ?)}";
+        String sql = "{CALL update_role(?, ?, ?, ?, ?, ?)}";
         try (Connection connection = dataSource.getConnection();
                 CallableStatement cs = connection.prepareCall(sql)) {
+            connection.setAutoCommit(false);
 
             cs.setLong(1, inputId);
             cs.setString(2, inputDto.getName());
             cs.setString(3, inputDto.getDescription());
-            cs.setBoolean(4, inputDto.getIsDeleted() != null ? inputDto.getIsDeleted() : false);
-            cs.registerOutParameter(5, Types.BIGINT);
+            cs.setBoolean(4, inputDto.getIsDeleted());
+            cs.setBoolean(5, inputDto.getClearDescription());
+            cs.registerOutParameter(6, Types.BIGINT);
 
             Boolean hasRS = cs.execute();
 
-            activeId = cs.getLong(5);
+            activeId = cs.getLong(6);
 
             try (ResultSet rs = cs.getResultSet()) {
                 if (hasRS) {
@@ -220,28 +262,47 @@ public class RoleService {
         return this.getById(activeId);
     }
 
-    public Role deleteOne(Long inputId) throws Exception {
-
-        Role deletedData = this.getById(inputId);
-
-        if (deletedData.getId() == null) {
-            throw new HttpException(MessageHelper.NOT_FOUND, HttpStatus.NOT_FOUND);
-        }
+    public void deleteMany(List<Long> inputIds, Boolean isDeleted) throws Exception {
 
         HikariDataSource dataSource = hikariConnector.connect();
 
-        String sql = "DELETE FROM roles WHERE id = ?";
+        String sql = "UPDATE roles SET is_deleted = ? WHERE id = ?";
+
         try (Connection connection = dataSource.getConnection();
-                PreparedStatement prepareStatement = connection.prepareStatement(sql)) {
+                PreparedStatement ps = connection.prepareStatement(sql)) {
 
-            prepareStatement.setLong(1, inputId);
+            for (Long inputId : inputIds) {
+                ps.setBoolean(1, isDeleted);
+                ps.setLong(2, inputId);
+                ps.addBatch();
 
-            prepareStatement.execute();
+            }
+
+            ps.executeBatch();
 
         } catch (Exception e) {
             throw e;
         }
+    }
 
-        return deletedData;
+    public void deleteManyForever(List<Long> inputIds) throws Exception {
+
+        HikariDataSource dataSource = hikariConnector.connect();
+
+        String sql = "DELETE FROM roles WHERE id = ?";
+
+        try (Connection connection = dataSource.getConnection();
+                PreparedStatement ps = connection.prepareStatement(sql)) {
+
+            for (Long inputId : inputIds) {
+                ps.setLong(1, inputId);
+                ps.addBatch();
+            }
+
+            ps.executeBatch();
+
+        } catch (Exception e) {
+            throw e;
+        }
     }
 }

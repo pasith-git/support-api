@@ -1,8 +1,10 @@
 package com.pinpype.batman.models;
 
 import java.time.OffsetDateTime;
+import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
@@ -25,10 +27,13 @@ public class User {
     private Boolean isDeleted;
     private Boolean isActive;
     private OffsetDateTime lastLogin;
+    private String profileImagePath;
     private OffsetDateTime createdAt;
     private OffsetDateTime updatedAt;
     private Set<Role> roles = new HashSet<>();
+    private List<String> roleNames = new ArrayList<>();
 
+    @ToString.Exclude
     private Map<String, Object> dynamicProperties = new LinkedHashMap<>();
 
     public void removeProperty(String key) {
@@ -71,6 +76,16 @@ public class User {
     public void setIsActive(Boolean isActive) {
         this.isActive = isActive;
         this.setProperty("is_active", isActive);
+    }
+
+    public void setLastLogin(OffsetDateTime lastLogin) {
+        this.lastLogin = lastLogin;
+        this.setProperty("last_login", lastLogin);
+    }
+
+    public void setProfileImagePath(String profileImagePath) {
+        this.profileImagePath = profileImagePath;
+        this.setProperty("profile_image_path", profileImagePath);
     }
 
     public void setCreatedAt(OffsetDateTime createdAt) {

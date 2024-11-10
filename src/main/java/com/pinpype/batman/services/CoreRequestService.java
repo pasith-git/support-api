@@ -93,16 +93,16 @@ public class CoreRequestService {
         dataFilterQuery.filter(dataFilters, queryBuilder);
 
         try (Connection connection = dataSource.getConnection();
-                PreparedStatement preparedStatement = connection.prepareStatement(queryBuilder.build())) {
+                PreparedStatement ps = connection.prepareStatement(queryBuilder.build())) {
 
             int i = 1;
             for (Map.Entry<String, Object> entry : dataFilterQuery.parameterList.entrySet()) {
                 Object value = entry.getValue();
-                preparedStatement.setObject(i, value);
+                ps.setObject(i, value);
                 i++;
             }
 
-            try (ResultSet resultSet = preparedStatement.executeQuery()) {
+            try (ResultSet resultSet = ps.executeQuery()) {
                 while (resultSet.next()) {
                     CoreRequest item = new CoreRequest();
                     mapResultSetToCoreRequestModel(item, resultSet, "tcr.");

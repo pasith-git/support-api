@@ -1,7 +1,10 @@
 package com.pinpype.batman.builders;
 
-import java.util.List;
 import java.util.ArrayList;
+import java.util.List;
+
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 public class QueryBuilder {
     private String selectClauses;
@@ -12,6 +15,8 @@ public class QueryBuilder {
     private String tableName;
     private String offset;
     private String limit;
+
+    private static final Logger logger = LogManager.getLogger(QueryBuilder.class);
 
     public QueryBuilder() {
         this.selectClauses = null;
@@ -112,11 +117,7 @@ public class QueryBuilder {
                 whereClauseStr,
                 groupByClauseStr, orderByClauseStr, limitStr, offsetStr).trim().replaceAll(" +", " ");
 
-        System.out.println("======================");
-        System.out.println("======================");
-        System.out.println(queryResult);
-        System.out.println("======================");
-        System.out.println("======================");
+        logger.info(queryResult);
 
         return queryResult;
     }

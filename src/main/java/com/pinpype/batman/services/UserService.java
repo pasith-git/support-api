@@ -10,11 +10,9 @@ import java.sql.Types;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.ArrayList;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import java.util.Set;
 import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -31,11 +29,9 @@ import com.pinpype.batman.dto.CreateUserDto;
 import com.pinpype.batman.dto.UpdateUserDto;
 import com.pinpype.batman.exceptions.HttpException;
 import com.pinpype.batman.helpers.DateHelper;
-import com.pinpype.batman.helpers.MessageHelper;
 import com.pinpype.batman.helpers.ModelField;
 import com.pinpype.batman.helpers.query.DataFilter;
 import com.pinpype.batman.helpers.query.DataFilterQuery;
-import com.pinpype.batman.models.Role;
 import com.pinpype.batman.models.User;
 import com.zaxxer.hikari.HikariDataSource;
 
@@ -70,6 +66,8 @@ public class UserService {
          */
         Boolean isActive = resultSet.getBoolean(String.format("%sis_active", prefix));
         Boolean isDeleted = resultSet.getBoolean(String.format("%sis_deleted", prefix));
+        String profileImagePath = resultSet.getString(String.format("%sprofile_image_path", prefix));
+        Timestamp lastLogin = resultSet.getTimestamp(String.format("%slast_login", prefix));
         Timestamp createdAt = resultSet.getTimestamp(String.format("%screated_at", prefix));
         Timestamp updatedAt = resultSet.getTimestamp(String.format("%supdated_at", prefix));
         model.setId(id);
@@ -77,17 +75,73 @@ public class UserService {
         model.setEmail(email);
         model.setIsActive(isActive);
         model.setIsDeleted(isDeleted);
+        model.setLastLogin(DateHelper.convertToOffsetDateTime(lastLogin));
+        model.setProfileImagePath(profileImagePath);
         model.setCreatedAt(DateHelper.convertToOffsetDateTime(createdAt));
         model.setUpdatedAt(DateHelper.convertToOffsetDateTime(updatedAt));
     }
 
-    public List< Object> getAll(List<DataFilter> dataFilters, Optional<List<String>> includeFields,
+    public Long getCount(List<DataFilter> dataFilters) throws Exception {
+        HikariDataSource dataSource = hikariConnector.connect();
+        QueryBuilder queryBuilder = new QueryBuilder();
+
+        queryBuilder
+                .select(String.format(
+                        "COUNT(*)"))
+                .join("LEFT JOIN user_roles ur ON ur.user_id = u.id")
+                .join("LEFT JOIN roles r ON ur.role_id = r.id")
+                .groupBy("u.id")
+                .from("users u");
+
+        DataFilterQuery dataFilterQuery = new DataFilterQuery();
+
+        dataFilterQuery.filter(dataFilters, queryBuilder);
+
+        Long data = 0L;
+
+        try (Connection connection = dataSource.getConnection();
+                PreparedStatement ps = connection.prepareStatement(queryBuilder.build())) {
+
+            int i = 1;
+            for (Map.Entry<String, Object> entry : dataFilterQuery.parameterList.entrySet()) {
+                Object value = entry.getValue();
+                ps.setObject(i, value);
+                i++;
+            }
+
+            try (ResultSet resultSet = ps.executeQuery()) {
+                if (resultSet.next()) {
+                    data = resultSet.getLong(1);
+                }
+            } catch (Exception e) {
+                throw e;
+            }
+        } catch (Exception e) {
+            throw e;
+        }
+        return data;
+    }
+
+    public List<Object> getAll(List<DataFilter> dataFilters, Optional<List<String>> includeFields,
             Optional<List<String>> excludeFields) throws Exception {
 
         HikariDataSource dataSource = hikariConnector.connect();
 
         String[] mainColumns = List
                 .of(ModelField.userFields)
+                .stream()
+                .filter(column -> {
+                    if (includeFields.isPresent()) {
+                        return includeFields.get().contains(column);
+                    } else {
+                        if (excludeFields.isPresent()) {
+                            return !excludeFields.get().contains(column);
+                        } else {
+                            return true;
+                        }
+                    }
+
+                })
                 .toArray(String[]::new);
 
         String queryMainColumns = new QueryStringBuilder().setPrefix("u").setColumn(mainColumns)
@@ -124,19 +178,19 @@ public class UserService {
         List<Object> data = new ArrayList<>();
 
         try (Connection connection = dataSource.getConnection();
-                PreparedStatement preparedStatement = connection.prepareStatement(queryBuilder.build())) {
+                PreparedStatement ps = connection.prepareStatement(queryBuilder.build())) {
 
             int i = 1;
             for (Map.Entry<String, Object> entry : dataFilterQuery.parameterList.entrySet()) {
                 Object value = entry.getValue();
-                preparedStatement.setObject(i, value);
+                ps.setObject(i, value);
                 i++;
             }
 
-            try (ResultSet resultSet = preparedStatement.executeQuery()) {
+            try (ResultSet resultSet = ps.executeQuery()) {
                 while (resultSet.next()) {
-                    Object map = objectMapper.readValue(resultSet.getString(1), Object.class);
-                    data.add(map);
+                    Object item = objectMapper.readValue(resultSet.getString(1), Object.class);
+                    data.add(item);
                 }
             } catch (Exception e) {
                 throw e;
@@ -149,14 +203,38 @@ public class UserService {
 
     }
 
-    public User getUserById(Long inputId) throws Exception {
+    public User getByUsername(String username) throws Exception {
+        User data = new User();
+        HikariDataSource dataSource = hikariConnector.connect();
+        String sql = "SELECT * FROM users WHERE username = ?";
+        try (Connection connection = dataSource.getConnection();
+                PreparedStatement ps = connection.prepareStatement(sql)) {
+            ps.setString(1, username);
+            try (ResultSet resultSet = ps.executeQuery()) {
+                if (resultSet.next()) {
+                    mapResultSetToModel(data, resultSet, "");
+                    String password = resultSet.getString("password");
+                    data.setPassword(password);
+                }
+            } catch (Exception e) {
+                throw e;
+            }
+        } catch (Exception e) {
+            throw e;
+        }
+
+        return data;
+
+    }
+
+    public User getById(Long inputId) throws Exception {
         User data = new User();
         HikariDataSource dataSource = hikariConnector.connect();
         String sql = "SELECT * FROM users WHERE id = ?";
         try (Connection connection = dataSource.getConnection();
-                PreparedStatement preparedStatement = connection.prepareStatement(sql)) {
-            preparedStatement.setLong(1, inputId);
-            try (ResultSet resultSet = preparedStatement.executeQuery()) {
+                PreparedStatement ps = connection.prepareStatement(sql)) {
+            ps.setLong(1, inputId);
+            try (ResultSet resultSet = ps.executeQuery()) {
                 if (resultSet.next()) {
                     mapResultSetToModel(data, resultSet, "");
                 }
@@ -176,26 +254,25 @@ public class UserService {
 
         HikariDataSource dataSource = hikariConnector.connect();
 
-        String sql = "{CALL create_user(?, ?, ?, ?, ?, ?, ?, ?, ?)}";
+        String sql = "{CALL create_user(?, ?, ?, ?, ?, ?, ?)}";
         try (Connection connection = dataSource.getConnection();
                 CallableStatement cs = connection.prepareCall(sql)) {
+            connection.setAutoCommit(false);
 
             cs.setString(1, inputDto.getUsername());
             cs.setString(2, inputDto.getEmail());
             cs.setString(3, this.passwordEncoder().encode(inputDto.getPassword()));
-            cs.setBoolean(4, inputDto.getIsActive() != null ? inputDto.getIsActive() : false);
-            cs.setBoolean(5, inputDto.getIsDeleted() != null ? inputDto.getIsDeleted() : false);
-            cs.setTimestamp(6, Timestamp.valueOf(OffsetDateTime.now(ZoneOffset.UTC).toLocalDateTime()));
-            cs.setTimestamp(7, Timestamp.valueOf(OffsetDateTime.now(ZoneOffset.UTC).toLocalDateTime()));
-            cs.setString(8,
+            cs.setBoolean(4, inputDto.getIsActive());
+            cs.setBoolean(5, inputDto.getIsDeleted());
+            cs.setString(6,
                     inputDto.getRoleIds().size() > 0
                             ? String.join(", ", inputDto.getRoleIds().stream().map(v -> v.toString()).toList())
                             : null);
-            cs.registerOutParameter(9, Types.BIGINT);
+            cs.registerOutParameter(7, Types.BIGINT);
 
             Boolean hasRS = cs.execute();
 
-            activeId = cs.getLong(9);
+            activeId = cs.getLong(7);
 
             try (ResultSet rs = cs.getResultSet()) {
                 if (hasRS) {
@@ -213,7 +290,7 @@ public class UserService {
             throw e;
         }
 
-        return this.getUserById(activeId);
+        return this.getById(activeId);
     }
 
     public User updateOne(Long inputId, UpdateUserDto inputDto) throws Exception {
@@ -222,27 +299,33 @@ public class UserService {
 
         HikariDataSource dataSource = hikariConnector.connect();
 
-        String sql = "{CALL update_user(?, ?, ?, ?, ?, ?, ?, ?, ?)}";
+        String sql = "{CALL update_user(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)}";
         try (Connection connection = dataSource.getConnection();
                 CallableStatement cs = connection.prepareCall(sql)) {
+            connection.setAutoCommit(false);
 
             cs.setLong(1, inputId);
             cs.setString(2, inputDto.getUsername());
             cs.setString(3, inputDto.getEmail());
             cs.setString(4,
                     inputDto.getPassword() != null ? this.passwordEncoder().encode(inputDto.getPassword()) : null);
-            cs.setBoolean(5, inputDto.getIsActive() != null ? inputDto.getIsActive() : false);
-            cs.setBoolean(6, inputDto.getIsDeleted() != null ? inputDto.getIsDeleted() : false);
+            cs.setObject(5, inputDto.getIsActive() != null ? inputDto.getIsActive() : null);
+            cs.setObject(6, inputDto.getIsDeleted() != null ? inputDto.getIsDeleted() : null);
             cs.setString(7,
                     inputDto.getRoleIds().size() > 0
                             ? String.join(", ", inputDto.getRoleIds().stream().map(v -> v.toString()).toList())
                             : null);
             cs.setBoolean(8, inputDto.getClearRoles() != null ? inputDto.getClearRoles() : false);
-            cs.registerOutParameter(9, Types.BIGINT);
+            cs.setTimestamp(9,
+                    inputDto.getLastLogin() != null ? Timestamp.valueOf(inputDto.getLastLogin().toLocalDateTime())
+                            : null);
+            cs.setString(10, inputDto.getProfileImagePath());
+            cs.setBoolean(11, inputDto.getClearProfileImagePath());
+            cs.registerOutParameter(12, Types.BIGINT);
 
             Boolean hasRS = cs.execute();
 
-            activeId = cs.getLong(9);
+            activeId = cs.getLong(12);
 
             try (ResultSet rs = cs.getResultSet()) {
                 if (hasRS) {
@@ -260,31 +343,50 @@ public class UserService {
             throw e;
         }
 
-        return this.getUserById(activeId);
+        return this.getById(activeId);
     }
 
-    public User deleteOne(Long inputId) throws Exception {
-
-        User deletedData = this.getUserById(inputId);
-
-        if (deletedData.getId() == null) {
-            throw new HttpException(MessageHelper.NOT_FOUND, HttpStatus.NOT_FOUND);
-        }
+    public void deleteMany(List<Long> inputIds, Boolean isDeleted) throws Exception {
 
         HikariDataSource dataSource = hikariConnector.connect();
 
-        String sql = "DELETE FROM users WHERE id = ?";
+        String sql = "UPDATE users SET is_deleted = ? WHERE id = ?";
+
         try (Connection connection = dataSource.getConnection();
-                PreparedStatement prepareStatement = connection.prepareStatement(sql)) {
+                PreparedStatement ps = connection.prepareStatement(sql)) {
 
-            prepareStatement.setLong(1, inputId);
+            for (Long inputId : inputIds) {
+                ps.setBoolean(1, isDeleted);
+                ps.setLong(2, inputId);
+                ps.addBatch();
 
-            prepareStatement.execute();
+            }
+
+            ps.executeBatch();
 
         } catch (Exception e) {
             throw e;
         }
+    }
 
-        return deletedData;
+    public void deleteManyForever(List<Long> inputIds) throws Exception {
+
+        HikariDataSource dataSource = hikariConnector.connect();
+
+        String sql = "DELETE FROM users WHERE id = ?";
+
+        try (Connection connection = dataSource.getConnection();
+                PreparedStatement ps = connection.prepareStatement(sql)) {
+
+            for (Long inputId : inputIds) {
+                ps.setLong(1, inputId);
+                ps.addBatch();
+            }
+
+            ps.executeBatch();
+
+        } catch (Exception e) {
+            throw e;
+        }
     }
 }

@@ -21,6 +21,6 @@ public class CreateRoleDto {
 
     private String description;
 
-    private Boolean isDeleted;
+    private Boolean isDeleted = false;
 
 }
