@@ -74,6 +74,21 @@ public class UserController {
         @Autowired
         private HikariConnector hikariConnector;
 
+        @GetMapping("/test")
+        public ResponseEntity<Map<String, Object>> getTest(HttpServletRequest request, HttpServletResponse response) throws Exception {
+
+                List<Object> data = this.userService.getTest();
+
+                return ResponseEntity.status(HttpStatus.OK).body(new ResponseBuilder()
+                                .setTimestamp()
+                                .setMethod(request.getMethod())
+                                .setPath(request.getRequestURI())
+                                .setStatus(HttpStatus.OK)
+                                .setData(data)
+                                .getResponse());
+        }
+
+
         @PutMapping("/subscribe-plan")
         @WithAuthentication
         public ResponseEntity<Map<String, Object>> subscribePlan(HttpServletRequest request, @PathVariable Long id,

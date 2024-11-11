@@ -4,12 +4,15 @@ import java.sql.CallableStatement;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
+import java.sql.ResultSetMetaData;
 import java.sql.SQLException;
 import java.sql.Timestamp;
 import java.sql.Types;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -21,6 +24,7 @@ import org.springframework.security.crypto.argon2.Argon2PasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
+import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.pinpype.batman.builders.QueryBuilder;
 import com.pinpype.batman.builders.QueryStringBuilder;
@@ -121,6 +125,95 @@ public class UserService {
         }
         return data;
     }
+
+    public List<Object> getTest() throws Exception {
+
+        HikariDataSource dataSource = hikariConnector.connect();
+    
+        String sql = "SELECT u.id as u_id, u.email as u_email, r.id as r_id, r.name as r_name, p.id as p_id, p.name as p_name FROM users u "
+                + "LEFT JOIN user_roles ur ON ur.user_id = u.id "
+                + "LEFT JOIN roles r ON r.id = ur.role_id "
+                + "LEFT JOIN role_permissions rp ON rp.role_id = r.id "
+                + "LEFT JOIN permissions p ON p.id = rp.permission_id WHERE u.id = 61";
+    
+        System.out.println(sql);
+    
+        List<Object> data = new ArrayList<>();
+    
+        try (Connection connection = dataSource.getConnection();
+             PreparedStatement ps = connection.prepareStatement(sql)) {
+    
+            try (ResultSet resultSet = ps.executeQuery()) {
+                ResultSetMetaData metaData = resultSet.getMetaData();
+                int columnCount = metaData.getColumnCount();
+    
+                Map<Object, Map<String, Object>> userMap = new LinkedHashMap<>();
+    
+                while (resultSet.next()) {
+                    Object userId = resultSet.getObject("u_id");
+                    Map<String, Object> user = userMap.getOrDefault(userId, new LinkedHashMap<>());
+                    Map<String, Object> role = null;
+                    Map<String, Object> permission = null;
+    
+                    for (int i = 1; i <= columnCount; i++) {
+                        String columnName = metaData.getColumnLabel(i);
+                        Object columnValue = resultSet.getObject(i);
+
+                        if (columnName.startsWith("u_")) {
+                            user.put(columnName.substring(2), columnValue);
+                        }
+                    }
+    
+                    String roleId = resultSet.getString("r_id");
+                    if (roleId != null) {
+                        List<Map<String, Object>> roles = (List<Map<String, Object>>) user.getOrDefault("roles", new ArrayList<>());
+                        Optional<Map<String, Object>> existingRoleOpt = roles.stream().filter(r -> r.get("id").equals(roleId)).findFirst();
+                        if (!existingRoleOpt.isPresent()) {
+                            role = new LinkedHashMap<>();
+                            role.put("id", roleId);
+                            role.put("name", resultSet.getObject("r_name"));
+                            for (int i = 1; i <= columnCount; i++) {
+                                String columnName = metaData.getColumnLabel(i);
+                                Object columnValue = resultSet.getObject(i);
+        
+                                if (columnName.startsWith("u_")) {
+                                    user.put(columnName.substring(2), columnValue);
+                                }
+                            }
+                            roles.add(role);
+                            user.put("roles", roles);
+                        } else {
+                            role = existingRoleOpt.get();
+                        }
+                    }
+    
+                    String permissionId = resultSet.getString("p_id");
+                    if (permissionId != null && role != null) {
+                        List<Map<String, Object>> permissions = (List<Map<String, Object>>) role.getOrDefault("permissions", new ArrayList<>());
+                        boolean permissionExists = permissions.stream().anyMatch(p -> p.get("id").equals(permissionId));
+                        if (!permissionExists) {
+                            permission = new LinkedHashMap<>();
+                            permission.put("id", permissionId);
+                            permission.put("name", resultSet.getObject("p_name"));
+                            permissions.add(permission);
+                            role.put("permissions", permissions);
+                        }
+                    }
+    
+                    userMap.put(userId, user);
+                }
+    
+                data.addAll(userMap.values());
+            } catch (Exception e) {
+                throw e;
+            }
+        } catch (Exception e) {
+            throw e;
+        }
+    
+        return data;
+    }
+    
 
     public List<Object> getAll(List<DataFilter> dataFilters, Optional<List<String>> includeFields,
             Optional<List<String>> excludeFields) throws Exception {
