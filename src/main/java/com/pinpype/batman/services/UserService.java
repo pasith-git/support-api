@@ -134,9 +134,7 @@ public class UserService {
                 + "LEFT JOIN user_roles ur ON ur.user_id = u.id "
                 + "LEFT JOIN roles r ON r.id = ur.role_id "
                 + "LEFT JOIN role_permissions rp ON rp.role_id = r.id "
-                + "LEFT JOIN permissions p ON p.id = rp.permission_id WHERE u.id = 61";
-    
-        System.out.println(sql);
+                + "LEFT JOIN permissions p ON p.id = rp.permission_id";
     
         List<Object> data = new ArrayList<>();
     
@@ -152,8 +150,8 @@ public class UserService {
                 while (resultSet.next()) {
                     Object userId = resultSet.getObject("u_id");
                     Map<String, Object> user = userMap.getOrDefault(userId, new LinkedHashMap<>());
-                    Map<String, Object> role = null;
-                    Map<String, Object> permission = null;
+                    Map<String, Object> role = new LinkedHashMap<>();
+                    Map<String, Object> permission = new LinkedHashMap<>();
     
                     for (int i = 1; i <= columnCount; i++) {
                         String columnName = metaData.getColumnLabel(i);
@@ -166,6 +164,7 @@ public class UserService {
     
                     String roleId = resultSet.getString("r_id");
                     if (roleId != null) {
+                        @SuppressWarnings("unchecked")
                         List<Map<String, Object>> roles = (List<Map<String, Object>>) user.getOrDefault("roles", new ArrayList<>());
                         Optional<Map<String, Object>> existingRoleOpt = roles.stream().filter(r -> r.get("id").equals(roleId)).findFirst();
                         if (!existingRoleOpt.isPresent()) {
@@ -185,10 +184,14 @@ public class UserService {
                         } else {
                             role = existingRoleOpt.get();
                         }
+                    }else{
+                        user.put("roles", new ArrayList<>());
                     }
+    
     
                     String permissionId = resultSet.getString("p_id");
                     if (permissionId != null && role != null) {
+                        @SuppressWarnings("unchecked")
                         List<Map<String, Object>> permissions = (List<Map<String, Object>>) role.getOrDefault("permissions", new ArrayList<>());
                         boolean permissionExists = permissions.stream().anyMatch(p -> p.get("id").equals(permissionId));
                         if (!permissionExists) {
@@ -198,6 +201,8 @@ public class UserService {
                             permissions.add(permission);
                             role.put("permissions", permissions);
                         }
+                    }else{
+                        role.put("permissions", new ArrayList<>()); 
                     }
     
                     userMap.put(userId, user);
