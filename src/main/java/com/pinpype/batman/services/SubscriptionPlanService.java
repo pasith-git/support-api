@@ -14,15 +14,11 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
-import org.springframework.security.crypto.argon2.Argon2PasswordEncoder;
-import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import com.pinpype.batman.builders.QueryBuilder;
 import com.pinpype.batman.builders.QueryStringBuilder;
-import com.pinpype.batman.connectors.HikariConnector;
 import com.pinpype.batman.dto.CreateSubscriptionPlanDto;
 import com.pinpype.batman.dto.UpdateSubscriptionPlanDto;
 import com.pinpype.batman.exceptions.HttpException;
@@ -31,13 +27,9 @@ import com.pinpype.batman.helpers.ModelField;
 import com.pinpype.batman.helpers.query.DataFilter;
 import com.pinpype.batman.helpers.query.DataFilterQuery;
 import com.pinpype.batman.models.SubscriptionPlan;
-import com.zaxxer.hikari.HikariDataSource;
 
 @Service
 public class SubscriptionPlanService {
-
-    @Autowired
-    private HikariConnector hikariConnector;
 
      public void mapResultSetToModel(SubscriptionPlan model, ResultSet resultSet, String inputPrefix) throws SQLException {
         String prefix = inputPrefix != "" ? inputPrefix : "";
@@ -53,12 +45,11 @@ public class SubscriptionPlanService {
         model.setDescription(description);
         model.setDurationInDays(durationInDays);
         model.setPrice(price);
-        model.setCreatedAt(DateHelper.convertToOffsetDateTime(createdAt));
-        model.setUpdatedAt(DateHelper.convertToOffsetDateTime(updatedAt));
+        model.setCreatedAt(DateHelper.convertTimestampToOffsetDateTime(createdAt));
+        model.setUpdatedAt(DateHelper.convertTimestampToOffsetDateTime(updatedAt));
     }
 
-    public Long getCount(List<DataFilter> dataFilters) throws Exception {
-        HikariDataSource dataSource = hikariConnector.connect();
+    public Long getCount(Connection connection, List<DataFilter> dataFilters) throws Exception {
         QueryBuilder queryBuilder = new QueryBuilder();
 
         queryBuilder
@@ -73,8 +64,7 @@ public class SubscriptionPlanService {
 
         Long data = 0L;
 
-        try (Connection connection = dataSource.getConnection();
-                PreparedStatement ps = connection.prepareStatement(queryBuilder.build())) {
+        try (PreparedStatement ps = connection.prepareStatement(queryBuilder.build())) {
 
             int i = 1;
             for (Map.Entry<String, Object> entry : dataFilterQuery.parameterList.entrySet()) {
@@ -96,11 +86,9 @@ public class SubscriptionPlanService {
         return data;
     }
 
-    public List<Map<String, Object>> getAll(List<DataFilter> dataFilters, Optional<List<String>> includeFields,
+    public List<Map<String, Object>> getAll(Connection connection, List<DataFilter> dataFilters, Optional<List<String>> includeFields,
             Optional<List<String>> excludeFields) throws Exception {
         List<Map<String, Object>> data = new ArrayList<>();
-        HikariDataSource dataSource = hikariConnector.connect();
-
         String[] mainColumns = List
                 .of(ModelField.subscriptionPlanFields)
                 .stream()
@@ -137,8 +125,7 @@ public class SubscriptionPlanService {
 
         dataFilterQuery.filter(dataFilters, queryBuilder);
 
-        try (Connection connection = dataSource.getConnection();
-                PreparedStatement ps = connection.prepareStatement(queryBuilder.build())) {
+        try (PreparedStatement ps = connection.prepareStatement(queryBuilder.build())) {
 
             int i = 1;
             for (Map.Entry<String, Object> entry : dataFilterQuery.parameterList.entrySet()) {
@@ -164,12 +151,10 @@ public class SubscriptionPlanService {
 
     }
 
-    public SubscriptionPlan getById(Long inputId) throws Exception {
+    public SubscriptionPlan getById(Connection connection, Long inputId) throws Exception {
         SubscriptionPlan data = new SubscriptionPlan();
-        HikariDataSource dataSource = hikariConnector.connect();
         String sql = "SELECT * FROM subscription_plans WHERE id = ?";
-        try (Connection connection = dataSource.getConnection();
-                PreparedStatement ps = connection.prepareStatement(sql)) {
+        try (PreparedStatement ps = connection.prepareStatement(sql)) {
             ps.setLong(1, inputId);
             try (ResultSet resultSet = ps.executeQuery()) {
                 if (resultSet.next()) {
@@ -186,14 +171,11 @@ public class SubscriptionPlanService {
 
     }
 
-    public SubscriptionPlan createOne(CreateSubscriptionPlanDto inputDto) throws Exception {
+    public SubscriptionPlan createOne(Connection connection, CreateSubscriptionPlanDto inputDto) throws Exception {
         Long activeId = null;
 
-        HikariDataSource dataSource = hikariConnector.connect();
-
         String sql = "{CALL create_subscription_plan(?, ?, ?, ?, ?)}";
-        try (Connection connection = dataSource.getConnection();
-                CallableStatement cs = connection.prepareCall(sql)) {
+        try (CallableStatement cs = connection.prepareCall(sql)) {
             connection.setAutoCommit(false);
 
             cs.setString(1, inputDto.getName());
@@ -222,18 +204,15 @@ public class SubscriptionPlanService {
             throw e;
         }
 
-        return this.getById(activeId);
+        return this.getById(connection, activeId);
     }
 
-    public SubscriptionPlan updateOne(Long inputId, UpdateSubscriptionPlanDto inputDto) throws Exception {
+    public SubscriptionPlan updateOne(Connection connection, Long inputId, UpdateSubscriptionPlanDto inputDto) throws Exception {
 
         Long activeId = null;
 
-        HikariDataSource dataSource = hikariConnector.connect();
-
         String sql = "{CALL update_subscription_plan(?, ?, ?, ?, ?, ?, ?)}";
-        try (Connection connection = dataSource.getConnection();
-                CallableStatement cs = connection.prepareCall(sql)) {
+        try (CallableStatement cs = connection.prepareCall(sql)) {
             connection.setAutoCommit(false);
 
             cs.setLong(1, inputId);
@@ -264,17 +243,14 @@ public class SubscriptionPlanService {
             throw e;
         }
 
-        return this.getById(activeId);
+        return this.getById(connection, activeId);
     }
 
-    public void deleteManyForever(List<Long> inputIds) throws Exception {
-
-        HikariDataSource dataSource = hikariConnector.connect();
+    public void deleteManyForever(Connection connection, List<Long> inputIds) throws Exception {
 
         String sql = "DELETE FROM subscription_plans WHERE id = ?";
 
-        try (Connection connection = dataSource.getConnection();
-                PreparedStatement ps = connection.prepareStatement(sql)) {
+        try (PreparedStatement ps = connection.prepareStatement(sql)) {
 
             for (Long inputId : inputIds) {
                 ps.setLong(1, inputId);

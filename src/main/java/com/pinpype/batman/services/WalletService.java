@@ -16,8 +16,6 @@ import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
-import org.springframework.security.crypto.argon2.Argon2PasswordEncoder;
-import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import com.pinpype.batman.builders.QueryBuilder;
@@ -36,9 +34,6 @@ import com.zaxxer.hikari.HikariDataSource;
 @Service
 public class WalletService {
 
-    @Autowired
-    private HikariConnector hikariConnector;
-
     public void mapResultSetToModel(Wallet model, ResultSet resultSet, String inputPrefix) throws SQLException {
         String prefix = inputPrefix != "" ? inputPrefix : "";
         Long id = resultSet.getLong(String.format("%sid", prefix));
@@ -55,12 +50,11 @@ public class WalletService {
         model.setAmount(amount);
         model.setIsActive(isActive);
         model.setIsDeleted(isDeleted);
-        model.setCreatedAt(DateHelper.convertToOffsetDateTime(createdAt));
-        model.setUpdatedAt(DateHelper.convertToOffsetDateTime(updatedAt));
+        model.setCreatedAt(DateHelper.convertTimestampToOffsetDateTime(createdAt));
+        model.setUpdatedAt(DateHelper.convertTimestampToOffsetDateTime(updatedAt));
     }
 
     public Long getCount(Connection connection, List<DataFilter> dataFilters) throws Exception {
-        HikariDataSource dataSource = hikariConnector.connect();
         QueryBuilder queryBuilder = new QueryBuilder();
 
         queryBuilder
@@ -184,12 +178,10 @@ public class WalletService {
 
     }
 
-    public Wallet getByIdAndUserId(Long inputId, Long userId) throws Exception {
+    public Wallet getByIdAndUserId(Connection connection, Long inputId, Long userId) throws Exception {
         Wallet data = new Wallet();
-        HikariDataSource dataSource = hikariConnector.connect();
         String sql = "SELECT * FROM wallets WHERE id = ? AND user_id = ?";
-        try (Connection connection = dataSource.getConnection();
-                PreparedStatement ps = connection.prepareStatement(sql)) {
+        try (PreparedStatement ps = connection.prepareStatement(sql)) {
             ps.setLong(1, inputId);
             ps.setLong(2, userId);
             try (ResultSet resultSet = ps.executeQuery()) {
@@ -209,8 +201,6 @@ public class WalletService {
 
     public Wallet createOne(Connection connection, CreateWalletDto inputDto) throws Exception {
         Long activeId = null;
-
-        HikariDataSource dataSource = hikariConnector.connect();
 
         String sql = "{CALL create_wallet(?, ?, ?, ?, ?, ?, ?)}";
         try (CallableStatement cs = connection.prepareCall(sql)) {

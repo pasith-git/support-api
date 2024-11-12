@@ -35,9 +35,9 @@ public class UpdateWalletDto {
 
     private String description;
 
-    private Boolean isActive = false;
+    private Boolean isActive;
 
-    private Boolean isDeleted = false;
+    private Boolean isDeleted;
 
     private String action;
 }

@@ -69,8 +69,11 @@ public class DataFilterQuery {
                                     if (arrValue.length >= 1) {
                                         builder.where(
                                                 String.format(
-                                                        "%s IN (?)%s", resultColumn, speratorCondition));
-                                        parameterList.put(filter.getId(), List.of(arrValue));
+                                                        "%s IN (?)%s", String.join(", ", resultColumn),
+                                                        speratorCondition));
+                                        for (int j = 0; j < arrValue.length; j++) {
+                                            parameterList.put(filter.getId() + "_" + j, arrValue[j]);
+                                        }
                                     }
                                 }
                                     break;

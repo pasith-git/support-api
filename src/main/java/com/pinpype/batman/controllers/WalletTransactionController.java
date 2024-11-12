@@ -1,5 +1,7 @@
 package com.pinpype.batman.controllers;
 
+import java.sql.Connection;
+import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -21,6 +23,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.pinpype.batman.aspect.WithAuthentication;
 import com.pinpype.batman.builders.ResponseBuilder;
+import com.pinpype.batman.connectors.HikariConnector;
 import com.pinpype.batman.dto.CreateWalletTransactionDto;
 import com.pinpype.batman.dto.UpdateWalletTransactionDto;
 import com.pinpype.batman.helpers.MessageHelper;
@@ -32,6 +35,7 @@ import com.pinpype.batman.helpers.query.SeperatorFilter;
 import com.pinpype.batman.models.RoleAccessor;
 import com.pinpype.batman.models.WalletTransaction;
 import com.pinpype.batman.services.WalletTransactionService;
+import com.zaxxer.hikari.HikariDataSource;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -40,7 +44,10 @@ import jakarta.validation.Valid;
 @RestController()
 @RequestMapping("${api-prefix}/wallet-transactions")
 @Validated
-public class WalletTransactionController{
+public class WalletTransactionController {
+
+        @Autowired
+        private HikariConnector hikariConnector;
 
         @Autowired
         private WalletTransactionService walletTransactionService;
@@ -96,7 +103,8 @@ public class WalletTransactionController{
                 }
 
                 if (filterLikeByTransactionType.isPresent()) {
-                        dataFilters.add(new DataFilter("filter_like_by_transaction_type", "wt.transaction_type", DataTypeFilter.FILTER,
+                        dataFilters.add(new DataFilter("filter_like_by_transaction_type", "wt.transaction_type",
+                                        DataTypeFilter.FILTER,
                                         DataOperatorTypeFilter.LIKE,
                                         DataFormatTypeFilter.STRING, filterLikeByTransactionType));
                 }
@@ -158,13 +166,14 @@ public class WalletTransactionController{
                 }
 
                 if (sortByTransactionType.isPresent()) {
-                        dataFilters.add(new DataFilter("sort_by_transaction_type", "wt.transaction_type", DataTypeFilter.SORT,
-                        sortByTransactionType));
+                        dataFilters.add(new DataFilter("sort_by_transaction_type", "wt.transaction_type",
+                                        DataTypeFilter.SORT,
+                                        sortByTransactionType));
                 }
 
                 if (sortByDescription.isPresent()) {
                         dataFilters.add(new DataFilter("sort_by_description", "wt.description", DataTypeFilter.SORT,
-                        sortByDescription));
+                                        sortByDescription));
                 }
 
                 if (sortByAmount.isPresent()) {
@@ -192,64 +201,174 @@ public class WalletTransactionController{
                                         offset));
                 }
 
-                List<Map<String, Object>> data = this.walletTransactionService.getAll(dataFilters, includeFields, excludeFields);
+                HikariDataSource dataSource = hikariConnector.connect();
+                Connection connection = null;
+                try {
+                        connection = dataSource.getConnection();
 
-                Long totalCount = walletTransactionService.getCount(dataFilters);
+                        List<Map<String, Object>> data = this.walletTransactionService.getAll(connection, dataFilters,
+                                        includeFields, excludeFields);
 
-                response.addHeader("X-total-length", totalCount.toString());
+                        Long totalCount = walletTransactionService.getCount(connection, dataFilters);
 
-                return ResponseEntity.status(HttpStatus.OK).body(new ResponseBuilder()
-                                .setTimestamp()
-                                .setMethod(request.getMethod())
-                                .setPath(request.getRequestURI())
-                                .setStatus(HttpStatus.OK)
-                                .setData(data)
-                                .getResponse());
+                        response.addHeader("X-total-length", totalCount.toString());
+
+                        return ResponseEntity.status(HttpStatus.OK).body(new ResponseBuilder()
+                                        .setTimestamp()
+                                        .setMethod(request.getMethod())
+                                        .setPath(request.getRequestURI())
+                                        .setStatus(HttpStatus.OK)
+                                        .setData(data)
+                                        .getResponse());
+
+                } catch (Exception e) {
+                        if (connection != null) {
+                                try {
+                                        connection.rollback();
+                                        throw e;
+                                } catch (SQLException rollbackEx) {
+                                        rollbackEx.printStackTrace();
+                                        throw e;
+                                }
+                        }
+                        e.printStackTrace();
+                        throw e;
+                } finally {
+                        if (connection != null) {
+                                try {
+                                        connection.close();
+                                } catch (SQLException closeEx) {
+                                        closeEx.printStackTrace();
+                                }
+                        }
+                }
+
         }
 
         @PostMapping
         @WithAuthentication(roles = { RoleAccessor.SUPERADMIN })
         public ResponseEntity<Map<String, Object>> createOne(HttpServletRequest request, HttpServletResponse response,
                         @Valid @RequestBody CreateWalletTransactionDto createDto) throws Exception {
+                HikariDataSource dataSource = hikariConnector.connect();
+                Connection connection = null;
+                try {
+                        connection = dataSource.getConnection();
+                        WalletTransaction createdWalletTransaction = this.walletTransactionService.createOne(connection,
+                                        createDto);
 
-                WalletTransaction createdWalletTransaction = this.walletTransactionService.createOne(createDto);
+                        return ResponseEntity.status(HttpStatus.OK).body(new ResponseBuilder()
+                                        .setTimestamp()
+                                        .setMethod(request.getMethod())
+                                        .setPath(request.getRequestURI())
+                                        .setStatus(HttpStatus.OK)
+                                        .setMessage(MessageHelper.CREATED_SUCCESSFULLY)
+                                        .setData(createdWalletTransaction.getDynamicProperties())
+                                        .getResponse());
 
-                return ResponseEntity.status(HttpStatus.OK).body(new ResponseBuilder()
-                                .setTimestamp()
-                                .setMethod(request.getMethod())
-                                .setPath(request.getRequestURI())
-                                .setStatus(HttpStatus.OK)
-                                .setMessage(MessageHelper.CREATED_SUCCESSFULLY)
-                                .setData(createdWalletTransaction.getDynamicProperties())
-                                .getResponse());
+                } catch (Exception e) {
+                        if (connection != null) {
+                                try {
+                                        connection.rollback();
+                                        throw e;
+                                } catch (SQLException rollbackEx) {
+                                        rollbackEx.printStackTrace();
+                                        throw e;
+                                }
+                        }
+                        e.printStackTrace();
+                        throw e;
+                } finally {
+                        if (connection != null) {
+                                try {
+                                        connection.close();
+                                } catch (SQLException closeEx) {
+                                        closeEx.printStackTrace();
+                                }
+                        }
+                }
+
         }
 
         @PutMapping("/{id}")
         @WithAuthentication(roles = { RoleAccessor.SUPERADMIN })
         public ResponseEntity<Map<String, Object>> updateOne(HttpServletRequest request, @PathVariable Long id,
                         @RequestBody UpdateWalletTransactionDto updateWalletTransactionDto) throws Exception {
-                WalletTransaction data = walletTransactionService.updateOne(id, updateWalletTransactionDto);
-                return ResponseEntity.status(HttpStatus.OK).body(new ResponseBuilder()
-                                .setMethod(request.getMethod())
-                                .setPath(request.getRequestURI())
-                                .setStatus(HttpStatus.OK)
-                                .setMessage(MessageHelper.UPDATED_SUCCESSFULLY)
-                                .setData(data.getDynamicProperties())
-                                .getResponse());
+                HikariDataSource dataSource = hikariConnector.connect();
+                Connection connection = null;
+                try {
+                        connection = dataSource.getConnection();
+                        WalletTransaction data = walletTransactionService.updateOne(connection, id,
+                                        updateWalletTransactionDto);
+                        return ResponseEntity.status(HttpStatus.OK).body(new ResponseBuilder()
+                                        .setMethod(request.getMethod())
+                                        .setPath(request.getRequestURI())
+                                        .setStatus(HttpStatus.OK)
+                                        .setMessage(MessageHelper.UPDATED_SUCCESSFULLY)
+                                        .setData(data.getDynamicProperties())
+                                        .getResponse());
+
+                } catch (Exception e) {
+                        if (connection != null) {
+                                try {
+                                        connection.rollback();
+                                        throw e;
+                                } catch (SQLException rollbackEx) {
+                                        rollbackEx.printStackTrace();
+                                        throw e;
+                                }
+                        }
+                        e.printStackTrace();
+                        throw e;
+                } finally {
+                        if (connection != null) {
+                                try {
+                                        connection.close();
+                                } catch (SQLException closeEx) {
+                                        closeEx.printStackTrace();
+                                }
+                        }
+                }
+
         }
 
         @DeleteMapping("/forever")
         @WithAuthentication(roles = { RoleAccessor.SUPERADMIN })
         public ResponseEntity<Map<String, Object>> deleteManyForever(HttpServletRequest request,
                         @RequestParam(name = "id", required = true) List<Long> ids) throws Exception {
+                HikariDataSource dataSource = hikariConnector.connect();
+                Connection connection = null;
+                try {
+                        connection = dataSource.getConnection();
+                        walletTransactionService.deleteManyForever(connection, ids);
+                        return ResponseEntity.status(HttpStatus.OK).body(new ResponseBuilder()
+                                        .setMethod(request.getMethod())
+                                        .setPath(request.getRequestURI())
+                                        .setStatus(HttpStatus.OK)
+                                        .setMessage(MessageHelper.DELETED_SUCCESSFULLY)
+                                        .getResponse());
 
-                walletTransactionService.deleteManyForever(ids);
-                return ResponseEntity.status(HttpStatus.OK).body(new ResponseBuilder()
-                                .setMethod(request.getMethod())
-                                .setPath(request.getRequestURI())
-                                .setStatus(HttpStatus.OK)
-                                .setMessage(MessageHelper.DELETED_SUCCESSFULLY)
-                                .getResponse());
+                } catch (Exception e) {
+                        if (connection != null) {
+                                try {
+                                        connection.rollback();
+                                        throw e;
+                                } catch (SQLException rollbackEx) {
+                                        rollbackEx.printStackTrace();
+                                        throw e;
+                                }
+                        }
+                        e.printStackTrace();
+                        throw e;
+                } finally {
+                        if (connection != null) {
+                                try {
+                                        connection.close();
+                                } catch (SQLException closeEx) {
+                                        closeEx.printStackTrace();
+                                }
+                        }
+                }
+
         }
 
 }

@@ -31,4 +31,9 @@ public class ModelField {
                         "amount_paid",
                         "status", "description", "created_at",
                         "updated_at" };
+
+        public static final String[] subscriptionTrackingFields = { "id", "user_id", "subscription_payment_id",
+                        "amount_paid",
+                        "status", "description", "start_date", "end_date", "auto_renew", "created_at",
+                        "updated_at" };
 }

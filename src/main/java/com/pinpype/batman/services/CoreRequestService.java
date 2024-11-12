@@ -1,46 +1,30 @@
 package com.pinpype.batman.services;
 
-import java.sql.CallableStatement;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Timestamp;
-import java.sql.Types;
-import java.time.OffsetDateTime;
-import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.HttpStatus;
-import org.springframework.security.crypto.argon2.Argon2PasswordEncoder;
-import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import com.pinpype.batman.builders.QueryBuilder;
 import com.pinpype.batman.builders.QueryStringBuilder;
 import com.pinpype.batman.connectors.HikariConnector;
-import com.pinpype.batman.dto.CreateUserDto;
-import com.pinpype.batman.dto.UpdateUserDto;
-import com.pinpype.batman.exceptions.HttpException;
 import com.pinpype.batman.helpers.DateHelper;
-import com.pinpype.batman.helpers.MessageHelper;
 import com.pinpype.batman.helpers.ModelField;
 import com.pinpype.batman.helpers.query.DataFilter;
 import com.pinpype.batman.helpers.query.DataFilterQuery;
-import com.pinpype.batman.helpers.query.DataTypeFilter;
 import com.pinpype.batman.models.CoreRequest;
-import com.pinpype.batman.models.User;
 import com.zaxxer.hikari.HikariDataSource;
 
 @Service
 public class CoreRequestService {
-
-    @Autowired
-    private HikariConnector hikariConnector;
 
     public void mapResultSetToCoreRequestModel(CoreRequest coreRequest, ResultSet resultSet, String inputPrefix)
             throws SQLException {
@@ -61,13 +45,12 @@ public class CoreRequestService {
         coreRequest.setHttpCode(httpCode);
         coreRequest.setHttpDesc(httpDesc);
         coreRequest.setRespTime(respTime);
-        coreRequest.setDateLog(DateHelper.convertToOffsetDateTime(dateLog));
+        coreRequest.setDateLog(DateHelper.convertTimestampToOffsetDateTime(dateLog));
         coreRequest.setServerIp(serverIp);
     }
 
-    public List<Map<String, Object>> getAll(List<DataFilter> dataFilters) throws Exception {
+    public List<Map<String, Object>> getAll(Connection connection, List<DataFilter> dataFilters) throws Exception {
         List<Map<String, Object>> data = new ArrayList<>();
-        HikariDataSource dataSource = hikariConnector.connectBillDb();
 
         String[] coreRequestColumns = List
                 .of(ModelField.coreRequestFields)
@@ -92,8 +75,7 @@ public class CoreRequestService {
 
         dataFilterQuery.filter(dataFilters, queryBuilder);
 
-        try (Connection connection = dataSource.getConnection();
-                PreparedStatement ps = connection.prepareStatement(queryBuilder.build())) {
+        try (PreparedStatement ps = connection.prepareStatement(queryBuilder.build())) {
 
             int i = 1;
             for (Map.Entry<String, Object> entry : dataFilterQuery.parameterList.entrySet()) {

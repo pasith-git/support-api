@@ -5,6 +5,8 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.sql.Connection;
+import java.sql.SQLException;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
@@ -29,6 +31,7 @@ import org.springframework.web.multipart.MultipartFile;
 import com.pinpype.batman.aspect.WithAuthentication;
 import com.pinpype.batman.builders.ResponseBuilder;
 import com.pinpype.batman.configs.AppPropertiesConfig;
+import com.pinpype.batman.connectors.HikariConnector;
 import com.pinpype.batman.dto.UpdateUserDto;
 import com.pinpype.batman.exceptions.HttpException;
 import com.pinpype.batman.helpers.FileHelper;
@@ -36,6 +39,7 @@ import com.pinpype.batman.helpers.ImageHelper;
 import com.pinpype.batman.models.Session;
 import com.pinpype.batman.models.User;
 import com.pinpype.batman.services.UserService;
+import com.zaxxer.hikari.HikariDataSource;
 import com.pinpype.batman.helpers.MessageHelper;
 
 import jakarta.servlet.http.HttpServletRequest;
@@ -46,6 +50,9 @@ import jakarta.servlet.http.HttpServletRequest;
 public class ImageController {
     private final List<String> ALLOWED_LIST = Arrays.asList("image/jpeg", "image/jpg", "image/png");
     private final Long MAX_FILE_SIZE = (long) 2 * 1024 * 1024;
+
+    @Autowired
+    private HikariConnector hikariConnector;
 
     @Autowired
     private AppPropertiesConfig appProperties;
@@ -104,46 +111,73 @@ public class ImageController {
             throw new HttpException("The image size is exceeded", HttpStatus.UNPROCESSABLE_ENTITY);
         }
 
-        switch (type) {
-            case "user-profile-image": {
+        HikariDataSource dataSource = hikariConnector.connect();
+        Connection connection = null;
+        try {
+            connection = dataSource.getConnection();
 
-                if (activeSession.getUserId() != id) {
-                    throw new HttpException(MessageHelper.UNABLE_TO_ACCESS_THE_ACT, HttpStatus.BAD_REQUEST);
+            switch (type) {
+                case "user-profile-image": {
+
+                    if (activeSession.getUserId() != id) {
+                        throw new HttpException(MessageHelper.UNABLE_TO_ACCESS_THE_ACT, HttpStatus.BAD_REQUEST);
+                    }
+
+                    String prefixPath = "user-profile-images/";
+                    String resultUploadPath = appProperties.getUploadImagePath() + prefixPath;
+
+                    User activeUser = this.userService.getById(connection, id);
+                    if (activeUser.getId() == null) {
+                        throw new HttpException(MessageHelper.NOT_FOUND, HttpStatus.NOT_FOUND);
+                    }
+
+                    String profileImagePath = activeUser.getProfileImagePath();
+                    if (profileImagePath != null) {
+                        new File(resultUploadPath + "original_" + profileImagePath).delete();
+                        new File(resultUploadPath + "compressed_" + profileImagePath).delete();
+                    }
+
+                    String uploadedPath = imageHelper.compressAndUploadImage(file, file.getOriginalFilename(),
+                            resultUploadPath, 0.7f);
+                    imageHelper.saveOriginalImage(file, file.getOriginalFilename(), resultUploadPath);
+                    UpdateUserDto updateUserDto = new UpdateUserDto();
+                    updateUserDto.setProfileImagePath(uploadedPath);
+                    this.userService.updateOne(connection, activeUser.getId(), updateUserDto);
                 }
+                    break;
 
-                String prefixPath = "user-profile-images/";
-                String resultUploadPath = appProperties.getUploadImagePath() + prefixPath;
-
-                User activeUser = this.userService.getById(id);
-                if (activeUser.getId() == null) {
-                    throw new HttpException(MessageHelper.NOT_FOUND, HttpStatus.NOT_FOUND);
-                }
-
-                String profileImagePath = activeUser.getProfileImagePath();
-                if (profileImagePath != null) {
-                    new File(resultUploadPath + "original_" + profileImagePath).delete();
-                    new File(resultUploadPath + "compressed_" + profileImagePath).delete();
-                }
-
-                String uploadedPath = imageHelper.compressAndUploadImage(file, file.getOriginalFilename(),
-                        resultUploadPath, 0.7f);
-                imageHelper.saveOriginalImage(file, file.getOriginalFilename(), resultUploadPath);
-                UpdateUserDto updateUserDto = new UpdateUserDto();
-                updateUserDto.setProfileImagePath(uploadedPath);
-                this.userService.updateOne(activeUser.getId(), updateUserDto);
+                default:
+                    throw new HttpException(MessageHelper.NOT_FOUND, HttpStatus.BAD_REQUEST);
             }
-                break;
 
-            default:
-                throw new HttpException(MessageHelper.NOT_FOUND, HttpStatus.BAD_REQUEST);
+            return ResponseEntity.status(HttpStatus.OK).body(new ResponseBuilder()
+                    .setMethod(request.getMethod())
+                    .setPath(request.getRequestURI())
+                    .setStatus(HttpStatus.OK)
+                    .setMessage("Uploaded the image successfully")
+                    .getResponse());
+        } catch (Exception e) {
+            if (connection != null) {
+                try {
+                    connection.rollback();
+                    throw e;
+                } catch (SQLException rollbackEx) {
+                    rollbackEx.printStackTrace();
+                    throw e;
+                }
+            }
+            e.printStackTrace();
+            throw e;
+        } finally {
+            if (connection != null) {
+                try {
+                    connection.close();
+                } catch (SQLException closeEx) {
+                    closeEx.printStackTrace();
+                }
+            }
         }
 
-        return ResponseEntity.status(HttpStatus.OK).body(new ResponseBuilder()
-                .setMethod(request.getMethod())
-                .setPath(request.getRequestURI())
-                .setStatus(HttpStatus.OK)
-                .setMessage("Uploaded the image successfully")
-                .getResponse());
     }
 
     @DeleteMapping("/{id}/{type}")
@@ -155,39 +189,66 @@ public class ImageController {
                 ? Optional.of((Session) request.getAttribute("activeSession")).get()
                 : new Session();
 
-        switch (type) {
-            case "user-profile-image": {
+        HikariDataSource dataSource = hikariConnector.connect();
+        Connection connection = null;
+        try {
+            connection = dataSource.getConnection();
 
-                if (activeSession.getUserId() != id) {
-                    throw new HttpException(MessageHelper.UNABLE_TO_ACCESS_THE_ACT, HttpStatus.BAD_REQUEST);
-                }
+            switch (type) {
+                case "user-profile-image": {
 
-                String prefixPath = "user-profile-images/";
-                String resultUploadPath = appProperties.getUploadImagePath() + prefixPath;
-                User activeUser = this.userService.getById(id);
-                if (activeUser.getId() == null) {
-                    throw new HttpException(MessageHelper.NOT_FOUND, HttpStatus.NOT_FOUND);
+                    if (activeSession.getUserId() != id) {
+                        throw new HttpException(MessageHelper.UNABLE_TO_ACCESS_THE_ACT, HttpStatus.BAD_REQUEST);
+                    }
+
+                    String prefixPath = "user-profile-images/";
+                    String resultUploadPath = appProperties.getUploadImagePath() + prefixPath;
+                    User activeUser = this.userService.getById(connection, id);
+                    if (activeUser.getId() == null) {
+                        throw new HttpException(MessageHelper.NOT_FOUND, HttpStatus.NOT_FOUND);
+                    }
+                    String imagePath = activeUser.getProfileImagePath();
+                    new File(resultUploadPath + "original_" + imagePath).delete();
+                    new File(resultUploadPath + "compressed_" + imagePath).delete();
+                    if (imagePath != null) {
+                        UpdateUserDto updateUserDto = new UpdateUserDto();
+                        updateUserDto.setClearProfileImagePath(true);
+                        this.userService.updateOne(connection, activeUser.getId(), updateUserDto);
+                    }
                 }
-                String imagePath = activeUser.getProfileImagePath();
-                new File(resultUploadPath + "original_" + imagePath).delete();
-                new File(resultUploadPath + "compressed_" + imagePath).delete();
-                if (imagePath != null) {
-                    UpdateUserDto updateUserDto = new UpdateUserDto();
-                    updateUserDto.setClearProfileImagePath(true);
-                    this.userService.updateOne(activeUser.getId(), updateUserDto);
+                    break;
+                default:
+                    throw new HttpException(MessageHelper.NOT_FOUND, HttpStatus.BAD_REQUEST);
+            }
+
+            return ResponseEntity.status(HttpStatus.OK).body(new ResponseBuilder()
+                    .setMethod(request.getMethod())
+                    .setPath(request.getRequestURI())
+                    .setStatus(HttpStatus.OK)
+                    .setMessage("Deleted the image successfully")
+                    .getResponse());
+        } catch (Exception e) {
+            if (connection != null) {
+                try {
+                    connection.rollback();
+                    throw e;
+                } catch (SQLException rollbackEx) {
+                    rollbackEx.printStackTrace();
+                    throw e;
                 }
             }
-                break;
-            default:
-                throw new HttpException(MessageHelper.NOT_FOUND, HttpStatus.BAD_REQUEST);
+            e.printStackTrace();
+            throw e;
+        } finally {
+            if (connection != null) {
+                try {
+                    connection.close();
+                } catch (SQLException closeEx) {
+                    closeEx.printStackTrace();
+                }
+            }
         }
 
-        return ResponseEntity.status(HttpStatus.OK).body(new ResponseBuilder()
-                .setMethod(request.getMethod())
-                .setPath(request.getRequestURI())
-                .setStatus(HttpStatus.OK)
-                .setMessage("Deleted the image successfully")
-                .getResponse());
     }
 
 }

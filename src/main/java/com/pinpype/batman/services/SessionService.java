@@ -1,14 +1,11 @@
 package com.pinpype.batman.services;
 
-import java.lang.reflect.Type;
 import java.sql.CallableStatement;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
-import java.sql.SQLException;
 import java.sql.Timestamp;
 import java.sql.Types;
-import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -28,20 +25,15 @@ import com.pinpype.batman.dto.CreateSessionDto;
 import com.pinpype.batman.dto.UpdateSessionDto;
 import com.pinpype.batman.exceptions.HttpException;
 import com.pinpype.batman.helpers.DateHelper;
-import com.pinpype.batman.helpers.MessageHelper;
 import com.pinpype.batman.helpers.ModelField;
 import com.pinpype.batman.helpers.query.DataFilter;
 import com.pinpype.batman.helpers.query.DataFilterQuery;
 import com.pinpype.batman.models.Role;
 import com.pinpype.batman.models.Session;
 import com.pinpype.batman.models.User;
-import com.zaxxer.hikari.HikariDataSource;
 
 @Service
 public class SessionService {
-
-    @Autowired
-    private HikariConnector hikariConnector;
 
     @Autowired
     private UserService userService;
@@ -49,7 +41,7 @@ public class SessionService {
     @Autowired
     private RoleService roleService;
 
-    public void mapResultSetToModel(Session model, ResultSet resultSet, String inputPrefix) throws SQLException {
+    public void mapResultSetToModel(Session model, ResultSet resultSet, String inputPrefix) throws Exception {
         String prefix = inputPrefix != "" ? inputPrefix : "";
         Long id = resultSet.getLong(String.format("%sid", prefix));
         String authToken = resultSet.getString(String.format("%sauth_token", prefix));
@@ -64,18 +56,17 @@ public class SessionService {
 
         model.setId(id);
         model.setAuthToken(authToken);
-        model.setAuthTokenExpiry(DateHelper.convertToOffsetDateTime(authTokenExpiry));
+        model.setAuthTokenExpiry(DateHelper.convertTimestampToOffsetDateTime(authTokenExpiry));
         model.setRefreshToken(refreshToken);
-        model.setRefreshTokenExpiry(DateHelper.convertToOffsetDateTime(refreshTokenExpiry));
+        model.setRefreshTokenExpiry(DateHelper.convertTimestampToOffsetDateTime(refreshTokenExpiry));
         model.setIpAddress(ipAddress);
         model.setUserAgent(userAgent);
         model.setUserId(userId);
-        model.setCreatedAt(DateHelper.convertToOffsetDateTime(createdAt));
-        model.setUpdatedAt(DateHelper.convertToOffsetDateTime(updatedAt));
+        model.setCreatedAt(DateHelper.convertTimestampToOffsetDateTime(createdAt));
+        model.setUpdatedAt(DateHelper.convertTimestampToOffsetDateTime(updatedAt));
     }
 
-    public Long getCount(List<DataFilter> dataFilters) throws Exception {
-        HikariDataSource dataSource = hikariConnector.connect();
+    public Long getCount(Connection connection, List<DataFilter> dataFilters) throws Exception {
         QueryBuilder queryBuilder = new QueryBuilder();
 
         queryBuilder
@@ -90,9 +81,7 @@ public class SessionService {
 
         Long data = 0L;
 
-        try (Connection connection = dataSource.getConnection();
-                PreparedStatement ps = connection.prepareStatement(queryBuilder.build())) {
-
+        try (PreparedStatement ps = connection.prepareStatement(queryBuilder.build())) {
             int i = 1;
             for (Map.Entry<String, Object> entry : dataFilterQuery.parameterList.entrySet()) {
                 Object value = entry.getValue();
@@ -113,9 +102,8 @@ public class SessionService {
         return data;
     }
 
-    public List<Map<String, Object>> getAll(List<DataFilter> dataFilters) throws Exception {
+    public List<Map<String, Object>> getAll(Connection connection, List<DataFilter> dataFilters) throws Exception {
         List<Map<String, Object>> data = new ArrayList<>();
-        HikariDataSource dataSource = hikariConnector.connect();
 
         String[] mainColumns = List
                 .of(ModelField.sessionFields)
@@ -140,8 +128,7 @@ public class SessionService {
 
         dataFilterQuery.filter(dataFilters, queryBuilder);
 
-        try (Connection connection = dataSource.getConnection();
-                PreparedStatement ps = connection.prepareStatement(queryBuilder.build())) {
+        try (PreparedStatement ps = connection.prepareStatement(queryBuilder.build())) {
 
             int i = 1;
             for (Map.Entry<String, Object> entry : dataFilterQuery.parameterList.entrySet()) {
@@ -167,12 +154,10 @@ public class SessionService {
 
     }
 
-    public Session getById(Long inputId) throws Exception {
+    public Session getById(Connection connection, Long inputId) throws Exception {
         Session data = new Session();
-        HikariDataSource dataSource = hikariConnector.connect();
         String sql = "SELECT * FROM sessions WHERE id = ?";
-        try (Connection connection = dataSource.getConnection();
-                PreparedStatement ps = connection.prepareStatement(sql)) {
+        try (PreparedStatement ps = connection.prepareStatement(sql)) {
             ps.setLong(1, inputId);
             try (ResultSet resultSet = ps.executeQuery()) {
                 if (resultSet.next()) {
@@ -181,7 +166,7 @@ public class SessionService {
             } catch (Exception e) {
                 throw e;
             }
-            
+
         } catch (Exception e) {
             throw e;
         }
@@ -190,16 +175,14 @@ public class SessionService {
 
     }
 
-    public Session getByRefreshToken(String refreshToken) throws Exception {
+    public Session getByRefreshToken(Connection connection, String refreshToken) throws Exception {
         Session sessionData = new Session();
-        HikariDataSource dataSource = hikariConnector.connect();
         String sessionSql = "SELECT * FROM sessions WHERE refresh_token = ?";
-        try (Connection connection = dataSource.getConnection();
-                PreparedStatement sp = connection.prepareStatement(sessionSql)) {
+        try (PreparedStatement sp = connection.prepareStatement(sessionSql)) {
             sp.setString(1, refreshToken);
             try (ResultSet resultSet = sp.executeQuery()) {
                 if (resultSet.next()) {
-                    mapResultSetToModel(sessionData , resultSet, "");
+                    mapResultSetToModel(sessionData, resultSet, "");
                 }
             } catch (Exception e) {
                 throw e;
@@ -212,28 +195,26 @@ public class SessionService {
 
     }
 
-    public Session getByAuthToken(String authToken) throws Exception {
+    public Session getByAuthToken(Connection connection, String authToken) throws Exception {
         Session sessionData = new Session();
         User userData = new User();
-        HikariDataSource dataSource = hikariConnector.connect();
         String sessionSql = "SELECT * FROM sessions WHERE auth_token = ?";
         String userSql = "SELECT u.*, r.* " +
                 "FROM users u " +
                 "LEFT JOIN user_roles ur ON u.id = ur.user_id " +
                 "LEFT JOIN roles r ON ur.role_id = r.id AND r.is_deleted is FALSE " +
                 "WHERE u.id = ?";
-        try (Connection connection = dataSource.getConnection();
-                PreparedStatement sp = connection.prepareStatement(sessionSql);
+        try (PreparedStatement sp = connection.prepareStatement(sessionSql);
                 PreparedStatement up = connection.prepareStatement(userSql);) {
             sp.setString(1, authToken);
             try (ResultSet resultSet = sp.executeQuery()) {
                 if (resultSet.next()) {
-                    mapResultSetToModel(sessionData , resultSet, "");
+                    mapResultSetToModel(sessionData, resultSet, "");
                 }
             } catch (Exception e) {
                 throw e;
             }
-            if(sessionData.getId() != null){
+            if (sessionData.getId() != null) {
                 up.setLong(1, sessionData.getUserId());
                 try (ResultSet resultSet = up.executeQuery()) {
                     Set<Role> roles = new HashSet<>();
@@ -257,12 +238,10 @@ public class SessionService {
 
     }
 
-    public Session getByUserAgent(Long userId, String clientIpAddress, String userAgentName) throws Exception {
+    public Session getByUserAgent(Connection connection, Long userId, String clientIpAddress, String userAgentName) throws Exception {
         Session data = new Session();
-        HikariDataSource dataSource = hikariConnector.connect();
         String sql = "SELECT * FROM sessions WHERE user_id = ? AND ip_address = ? AND user_agent = ?";
-        try (Connection connection = dataSource.getConnection();
-                PreparedStatement ps = connection.prepareStatement(sql)) {
+        try (PreparedStatement ps = connection.prepareStatement(sql)) {
             ps.setLong(1, userId);
             ps.setString(2, clientIpAddress);
             ps.setString(3, userAgentName);
@@ -281,14 +260,11 @@ public class SessionService {
 
     }
 
-    public Session createOne(CreateSessionDto inputDto) throws Exception {
+    public Session createOne(Connection connection, CreateSessionDto inputDto) throws Exception {
         Long activeId = null;
 
-        HikariDataSource dataSource = hikariConnector.connect();
-
         String sql = "{CALL create_session(?, ?, ?, ?, ?, ?, ?, ?)}";
-        try (Connection connection = dataSource.getConnection();
-                CallableStatement cs = connection.prepareCall(sql)) {
+        try (CallableStatement cs = connection.prepareCall(sql)) {
             connection.setAutoCommit(false);
 
             cs.setString(1, inputDto.getAuthToken());
@@ -328,18 +304,15 @@ public class SessionService {
             throw e;
         }
 
-        return this.getById(activeId);
+        return this.getById(connection, activeId);
     }
 
-    public Session updateOne(Long inputId, UpdateSessionDto inputDto) throws Exception {
+    public Session updateOne(Connection connection, Long inputId, UpdateSessionDto inputDto) throws Exception {
 
         Long activeId = null;
 
-        HikariDataSource dataSource = hikariConnector.connect();
-
         String sql = "{CALL update_session(?, ?, ?, ?, ?, ?, ?, ?, ?)}";
-        try (Connection connection = dataSource.getConnection();
-                CallableStatement cs = connection.prepareCall(sql)) {
+        try (CallableStatement cs = connection.prepareCall(sql)) {
             connection.setAutoCommit(false);
 
             cs.setLong(1, inputId);
@@ -380,18 +353,15 @@ public class SessionService {
             throw e;
         }
 
-        return this.getById(activeId);
+        return this.getById(connection, activeId);
     }
 
-    public void updateByRefreshToken(String inputRefreshToken, UpdateSessionDto inputDto) throws Exception {
+    public void updateByRefreshToken(Connection connection, String inputRefreshToken, UpdateSessionDto inputDto) throws Exception {
 
         Long activeId = null;
 
-        HikariDataSource dataSource = hikariConnector.connect();
-
         String sql = "UPDATE sessions SET auth_token = ?, auth_token_expiry = ? WHERE refresh_token = ?";
-        try (Connection connection = dataSource.getConnection();
-                PreparedStatement ps = connection.prepareStatement(sql)) {
+        try (PreparedStatement ps = connection.prepareStatement(sql)) {
 
             ps.setString(1, inputDto.getAuthToken());
             ps.setTimestamp(2,
@@ -409,13 +379,10 @@ public class SessionService {
         }
     }
 
-    public void deleteOneForever(Long inputId) throws Exception {
-
-        HikariDataSource dataSource = hikariConnector.connect();
+    public void deleteOneForever(Connection connection, Long inputId) throws Exception {
 
         String sql = "DELETE FROM sessions WHERE id = ?";
-        try (Connection connection = dataSource.getConnection();
-                PreparedStatement prepareStatement = connection.prepareStatement(sql)) {
+        try (PreparedStatement prepareStatement = connection.prepareStatement(sql)) {
 
             prepareStatement.setLong(1, inputId);
 
@@ -427,13 +394,10 @@ public class SessionService {
 
     }
 
-    public void deleteOneByAuthToken(String authToken) throws Exception {
-
-        HikariDataSource dataSource = hikariConnector.connect();
+    public void deleteOneByAuthToken(Connection connection, String authToken) throws Exception {
 
         String sql = "DELETE FROM sessions WHERE auth_token = ?";
-        try (Connection connection = dataSource.getConnection();
-                PreparedStatement prepareStatement = connection.prepareStatement(sql)) {
+        try (PreparedStatement prepareStatement = connection.prepareStatement(sql)) {
 
             prepareStatement.setString(1, authToken);
 

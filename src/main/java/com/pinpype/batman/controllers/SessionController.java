@@ -1,5 +1,7 @@
 package com.pinpype.batman.controllers;
 
+import java.sql.Connection;
+import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -11,28 +13,33 @@ import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.pinpype.batman.builders.ResponseBuilder;
+import com.pinpype.batman.connectors.HikariConnector;
 import com.pinpype.batman.dto.CreateSessionDto;
 import com.pinpype.batman.dto.UpdateSessionDto;
 import com.pinpype.batman.helpers.MessageHelper;
 import com.pinpype.batman.helpers.query.DataFilter;
 import com.pinpype.batman.models.Session;
 import com.pinpype.batman.services.SessionService;
+import com.zaxxer.hikari.HikariDataSource;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.PutMapping;
 
 @RestController()
 @RequestMapping("${api-prefix}/sessions")
 @Validated
 public class SessionController {
+
+        @Autowired
+        private HikariConnector hikariConnector;
 
         @Autowired
         private SessionService sessionService;
@@ -43,61 +50,167 @@ public class SessionController {
 
                 List<DataFilter> dataFilters = new ArrayList<DataFilter>();
 
-                List<Map<String, Object>> data = this.sessionService.getAll(dataFilters);
+                HikariDataSource dataSource = hikariConnector.connect();
+                Connection connection = null;
+                try {
+                        connection = dataSource.getConnection();
+                        List<Map<String, Object>> data = this.sessionService.getAll(connection, dataFilters);
 
-                Long totalCount = sessionService.getCount(dataFilters);
+                        Long totalCount = sessionService.getCount(connection, dataFilters);
 
-                response.addHeader("X-total-length", totalCount.toString());
+                        response.addHeader("X-total-length", totalCount.toString());
 
-                return ResponseEntity.status(HttpStatus.OK).body(new ResponseBuilder()
-                                .setTimestamp()
-                                .setMethod(request.getMethod())
-                                .setPath(request.getRequestURI())
-                                .setStatus(HttpStatus.OK)
-                                .setData(data)
-                                .getResponse());
+                        return ResponseEntity.status(HttpStatus.OK).body(new ResponseBuilder()
+                                        .setTimestamp()
+                                        .setMethod(request.getMethod())
+                                        .setPath(request.getRequestURI())
+                                        .setStatus(HttpStatus.OK)
+                                        .setData(data)
+                                        .getResponse());
+
+                } catch (Exception e) {
+                        if (connection != null) {
+                                try {
+                                        connection.rollback();
+                                        throw e;
+                                } catch (SQLException rollbackEx) {
+                                        rollbackEx.printStackTrace();
+                                        throw e;
+                                }
+                        }
+                        e.printStackTrace();
+                        throw e;
+                } finally {
+                        if (connection != null) {
+                                try {
+                                        connection.close();
+                                } catch (SQLException closeEx) {
+                                        closeEx.printStackTrace();
+                                }
+                        }
+                }
+
         }
 
         @PostMapping
         public ResponseEntity<Map<String, Object>> createOne(HttpServletRequest request, HttpServletResponse response,
                         @Valid @RequestBody CreateSessionDto createDto) throws Exception {
+                HikariDataSource dataSource = hikariConnector.connect();
+                Connection connection = null;
+                try {
+                        connection = dataSource.getConnection();
+                        Session createdSession = this.sessionService.createOne(connection, createDto);
 
-                Session createdSession = this.sessionService.createOne(createDto);
+                        return ResponseEntity.status(HttpStatus.OK).body(new ResponseBuilder()
+                                        .setTimestamp()
+                                        .setMethod(request.getMethod())
+                                        .setPath(request.getRequestURI())
+                                        .setStatus(HttpStatus.OK)
+                                        .setMessage(MessageHelper.CREATED_SUCCESSFULLY)
+                                        .setData(createdSession.getDynamicProperties())
+                                        .getResponse());
 
-                return ResponseEntity.status(HttpStatus.OK).body(new ResponseBuilder()
-                                .setTimestamp()
-                                .setMethod(request.getMethod())
-                                .setPath(request.getRequestURI())
-                                .setStatus(HttpStatus.OK)
-                                .setMessage(MessageHelper.CREATED_SUCCESSFULLY)
-                                .setData(createdSession.getDynamicProperties())
-                                .getResponse());
+                } catch (Exception e) {
+                        if (connection != null) {
+                                try {
+                                        connection.rollback();
+                                        throw e;
+                                } catch (SQLException rollbackEx) {
+                                        rollbackEx.printStackTrace();
+                                        throw e;
+                                }
+                        }
+                        e.printStackTrace();
+                        throw e;
+                } finally {
+                        if (connection != null) {
+                                try {
+                                        connection.close();
+                                } catch (SQLException closeEx) {
+                                        closeEx.printStackTrace();
+                                }
+                        }
+                }
+
         }
 
         @PutMapping("/{id}")
         public ResponseEntity<Map<String, Object>> updateOne(HttpServletRequest request, @PathVariable Long id,
                         @RequestBody UpdateSessionDto updateSessionDto) throws Exception {
-                Session data = sessionService.updateOne(id, updateSessionDto);
-                return ResponseEntity.status(HttpStatus.OK).body(new ResponseBuilder()
-                                .setMethod(request.getMethod())
-                                .setPath(request.getRequestURI())
-                                .setStatus(HttpStatus.OK)
-                                .setMessage(MessageHelper.UPDATED_SUCCESSFULLY)
-                                .setData(data.getDynamicProperties())
-                                .getResponse());
+                HikariDataSource dataSource = hikariConnector.connect();
+                Connection connection = null;
+                try {
+                        connection = dataSource.getConnection();
+                        Session data = sessionService.updateOne(connection, id, updateSessionDto);
+                        return ResponseEntity.status(HttpStatus.OK).body(new ResponseBuilder()
+                                        .setMethod(request.getMethod())
+                                        .setPath(request.getRequestURI())
+                                        .setStatus(HttpStatus.OK)
+                                        .setMessage(MessageHelper.UPDATED_SUCCESSFULLY)
+                                        .setData(data.getDynamicProperties())
+                                        .getResponse());
+
+                } catch (Exception e) {
+                        if (connection != null) {
+                                try {
+                                        connection.rollback();
+                                        throw e;
+                                } catch (SQLException rollbackEx) {
+                                        rollbackEx.printStackTrace();
+                                        throw e;
+                                }
+                        }
+                        e.printStackTrace();
+                        throw e;
+                } finally {
+                        if (connection != null) {
+                                try {
+                                        connection.close();
+                                } catch (SQLException closeEx) {
+                                        closeEx.printStackTrace();
+                                }
+                        }
+                }
+
         }
 
         @DeleteMapping("/{id}/forever")
         public ResponseEntity<Map<String, Object>> deleteForever(HttpServletRequest request, @PathVariable Long id)
                         throws Exception {
+                HikariDataSource dataSource = hikariConnector.connect();
+                Connection connection = null;
+                try {
+                        connection = dataSource.getConnection();
+                        sessionService.deleteOneForever(connection, id);
+                        return ResponseEntity.status(HttpStatus.OK).body(new ResponseBuilder()
+                                        .setMethod(request.getMethod())
+                                        .setPath(request.getRequestURI())
+                                        .setStatus(HttpStatus.OK)
+                                        .setMessage(MessageHelper.DELETED_SUCCESSFULLY)
+                                        .getResponse());
 
-                sessionService.deleteOneForever(id);
-                return ResponseEntity.status(HttpStatus.OK).body(new ResponseBuilder()
-                                .setMethod(request.getMethod())
-                                .setPath(request.getRequestURI())
-                                .setStatus(HttpStatus.OK)
-                                .setMessage(MessageHelper.DELETED_SUCCESSFULLY)
-                                .getResponse());
+                } catch (Exception e) {
+                        if (connection != null) {
+                                try {
+                                        connection.rollback();
+                                        throw e;
+                                } catch (SQLException rollbackEx) {
+                                        rollbackEx.printStackTrace();
+                                        throw e;
+                                }
+                        }
+                        e.printStackTrace();
+                        throw e;
+                } finally {
+                        if (connection != null) {
+                                try {
+                                        connection.close();
+                                } catch (SQLException closeEx) {
+                                        closeEx.printStackTrace();
+                                }
+                        }
+                }
+
         }
 
 }

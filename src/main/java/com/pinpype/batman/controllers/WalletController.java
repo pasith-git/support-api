@@ -1,6 +1,7 @@
 package com.pinpype.batman.controllers;
 
 import java.sql.Connection;
+import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -85,144 +86,144 @@ public class WalletController {
                         @RequestParam(name = "exclude_fields", required = false) Optional<List<String>> excludeFields)
                         throws Exception {
 
+                List<DataFilter> dataFilters = new ArrayList<DataFilter>();
+
+                if (filterGlobal.isPresent()) {
+
+                        dataFilters.add(new DataFilter("filter_global_like_by_name", "w.name",
+                                        DataTypeFilter.FILTER,
+                                        DataOperatorTypeFilter.LIKE,
+                                        DataFormatTypeFilter.STRING, SeperatorFilter.OR, filterGlobal));
+                        dataFilters.add(new DataFilter("filter_global_like_by_ref_number", "w.ref_number",
+                                        DataTypeFilter.FILTER,
+                                        DataOperatorTypeFilter.LIKE,
+                                        DataFormatTypeFilter.STRING, SeperatorFilter.OR, filterGlobal));
+                        dataFilters.add(new DataFilter("filter_global_like_by_amount", "w.amount",
+                                        DataTypeFilter.FILTER,
+                                        DataOperatorTypeFilter.EQUAL,
+                                        DataFormatTypeFilter.STRING, SeperatorFilter.OR, filterGlobal));
+                        dataFilters.add(new DataFilter("filter_global_like_by_created_at", "w.created_at",
+                                        DataTypeFilter.FILTER,
+                                        DataOperatorTypeFilter.LIKE,
+                                        DataFormatTypeFilter.STRING, SeperatorFilter.OR, filterGlobal));
+                        dataFilters.add(new DataFilter("filter_global_like_by_updated_at", "w.updated_at",
+                                        DataTypeFilter.FILTER,
+                                        DataOperatorTypeFilter.LIKE,
+                                        DataFormatTypeFilter.STRING, SeperatorFilter.OR, filterGlobal));
+                }
+
+                if (filterLikeByName.isPresent()) {
+                        dataFilters.add(new DataFilter("filter_global_like_by_name", "w.name",
+                                        DataTypeFilter.FILTER,
+                                        DataOperatorTypeFilter.LIKE,
+                                        DataFormatTypeFilter.STRING, filterLikeByName));
+                }
+
+                if (filterLikeByRefNumber.isPresent()) {
+                        dataFilters.add(new DataFilter("filter_global_like_by_ref_number", "w.ref_number",
+                                        DataTypeFilter.FILTER,
+                                        DataOperatorTypeFilter.LIKE,
+                                        DataFormatTypeFilter.STRING, filterLikeByRefNumber));
+                }
+
+                if (filterLikeByAmount.isPresent()) {
+                        dataFilters.add(new DataFilter("filter_global_like_by_amount", "w.amount",
+                                        DataTypeFilter.FILTER,
+                                        DataOperatorTypeFilter.EQUAL,
+                                        DataFormatTypeFilter.STRING, filterLikeByAmount));
+                }
+
+                if (filterLikeByIsactive.isPresent()) {
+                        dataFilters.add(new DataFilter("filter_global_like_by_is_active", "w.is_active",
+                                        DataTypeFilter.FILTER,
+                                        DataOperatorTypeFilter.LIKE,
+                                        DataFormatTypeFilter.STRING, filterLikeByIsactive));
+                }
+
+                if (filterDateTimeBetweenByCreatedAt.isPresent()) {
+                        dataFilters.add(new DataFilter("filter_date_time_between_by_created_at", "w.created_at",
+                                        DataTypeFilter.FILTER,
+                                        DataOperatorTypeFilter.BETWEEN,
+                                        DataFormatTypeFilter.DATETIME, filterDateTimeBetweenByCreatedAt));
+                }
+
+                if (filterDateBetweenByCreatedAt.isPresent()) {
+                        dataFilters.add(new DataFilter("filter_date_between_by_created_at", "w.created_at",
+                                        DataTypeFilter.FILTER,
+                                        DataOperatorTypeFilter.BETWEEN,
+                                        DataFormatTypeFilter.DATE, filterDateBetweenByCreatedAt));
+                }
+
+                if (filterTimeBetweenByCreatedAt.isPresent()) {
+                        dataFilters.add(new DataFilter("filter_time_between_by_created_at", "w.created_at",
+                                        DataTypeFilter.FILTER,
+                                        DataOperatorTypeFilter.BETWEEN,
+                                        DataFormatTypeFilter.TIME, filterTimeBetweenByCreatedAt));
+                }
+
+                if (filterDateTimeBetweenByUpdatedAt.isPresent()) {
+                        dataFilters.add(new DataFilter("filter_date_time_between_by_updated_at", "w.updated_at",
+                                        DataTypeFilter.FILTER,
+                                        DataOperatorTypeFilter.BETWEEN,
+                                        DataFormatTypeFilter.DATETIME, filterDateTimeBetweenByUpdatedAt));
+                }
+
+                if (filterDateBetweenByUpdatedAt.isPresent()) {
+                        dataFilters.add(new DataFilter("filter_date_between_by_updated_at", "w.updated_at",
+                                        DataTypeFilter.FILTER,
+                                        DataOperatorTypeFilter.BETWEEN,
+                                        DataFormatTypeFilter.DATE, filterDateBetweenByUpdatedAt));
+                }
+
+                if (filterTimeBetweenByUpdatedAt.isPresent()) {
+                        dataFilters.add(new DataFilter("filter_time_between_by_updated_at", "w.updated_at",
+                                        DataTypeFilter.FILTER,
+                                        DataOperatorTypeFilter.BETWEEN,
+                                        DataFormatTypeFilter.TIME, filterTimeBetweenByUpdatedAt));
+                }
+
+                if (sortByName.isPresent()) {
+                        dataFilters.add(new DataFilter("sort_by_name", "w.name", DataTypeFilter.SORT,
+                                        sortByName));
+                }
+
+                if (sortByRefNumber.isPresent()) {
+                        dataFilters.add(new DataFilter("sort_by_ref_number", "w.ref_number",
+                                        DataTypeFilter.SORT,
+                                        sortByRefNumber));
+                }
+
+                if (sortByAmount.isPresent()) {
+                        dataFilters.add(new DataFilter("sort_by_amount", "w.amount", DataTypeFilter.SORT,
+                                        sortByAmount));
+                }
+
+                if (sortByCreatedAt.isPresent()) {
+                        dataFilters.add(new DataFilter("sort_by_created_at", "w.created_at",
+                                        DataTypeFilter.SORT,
+                                        sortByCreatedAt));
+                }
+
+                if (sortByUpdatedAt.isPresent()) {
+                        dataFilters.add(new DataFilter("sort_by_updated_at", "w.updated_at",
+                                        DataTypeFilter.SORT,
+                                        sortByUpdatedAt));
+                }
+
+                if (limit.isPresent()) {
+                        dataFilters.add(new DataFilter("limit", "limit", DataTypeFilter.LIMIT,
+                                        limit));
+                }
+
+                if (offset.isPresent()) {
+                        dataFilters.add(new DataFilter("offset", "offset", DataTypeFilter.OFFSET,
+                                        offset));
+                }
+
                 HikariDataSource dataSource = hikariConnector.connect();
-
-                try (Connection connection = dataSource.getConnection()) {
-
-                        List<DataFilter> dataFilters = new ArrayList<DataFilter>();
-
-                        if (filterGlobal.isPresent()) {
-
-                                dataFilters.add(new DataFilter("filter_global_like_by_name", "w.name",
-                                                DataTypeFilter.FILTER,
-                                                DataOperatorTypeFilter.LIKE,
-                                                DataFormatTypeFilter.STRING, SeperatorFilter.OR, filterGlobal));
-                                dataFilters.add(new DataFilter("filter_global_like_by_ref_number", "w.ref_number",
-                                                DataTypeFilter.FILTER,
-                                                DataOperatorTypeFilter.LIKE,
-                                                DataFormatTypeFilter.STRING, SeperatorFilter.OR, filterGlobal));
-                                dataFilters.add(new DataFilter("filter_global_like_by_amount", "w.amount",
-                                                DataTypeFilter.FILTER,
-                                                DataOperatorTypeFilter.EQUAL,
-                                                DataFormatTypeFilter.STRING, SeperatorFilter.OR, filterGlobal));
-                                dataFilters.add(new DataFilter("filter_global_like_by_created_at", "w.created_at",
-                                                DataTypeFilter.FILTER,
-                                                DataOperatorTypeFilter.LIKE,
-                                                DataFormatTypeFilter.STRING, SeperatorFilter.OR, filterGlobal));
-                                dataFilters.add(new DataFilter("filter_global_like_by_updated_at", "w.updated_at",
-                                                DataTypeFilter.FILTER,
-                                                DataOperatorTypeFilter.LIKE,
-                                                DataFormatTypeFilter.STRING, SeperatorFilter.OR, filterGlobal));
-                        }
-
-                        if (filterLikeByName.isPresent()) {
-                                dataFilters.add(new DataFilter("filter_global_like_by_name", "w.name",
-                                                DataTypeFilter.FILTER,
-                                                DataOperatorTypeFilter.LIKE,
-                                                DataFormatTypeFilter.STRING, filterLikeByName));
-                        }
-
-                        if (filterLikeByRefNumber.isPresent()) {
-                                dataFilters.add(new DataFilter("filter_global_like_by_ref_number", "w.ref_number",
-                                                DataTypeFilter.FILTER,
-                                                DataOperatorTypeFilter.LIKE,
-                                                DataFormatTypeFilter.STRING, filterLikeByRefNumber));
-                        }
-
-                        if (filterLikeByAmount.isPresent()) {
-                                dataFilters.add(new DataFilter("filter_global_like_by_amount", "w.amount",
-                                                DataTypeFilter.FILTER,
-                                                DataOperatorTypeFilter.EQUAL,
-                                                DataFormatTypeFilter.STRING, filterLikeByAmount));
-                        }
-
-                        if (filterLikeByIsactive.isPresent()) {
-                                dataFilters.add(new DataFilter("filter_global_like_by_is_active", "w.is_active",
-                                                DataTypeFilter.FILTER,
-                                                DataOperatorTypeFilter.LIKE,
-                                                DataFormatTypeFilter.STRING, filterLikeByIsactive));
-                        }
-
-                        if (filterDateTimeBetweenByCreatedAt.isPresent()) {
-                                dataFilters.add(new DataFilter("filter_date_time_between_by_created_at", "w.created_at",
-                                                DataTypeFilter.FILTER,
-                                                DataOperatorTypeFilter.BETWEEN,
-                                                DataFormatTypeFilter.DATETIME, filterDateTimeBetweenByCreatedAt));
-                        }
-
-                        if (filterDateBetweenByCreatedAt.isPresent()) {
-                                dataFilters.add(new DataFilter("filter_date_between_by_created_at", "w.created_at",
-                                                DataTypeFilter.FILTER,
-                                                DataOperatorTypeFilter.BETWEEN,
-                                                DataFormatTypeFilter.DATE, filterDateBetweenByCreatedAt));
-                        }
-
-                        if (filterTimeBetweenByCreatedAt.isPresent()) {
-                                dataFilters.add(new DataFilter("filter_time_between_by_created_at", "w.created_at",
-                                                DataTypeFilter.FILTER,
-                                                DataOperatorTypeFilter.BETWEEN,
-                                                DataFormatTypeFilter.TIME, filterTimeBetweenByCreatedAt));
-                        }
-
-                        if (filterDateTimeBetweenByUpdatedAt.isPresent()) {
-                                dataFilters.add(new DataFilter("filter_date_time_between_by_updated_at", "w.updated_at",
-                                                DataTypeFilter.FILTER,
-                                                DataOperatorTypeFilter.BETWEEN,
-                                                DataFormatTypeFilter.DATETIME, filterDateTimeBetweenByUpdatedAt));
-                        }
-
-                        if (filterDateBetweenByUpdatedAt.isPresent()) {
-                                dataFilters.add(new DataFilter("filter_date_between_by_updated_at", "w.updated_at",
-                                                DataTypeFilter.FILTER,
-                                                DataOperatorTypeFilter.BETWEEN,
-                                                DataFormatTypeFilter.DATE, filterDateBetweenByUpdatedAt));
-                        }
-
-                        if (filterTimeBetweenByUpdatedAt.isPresent()) {
-                                dataFilters.add(new DataFilter("filter_time_between_by_updated_at", "w.updated_at",
-                                                DataTypeFilter.FILTER,
-                                                DataOperatorTypeFilter.BETWEEN,
-                                                DataFormatTypeFilter.TIME, filterTimeBetweenByUpdatedAt));
-                        }
-
-                        if (sortByName.isPresent()) {
-                                dataFilters.add(new DataFilter("sort_by_name", "w.name", DataTypeFilter.SORT,
-                                                sortByName));
-                        }
-
-                        if (sortByRefNumber.isPresent()) {
-                                dataFilters.add(new DataFilter("sort_by_ref_number", "w.ref_number",
-                                                DataTypeFilter.SORT,
-                                                sortByRefNumber));
-                        }
-
-                        if (sortByAmount.isPresent()) {
-                                dataFilters.add(new DataFilter("sort_by_amount", "w.amount", DataTypeFilter.SORT,
-                                                sortByAmount));
-                        }
-
-                        if (sortByCreatedAt.isPresent()) {
-                                dataFilters.add(new DataFilter("sort_by_created_at", "w.created_at",
-                                                DataTypeFilter.SORT,
-                                                sortByCreatedAt));
-                        }
-
-                        if (sortByUpdatedAt.isPresent()) {
-                                dataFilters.add(new DataFilter("sort_by_updated_at", "w.updated_at",
-                                                DataTypeFilter.SORT,
-                                                sortByUpdatedAt));
-                        }
-
-                        if (limit.isPresent()) {
-                                dataFilters.add(new DataFilter("limit", "limit", DataTypeFilter.LIMIT,
-                                                limit));
-                        }
-
-                        if (offset.isPresent()) {
-                                dataFilters.add(new DataFilter("offset", "offset", DataTypeFilter.OFFSET,
-                                                offset));
-                        }
-
+                Connection connection = null;
+                try {
+                        connection = dataSource.getConnection();
                         List<Map<String, Object>> data = this.walletService.getAll(connection, dataFilters,
                                         includeFields,
                                         excludeFields);
@@ -240,8 +241,27 @@ public class WalletController {
                                         .getResponse());
 
                 } catch (Exception e) {
+                        if (connection != null) {
+                                try {
+                                        connection.rollback();
+                                        throw e;
+                                } catch (SQLException rollbackEx) {
+                                        rollbackEx.printStackTrace();
+                                        throw e;
+                                }
+                        }
+                        e.printStackTrace();
                         throw e;
+                } finally {
+                        if (connection != null) {
+                                try {
+                                        connection.close();
+                                } catch (SQLException closeEx) {
+                                        closeEx.printStackTrace();
+                                }
+                        }
                 }
+
         }
 
         @PostMapping("/connect-to-user")
@@ -249,16 +269,16 @@ public class WalletController {
         public ResponseEntity<Map<String, Object>> connectToUser(HttpServletRequest request,
                         HttpServletResponse response) throws Exception {
 
+                Session activeSession = request.getAttribute("activeSession") != null
+                                ? Optional.of((Session) request.getAttribute("activeSession")).get()
+                                : new Session();
+
+                List<DataFilter> dataFilters = new ArrayList<DataFilter>();
+
                 HikariDataSource dataSource = hikariConnector.connect();
-
-                try (Connection connection = dataSource.getConnection()) {
-
-                        Session activeSession = request.getAttribute("activeSession") != null
-                                        ? Optional.of((Session) request.getAttribute("activeSession")).get()
-                                        : new Session();
-
-                        List<DataFilter> dataFilters = new ArrayList<DataFilter>();
-
+                Connection connection = null;
+                try {
+                        connection = dataSource.getConnection();
                         Long walletOrder = walletService.getCount(connection, dataFilters) + 1;
 
                         CreateWalletDto createWalletDto = new CreateWalletDto();
@@ -281,21 +301,38 @@ public class WalletController {
                                         .getResponse());
 
                 } catch (Exception e) {
+                        if (connection != null) {
+                                try {
+                                        connection.rollback();
+                                        throw e;
+                                } catch (SQLException rollbackEx) {
+                                        rollbackEx.printStackTrace();
+                                        throw e;
+                                }
+                        }
+                        e.printStackTrace();
                         throw e;
+                } finally {
+                        if (connection != null) {
+                                try {
+                                        connection.close();
+                                } catch (SQLException closeEx) {
+                                        closeEx.printStackTrace();
+                                }
+                        }
                 }
+
         }
 
         @PostMapping
         @WithAuthentication(roles = { RoleAccessor.SUPERADMIN })
         public ResponseEntity<Map<String, Object>> createOne(HttpServletRequest request, HttpServletResponse response,
                         @Valid @RequestBody CreateWalletDto createDto) throws Exception {
-
                 HikariDataSource dataSource = hikariConnector.connect();
-
-                try (Connection connection = dataSource.getConnection()) {
-
+                Connection connection = null;
+                try {
+                        connection = dataSource.getConnection();
                         Wallet createdWallet = this.walletService.createOne(connection, createDto);
-
                         return ResponseEntity.status(HttpStatus.OK).body(new ResponseBuilder()
                                         .setTimestamp()
                                         .setMethod(request.getMethod())
@@ -305,7 +342,25 @@ public class WalletController {
                                         .setData(createdWallet.getDynamicProperties())
                                         .getResponse());
                 } catch (Exception e) {
+                        if (connection != null) {
+                                try {
+                                        connection.rollback();
+                                        throw e;
+                                } catch (SQLException rollbackEx) {
+                                        rollbackEx.printStackTrace();
+                                        throw e;
+                                }
+                        }
+                        e.printStackTrace();
                         throw e;
+                } finally {
+                        if (connection != null) {
+                                try {
+                                        connection.close();
+                                } catch (SQLException closeEx) {
+                                        closeEx.printStackTrace();
+                                }
+                        }
                 }
 
         }
@@ -316,9 +371,9 @@ public class WalletController {
                         @Valid @RequestBody UpdateWalletAmountDto updateWalletAmountDto) throws Exception {
 
                 HikariDataSource dataSource = hikariConnector.connect();
-
-                try (Connection connection = dataSource.getConnection()) {
-
+                Connection connection = null;
+                try {
+                        connection = dataSource.getConnection();
                         UpdateWalletDto updateWalletDto = new UpdateWalletDto();
                         updateWalletDto.setAmount(updateWalletAmountDto.getAmount());
                         updateWalletDto.setDescription(updateWalletAmountDto.getDescription());
@@ -340,8 +395,7 @@ public class WalletController {
 
                         createWalletTransactionDto.setAmount(updateWalletDto.getAmount());
                         createWalletTransactionDto.setDescription(updateWalletDto.getDescription());
-                        System.out.println(createWalletTransactionDto);
-                        this.walletTransactionService.createOne(createWalletTransactionDto);
+                        this.walletTransactionService.createOne(connection, createWalletTransactionDto);
 
                         return ResponseEntity.status(HttpStatus.OK).body(new ResponseBuilder()
                                         .setMethod(request.getMethod())
@@ -350,8 +404,27 @@ public class WalletController {
                                         .setMessage(MessageHelper.UPDATED_SUCCESSFULLY)
                                         .setData(data.getDynamicProperties())
                                         .getResponse());
+
                 } catch (Exception e) {
+                        if (connection != null) {
+                                try {
+                                        connection.rollback();
+                                        throw e;
+                                } catch (SQLException rollbackEx) {
+                                        rollbackEx.printStackTrace();
+                                        throw e;
+                                }
+                        }
+                        e.printStackTrace();
                         throw e;
+                } finally {
+                        if (connection != null) {
+                                try {
+                                        connection.close();
+                                } catch (SQLException closeEx) {
+                                        closeEx.printStackTrace();
+                                }
+                        }
                 }
 
         }
@@ -382,7 +455,9 @@ public class WalletController {
                         @RequestParam(name = "id", required = true) List<Long> ids)
                         throws Exception {
                 HikariDataSource dataSource = hikariConnector.connect();
-                try (Connection connection = dataSource.getConnection()) {
+                Connection connection = null;
+                try {
+                        connection = dataSource.getConnection();
                         walletService.deleteMany(connection, ids, true);
                         return ResponseEntity.status(HttpStatus.OK).body(new ResponseBuilder()
                                         .setMethod(request.getMethod())
@@ -390,8 +465,27 @@ public class WalletController {
                                         .setStatus(HttpStatus.OK)
                                         .setMessage(MessageHelper.DELETED_SUCCESSFULLY)
                                         .getResponse());
+
                 } catch (Exception e) {
+                        if (connection != null) {
+                                try {
+                                        connection.rollback();
+                                        throw e;
+                                } catch (SQLException rollbackEx) {
+                                        rollbackEx.printStackTrace();
+                                        throw e;
+                                }
+                        }
+                        e.printStackTrace();
                         throw e;
+                } finally {
+                        if (connection != null) {
+                                try {
+                                        connection.close();
+                                } catch (SQLException closeEx) {
+                                        closeEx.printStackTrace();
+                                }
+                        }
                 }
 
         }
@@ -400,9 +494,10 @@ public class WalletController {
         @WithAuthentication(roles = { RoleAccessor.SUPERADMIN })
         public ResponseEntity<Map<String, Object>> deleteManyForever(HttpServletRequest request,
                         @RequestParam(name = "id", required = true) List<Long> ids) throws Exception {
-
                 HikariDataSource dataSource = hikariConnector.connect();
-                try (Connection connection = dataSource.getConnection()) {
+                Connection connection = null;
+                try {
+                        connection = dataSource.getConnection();
                         walletService.deleteManyForever(connection, ids);
                         return ResponseEntity.status(HttpStatus.OK).body(new ResponseBuilder()
                                         .setMethod(request.getMethod())
@@ -410,8 +505,27 @@ public class WalletController {
                                         .setStatus(HttpStatus.OK)
                                         .setMessage(MessageHelper.DELETED_SUCCESSFULLY)
                                         .getResponse());
+
                 } catch (Exception e) {
+                        if (connection != null) {
+                                try {
+                                        connection.rollback();
+                                        throw e;
+                                } catch (SQLException rollbackEx) {
+                                        rollbackEx.printStackTrace();
+                                        throw e;
+                                }
+                        }
+                        e.printStackTrace();
                         throw e;
+                } finally {
+                        if (connection != null) {
+                                try {
+                                        connection.close();
+                                } catch (SQLException closeEx) {
+                                        closeEx.printStackTrace();
+                                }
+                        }
                 }
 
         }

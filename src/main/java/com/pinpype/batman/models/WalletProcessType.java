@@ -3,6 +3,7 @@ package com.pinpype.batman.models;
 public enum WalletProcessType {
     DEPOSIT("DEPOSIT"),
     WITHDRAWAL("WITHDRAWAL"),
+    DEDUCT("DEDUCT"),
     TRANSFER("TRANSFER");
 
     private final String value;

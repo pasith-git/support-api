@@ -31,7 +31,7 @@ public class SqlController {
     @PostMapping("/create-table")
     public ResponseEntity<Map<String, Object>> getAllUsers(HttpServletRequest request, HttpServletResponse response) throws Exception {
         HikariDataSource dataSource = hikariConnector.connect();
-        String createTableSQL = ScriptSql.createSubscriptionPayment;
+        String createTableSQL = ScriptSql.createSubscriptionTracking;
 
         try (Connection connection = dataSource.getConnection();
                 Statement statement = connection.createStatement()) {

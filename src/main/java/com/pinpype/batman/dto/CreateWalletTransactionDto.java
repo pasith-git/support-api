@@ -19,7 +19,6 @@ import lombok.ToString;
 @NoArgsConstructor
 @ToString
 public class CreateWalletTransactionDto {
-    private Long id;
     private Long walletId;
 
     @ValidEnum(enumClass = WalletProcessType.class)

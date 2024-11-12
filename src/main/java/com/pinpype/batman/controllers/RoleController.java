@@ -1,5 +1,7 @@
 package com.pinpype.batman.controllers;
 
+import java.sql.Connection;
+import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -21,6 +23,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.pinpype.batman.aspect.WithAuthentication;
 import com.pinpype.batman.builders.ResponseBuilder;
+import com.pinpype.batman.connectors.HikariConnector;
 import com.pinpype.batman.dto.CreateRoleDto;
 import com.pinpype.batman.dto.UpdateRoleDto;
 import com.pinpype.batman.helpers.MessageHelper;
@@ -32,6 +35,7 @@ import com.pinpype.batman.helpers.query.SeperatorFilter;
 import com.pinpype.batman.models.Role;
 import com.pinpype.batman.models.RoleAccessor;
 import com.pinpype.batman.services.RoleService;
+import com.zaxxer.hikari.HikariDataSource;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -43,10 +47,13 @@ import jakarta.validation.Valid;
 public class RoleController {
 
         @Autowired
+        private HikariConnector hikariConnector;
+
+        @Autowired
         private RoleService roleService;
 
         @GetMapping
-        @WithAuthentication(roles = {RoleAccessor.SUPERADMIN})
+        @WithAuthentication(roles = { RoleAccessor.SUPERADMIN })
         public ResponseEntity<Map<String, Object>> getAll(HttpServletRequest request, HttpServletResponse response,
                         @RequestParam(name = "filter_global", required = false) Optional<String> filterGlobal,
                         @RequestParam(name = "filter_like_by_name", required = false) Optional<String> filterLikeByName,
@@ -174,94 +181,253 @@ public class RoleController {
                                         offset));
                 }
 
-                List<Map<String, Object>> data = this.roleService.getAll(dataFilters, includeFields, excludeFields);
+                HikariDataSource dataSource = hikariConnector.connect();
+                Connection connection = null;
+                try {
+                        connection = dataSource.getConnection();
+                        List<Map<String, Object>> data = this.roleService.getAll(connection, dataFilters, includeFields,
+                                        excludeFields);
 
-                Long totalCount = roleService.getCount(dataFilters);
+                        Long totalCount = roleService.getCount(connection, dataFilters);
 
-                response.addHeader("X-total-length", totalCount.toString());
+                        response.addHeader("X-total-length", totalCount.toString());
 
-                return ResponseEntity.status(HttpStatus.OK).body(new ResponseBuilder()
-                                .setTimestamp()
-                                .setMethod(request.getMethod())
-                                .setPath(request.getRequestURI())
-                                .setStatus(HttpStatus.OK)
-                                .setData(data)
-                                .getResponse());
+                        return ResponseEntity.status(HttpStatus.OK).body(new ResponseBuilder()
+                                        .setTimestamp()
+                                        .setMethod(request.getMethod())
+                                        .setPath(request.getRequestURI())
+                                        .setStatus(HttpStatus.OK)
+                                        .setData(data)
+                                        .getResponse());
+
+                } catch (Exception e) {
+                        if (connection != null) {
+                                try {
+                                        connection.rollback();
+                                        throw e;
+                                } catch (SQLException rollbackEx) {
+                                        rollbackEx.printStackTrace();
+                                        throw e;
+                                }
+                        }
+                        e.printStackTrace();
+                        throw e;
+                } finally {
+                        if (connection != null) {
+                                try {
+                                        connection.close();
+                                } catch (SQLException closeEx) {
+                                        closeEx.printStackTrace();
+                                }
+                        }
+                }
+
         }
 
         @PostMapping
-        @WithAuthentication(roles = {RoleAccessor.SUPERADMIN})
+        @WithAuthentication(roles = { RoleAccessor.SUPERADMIN })
         public ResponseEntity<Map<String, Object>> createOne(HttpServletRequest request, HttpServletResponse response,
                         @Valid @RequestBody CreateRoleDto createDto) throws Exception {
+                HikariDataSource dataSource = hikariConnector.connect();
+                Connection connection = null;
+                try {
+                        connection = dataSource.getConnection();
+                        Role createdRole = this.roleService.createOne(connection, createDto);
 
-                Role createdRole = this.roleService.createOne(createDto);
+                        return ResponseEntity.status(HttpStatus.OK).body(new ResponseBuilder()
+                                        .setTimestamp()
+                                        .setMethod(request.getMethod())
+                                        .setPath(request.getRequestURI())
+                                        .setStatus(HttpStatus.OK)
+                                        .setMessage(MessageHelper.CREATED_SUCCESSFULLY)
+                                        .setData(createdRole.getDynamicProperties())
+                                        .getResponse());
 
-                return ResponseEntity.status(HttpStatus.OK).body(new ResponseBuilder()
-                                .setTimestamp()
-                                .setMethod(request.getMethod())
-                                .setPath(request.getRequestURI())
-                                .setStatus(HttpStatus.OK)
-                                .setMessage(MessageHelper.CREATED_SUCCESSFULLY)
-                                .setData(createdRole.getDynamicProperties())
-                                .getResponse());
+                } catch (Exception e) {
+                        if (connection != null) {
+                                try {
+                                        connection.rollback();
+                                        throw e;
+                                } catch (SQLException rollbackEx) {
+                                        rollbackEx.printStackTrace();
+                                        throw e;
+                                }
+                        }
+                        e.printStackTrace();
+                        throw e;
+                } finally {
+                        if (connection != null) {
+                                try {
+                                        connection.close();
+                                } catch (SQLException closeEx) {
+                                        closeEx.printStackTrace();
+                                }
+                        }
+                }
+
         }
 
         @PutMapping("/{id}")
-        @WithAuthentication(roles = {RoleAccessor.SUPERADMIN})
+        @WithAuthentication(roles = { RoleAccessor.SUPERADMIN })
         public ResponseEntity<Map<String, Object>> updateOne(HttpServletRequest request, @PathVariable Long id,
                         @RequestBody UpdateRoleDto updateRoleDto) throws Exception {
-                Role data = roleService.updateOne(id, updateRoleDto);
-                return ResponseEntity.status(HttpStatus.OK).body(new ResponseBuilder()
-                                .setMethod(request.getMethod())
-                                .setPath(request.getRequestURI())
-                                .setStatus(HttpStatus.OK)
-                                .setMessage(MessageHelper.UPDATED_SUCCESSFULLY)
-                                .setData(data.getDynamicProperties())
-                                .getResponse());
+                HikariDataSource dataSource = hikariConnector.connect();
+                Connection connection = null;
+                try {
+                        connection = dataSource.getConnection();
+
+                        Role data = roleService.updateOne(connection, id, updateRoleDto);
+                        return ResponseEntity.status(HttpStatus.OK).body(new ResponseBuilder()
+                                        .setMethod(request.getMethod())
+                                        .setPath(request.getRequestURI())
+                                        .setStatus(HttpStatus.OK)
+                                        .setMessage(MessageHelper.UPDATED_SUCCESSFULLY)
+                                        .setData(data.getDynamicProperties())
+                                        .getResponse());
+                } catch (Exception e) {
+                        if (connection != null) {
+                                try {
+                                        connection.rollback();
+                                        throw e;
+                                } catch (SQLException rollbackEx) {
+                                        rollbackEx.printStackTrace();
+                                        throw e;
+                                }
+                        }
+                        e.printStackTrace();
+                        throw e;
+                } finally {
+                        if (connection != null) {
+                                try {
+                                        connection.close();
+                                } catch (SQLException closeEx) {
+                                        closeEx.printStackTrace();
+                                }
+                        }
+                }
+
         }
 
         @PostMapping("/restore")
-        @WithAuthentication(roles = {RoleAccessor.SUPERADMIN})
+        @WithAuthentication(roles = { RoleAccessor.SUPERADMIN })
         public ResponseEntity<Map<String, Object>> restoreMany(HttpServletRequest request,
                         @RequestParam(name = "id", required = true) List<Long> ids)
                         throws Exception {
+                HikariDataSource dataSource = hikariConnector.connect();
+                Connection connection = null;
+                try {
+                        connection = dataSource.getConnection();
+                        roleService.deleteMany(connection, ids, false);
+                        return ResponseEntity.status(HttpStatus.OK).body(new ResponseBuilder()
+                                        .setMethod(request.getMethod())
+                                        .setPath(request.getRequestURI())
+                                        .setStatus(HttpStatus.OK)
+                                        .setMessage(MessageHelper.RESTORED_SUCCESSFULLY)
+                                        .getResponse());
 
-                roleService.deleteMany(ids, false);
-                return ResponseEntity.status(HttpStatus.OK).body(new ResponseBuilder()
-                                .setMethod(request.getMethod())
-                                .setPath(request.getRequestURI())
-                                .setStatus(HttpStatus.OK)
-                                .setMessage(MessageHelper.RESTORED_SUCCESSFULLY)
-                                .getResponse());
+                } catch (Exception e) {
+                        if (connection != null) {
+                                try {
+                                        connection.rollback();
+                                        throw e;
+                                } catch (SQLException rollbackEx) {
+                                        rollbackEx.printStackTrace();
+                                        throw e;
+                                }
+                        }
+                        e.printStackTrace();
+                        throw e;
+                } finally {
+                        if (connection != null) {
+                                try {
+                                        connection.close();
+                                } catch (SQLException closeEx) {
+                                        closeEx.printStackTrace();
+                                }
+                        }
+                }
+
         }
 
         @DeleteMapping
-        @WithAuthentication(roles = {RoleAccessor.SUPERADMIN})
+        @WithAuthentication(roles = { RoleAccessor.SUPERADMIN })
         public ResponseEntity<Map<String, Object>> deleteMany(HttpServletRequest request,
                         @RequestParam(name = "id", required = true) List<Long> ids)
                         throws Exception {
+                HikariDataSource dataSource = hikariConnector.connect();
+                Connection connection = null;
+                try {
+                        connection = dataSource.getConnection();
+                        roleService.deleteMany(connection, ids, true);
+                        return ResponseEntity.status(HttpStatus.OK).body(new ResponseBuilder()
+                                        .setMethod(request.getMethod())
+                                        .setPath(request.getRequestURI())
+                                        .setStatus(HttpStatus.OK)
+                                        .setMessage(MessageHelper.DELETED_SUCCESSFULLY)
+                                        .getResponse());
 
-                roleService.deleteMany(ids, true);
-                return ResponseEntity.status(HttpStatus.OK).body(new ResponseBuilder()
-                                .setMethod(request.getMethod())
-                                .setPath(request.getRequestURI())
-                                .setStatus(HttpStatus.OK)
-                                .setMessage(MessageHelper.DELETED_SUCCESSFULLY)
-                                .getResponse());
+                } catch (Exception e) {
+                        if (connection != null) {
+                                try {
+                                        connection.rollback();
+                                        throw e;
+                                } catch (SQLException rollbackEx) {
+                                        rollbackEx.printStackTrace();
+                                        throw e;
+                                }
+                        }
+                        e.printStackTrace();
+                        throw e;
+                } finally {
+                        if (connection != null) {
+                                try {
+                                        connection.close();
+                                } catch (SQLException closeEx) {
+                                        closeEx.printStackTrace();
+                                }
+                        }
+                }
+
         }
 
         @DeleteMapping("/forever")
-        @WithAuthentication(roles = {RoleAccessor.SUPERADMIN})
+        @WithAuthentication(roles = { RoleAccessor.SUPERADMIN })
         public ResponseEntity<Map<String, Object>> deleteManyForever(HttpServletRequest request,
                         @RequestParam(name = "id", required = true) List<Long> ids) throws Exception {
+                HikariDataSource dataSource = hikariConnector.connect();
+                Connection connection = null;
+                try {
+                        connection = dataSource.getConnection();
+                        roleService.deleteManyForever(connection, ids);
+                        return ResponseEntity.status(HttpStatus.OK).body(new ResponseBuilder()
+                                        .setMethod(request.getMethod())
+                                        .setPath(request.getRequestURI())
+                                        .setStatus(HttpStatus.OK)
+                                        .setMessage(MessageHelper.DELETED_SUCCESSFULLY)
+                                        .getResponse());
 
-                roleService.deleteManyForever(ids);
-                return ResponseEntity.status(HttpStatus.OK).body(new ResponseBuilder()
-                                .setMethod(request.getMethod())
-                                .setPath(request.getRequestURI())
-                                .setStatus(HttpStatus.OK)
-                                .setMessage(MessageHelper.DELETED_SUCCESSFULLY)
-                                .getResponse());
+                } catch (Exception e) {
+                        if (connection != null) {
+                                try {
+                                        connection.rollback();
+                                        throw e;
+                                } catch (SQLException rollbackEx) {
+                                        rollbackEx.printStackTrace();
+                                        throw e;
+                                }
+                        }
+                        e.printStackTrace();
+                        throw e;
+                } finally {
+                        if (connection != null) {
+                                try {
+                                        connection.close();
+                                } catch (SQLException closeEx) {
+                                        closeEx.printStackTrace();
+                                }
+                        }
+                }
+
         }
 
 }
