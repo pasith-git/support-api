@@ -368,34 +368,34 @@ public class WalletController {
         @PutMapping("/{id}")
         @WithAuthentication(roles = { RoleAccessor.SUPERADMIN })
         public ResponseEntity<Map<String, Object>> updateOne(HttpServletRequest request, @PathVariable Long id,
-                        @Valid @RequestBody UpdateWalletAmountDto updateWalletAmountDto) throws Exception {
+                        @Valid @RequestBody UpdateWalletDto updateWalletDto) throws Exception {
 
                 HikariDataSource dataSource = hikariConnector.connect();
                 Connection connection = null;
                 try {
                         connection = dataSource.getConnection();
-                        UpdateWalletDto updateWalletDto = new UpdateWalletDto();
-                        updateWalletDto.setAmount(updateWalletAmountDto.getAmount());
-                        updateWalletDto.setDescription(updateWalletAmountDto.getDescription());
-                        updateWalletDto.setAction(updateWalletAmountDto.getAction());
 
                         Wallet data = walletService.updateOne(connection, id, updateWalletDto);
                         CreateWalletTransactionDto createWalletTransactionDto = new CreateWalletTransactionDto();
-                        createWalletTransactionDto.setWalletId(data.getId());
-                        switch (updateWalletAmountDto.getAction()) {
-                                case "DEPOSIT":
-                                        createWalletTransactionDto.setTransactionType(WalletProcessType.DEPOSIT);
-                                        break;
-                                case "WITHDRAWAL":
-                                        createWalletTransactionDto.setTransactionType(WalletProcessType.WITHDRAWAL);
-                                        break;
-                                default:
-                                        break;
-                        }
+                        if (!updateWalletDto.getAction().isEmpty()) {
+                                createWalletTransactionDto.setWalletId(data.getId());
+                                switch (updateWalletDto.getAction()) {
+                                        case "DEPOSIT":
+                                                createWalletTransactionDto
+                                                                .setTransactionType(WalletProcessType.DEPOSIT);
+                                                break;
+                                        case "WITHDRAWAL":
+                                                createWalletTransactionDto
+                                                                .setTransactionType(WalletProcessType.WITHDRAWAL);
+                                                break;
+                                        default:
+                                                break;
+                                }
 
-                        createWalletTransactionDto.setAmount(updateWalletDto.getAmount());
-                        createWalletTransactionDto.setDescription(updateWalletDto.getDescription());
-                        this.walletTransactionService.createOne(connection, createWalletTransactionDto);
+                                createWalletTransactionDto.setAmount(updateWalletDto.getAmount());
+                                createWalletTransactionDto.setDescription(updateWalletDto.getDescription());
+                                this.walletTransactionService.createOne(connection, createWalletTransactionDto);
+                        }
 
                         return ResponseEntity.status(HttpStatus.OK).body(new ResponseBuilder()
                                         .setMethod(request.getMethod())

@@ -24,7 +24,7 @@ public class ModelField {
                         "updated_at" };
 
         public static final String[] subscriptionPlanFields = { "id", "name", "price", "duration_in_days",
-                        "description", "created_at",
+                        "description", "shop_limit", "created_at",
                         "updated_at" };
 
         public static final String[] subscriptionPaymentFields = { "id", "user_id", "subscription_plan_id",
@@ -34,6 +34,22 @@ public class ModelField {
 
         public static final String[] subscriptionTrackingFields = { "id", "user_id", "subscription_payment_id",
                         "amount_paid",
-                        "status", "description", "start_date", "end_date", "auto_renew", "created_at",
+                        "status", "description", "start_date", "end_date", "auto_renew", "shop_limit",
+                        "current_shop_count", "created_at",
+                        "updated_at" };
+
+        public static final String[] shopFields = { "id", "subscription_tracking_id", "name",
+                        "description",
+                        "address", "phone", "email", "website", "logo_image_path", "is_active",
+                        "created_at",
+                        "updated_at" };
+
+        public static final String[] galleryFields = { "id", "related_id", "title", "description", "image_path",
+                        "created_at",
+                        "updated_at" };
+
+        public static final String[] menuFields = { "id", "title", "url",
+                        "icon",
+                        "role_id", "created_at",
                         "updated_at" };
 }

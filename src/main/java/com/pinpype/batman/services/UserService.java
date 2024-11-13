@@ -120,30 +120,30 @@ public class UserService {
     public List<Object> getTest() throws Exception {
 
         HikariDataSource dataSource = hikariConnector.connect();
-    
+
         String sql = "SELECT u.id as u_id, u.email as u_email, r.id as r_id, r.name as r_name, p.id as p_id, p.name as p_name FROM users u "
                 + "LEFT JOIN user_roles ur ON ur.user_id = u.id "
                 + "LEFT JOIN roles r ON r.id = ur.role_id "
                 + "LEFT JOIN role_permissions rp ON rp.role_id = r.id "
                 + "LEFT JOIN permissions p ON p.id = rp.permission_id";
-    
+
         List<Object> data = new ArrayList<>();
-    
+
         try (Connection connection = dataSource.getConnection();
-             PreparedStatement ps = connection.prepareStatement(sql)) {
-    
+                PreparedStatement ps = connection.prepareStatement(sql)) {
+
             try (ResultSet resultSet = ps.executeQuery()) {
                 ResultSetMetaData metaData = resultSet.getMetaData();
                 int columnCount = metaData.getColumnCount();
-    
+
                 Map<Object, Map<String, Object>> userMap = new LinkedHashMap<>();
-    
+
                 while (resultSet.next()) {
                     Object userId = resultSet.getObject("u_id");
                     Map<String, Object> user = userMap.getOrDefault(userId, new LinkedHashMap<>());
                     Map<String, Object> role = new LinkedHashMap<>();
                     Map<String, Object> permission = new LinkedHashMap<>();
-    
+
                     for (int i = 1; i <= columnCount; i++) {
                         String columnName = metaData.getColumnLabel(i);
                         Object columnValue = resultSet.getObject(i);
@@ -152,12 +152,14 @@ public class UserService {
                             user.put(columnName.substring(2), columnValue);
                         }
                     }
-    
+
                     String roleId = resultSet.getString("r_id");
                     if (roleId != null) {
                         @SuppressWarnings("unchecked")
-                        List<Map<String, Object>> roles = (List<Map<String, Object>>) user.getOrDefault("roles", new ArrayList<>());
-                        Optional<Map<String, Object>> existingRoleOpt = roles.stream().filter(r -> r.get("id").equals(roleId)).findFirst();
+                        List<Map<String, Object>> roles = (List<Map<String, Object>>) user.getOrDefault("roles",
+                                new ArrayList<>());
+                        Optional<Map<String, Object>> existingRoleOpt = roles.stream()
+                                .filter(r -> r.get("id").equals(roleId)).findFirst();
                         if (!existingRoleOpt.isPresent()) {
                             role = new LinkedHashMap<>();
                             role.put("id", roleId);
@@ -165,7 +167,7 @@ public class UserService {
                             for (int i = 1; i <= columnCount; i++) {
                                 String columnName = metaData.getColumnLabel(i);
                                 Object columnValue = resultSet.getObject(i);
-        
+
                                 if (columnName.startsWith("u_")) {
                                     user.put(columnName.substring(2), columnValue);
                                 }
@@ -175,15 +177,15 @@ public class UserService {
                         } else {
                             role = existingRoleOpt.get();
                         }
-                    }else{
+                    } else {
                         user.put("roles", new ArrayList<>());
                     }
-    
-    
+
                     String permissionId = resultSet.getString("p_id");
                     if (permissionId != null && role != null) {
                         @SuppressWarnings("unchecked")
-                        List<Map<String, Object>> permissions = (List<Map<String, Object>>) role.getOrDefault("permissions", new ArrayList<>());
+                        List<Map<String, Object>> permissions = (List<Map<String, Object>>) role
+                                .getOrDefault("permissions", new ArrayList<>());
                         boolean permissionExists = permissions.stream().anyMatch(p -> p.get("id").equals(permissionId));
                         if (!permissionExists) {
                             permission = new LinkedHashMap<>();
@@ -192,13 +194,13 @@ public class UserService {
                             permissions.add(permission);
                             role.put("permissions", permissions);
                         }
-                    }else{
-                        role.put("permissions", new ArrayList<>()); 
+                    } else {
+                        role.put("permissions", new ArrayList<>());
                     }
-    
+
                     userMap.put(userId, user);
                 }
-    
+
                 data.addAll(userMap.values());
             } catch (Exception e) {
                 throw e;
@@ -206,22 +208,22 @@ public class UserService {
         } catch (Exception e) {
             throw e;
         }
-    
+
         return data;
     }
-    
 
-    public List<Object> getAll(Connection connection, List<DataFilter> dataFilters, Optional<List<String>> includeFields,
+    public List<Object> getAll(Connection connection, List<DataFilter> dataFilters,
+            Optional<List<String>> includeFields,
             Optional<List<String>> excludeFields) throws Exception {
 
         String[] mainColumns = List
                 .of(ModelField.userFields)
                 .stream()
                 .filter(column -> {
-                    if (includeFields.isPresent()) {
+                    if (includeFields.isPresent() && includeFields.get().size() > 0) {
                         return includeFields.get().contains(column);
                     } else {
-                        if (excludeFields.isPresent()) {
+                        if (excludeFields.isPresent() && excludeFields.get().size() > 0) {
                             return !excludeFields.get().contains(column);
                         } else {
                             return true;
@@ -286,6 +288,28 @@ public class UserService {
         }
 
         return data;
+
+    }
+
+    public Boolean checkIfUserHasPlan(Connection connection, Long userId) throws Exception {
+        String sql = "SELECT COUNT(*)\n" + //
+                "FROM subscription_trackings\n" + //
+                "WHERE user_id = ?;\n";
+        Long count = 0L;
+        try (PreparedStatement ps = connection.prepareStatement(sql)) {
+            ps.setLong(1, userId);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    count = rs.getLong(1);
+                }
+            } catch (Exception e) {
+                throw e;
+            }
+        } catch (Exception e) {
+            throw e;
+        }
+
+        return count > 0;
 
     }
 

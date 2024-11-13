@@ -35,11 +35,17 @@ public class CreateSubscriptionTrackingDto {
     @ValidEnum(enumClass = SubscriptionTrackingStatus.class)
     private SubscriptionTrackingStatus status;
 
-    /* @ValidDateFormat(format = DateHelper.DATE_TIME)
-    private OffsetDateTime startDate;
+    /*
+     * @ValidDateFormat(format = DateHelper.DATE_TIME)
+     * private OffsetDateTime startDate;
+     * 
+     * @ValidDateFormat(format = DateHelper.DATE_TIME)
+     * private OffsetDateTime endDate;
+     */
 
-    @ValidDateFormat(format = DateHelper.DATE_TIME)
-    private OffsetDateTime endDate; */
+    private Integer shopLimit = 1;
+    private Integer currentShopCount = 0;
+
     private OffsetDateTime startDate;
 
     private OffsetDateTime endDate;

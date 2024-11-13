@@ -99,10 +99,10 @@ public class WalletService {
                 .of(ModelField.walletFields)
                 .stream()
                 .filter(column -> {
-                    if (includeFields.isPresent()) {
+                    if (includeFields.isPresent() && includeFields.get().size() > 0) {
                         return includeFields.get().contains(column);
                     } else {
-                        if (excludeFields.isPresent()) {
+                        if (excludeFields.isPresent() && excludeFields.get().size() > 0) {
                             return !excludeFields.get().contains(column);
                         } else {
                             return true;

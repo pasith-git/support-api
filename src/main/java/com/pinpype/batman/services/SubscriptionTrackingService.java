@@ -107,10 +107,10 @@ public class SubscriptionTrackingService {
                 .of(ModelField.subscriptionTrackingFields)
                 .stream()
                 .filter(column -> {
-                    if (includeFields.isPresent()) {
+                    if (includeFields.isPresent() && includeFields.get().size() > 0) {
                         return includeFields.get().contains(column);
                     } else {
-                        if (excludeFields.isPresent()) {
+                        if (excludeFields.isPresent() && excludeFields.get().size() > 0) {
                             return !excludeFields.get().contains(column);
                         } else {
                             return true;
@@ -189,7 +189,7 @@ public class SubscriptionTrackingService {
             throws Exception {
         Long activeId = null;
 
-        String sql = "{CALL create_subscription_tracking(?, ?, ?, ?, ?, ?, ?, ?, ?)}";
+        String sql = "{CALL create_subscription_tracking(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)}";
         try (CallableStatement cs = connection.prepareCall(sql)) {
             connection.setAutoCommit(false);
 
@@ -207,11 +207,13 @@ public class SubscriptionTrackingService {
                     ? Timestamp.valueOf(inputDto.getEndDate().withOffsetSameInstant(ZoneOffset.UTC)
                             .toLocalDateTime())
                     : null);
-            cs.registerOutParameter(9, Types.BIGINT);
+            cs.setInt(9, inputDto.getShopLimit());
+            cs.setInt(10, inputDto.getCurrentShopCount());
+            cs.registerOutParameter(11, Types.BIGINT);
 
             Boolean hasRS = cs.execute();
 
-            activeId = cs.getLong(9);
+            activeId = cs.getLong(11);
 
             try (ResultSet rs = cs.getResultSet()) {
                 if (hasRS) {
@@ -237,30 +239,35 @@ public class SubscriptionTrackingService {
 
         Long activeId = null;
 
-        String sql = "{CALL update_subscription_tracking(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)}";
+        String sql = "{CALL update_subscription_tracking(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)}";
         try (CallableStatement cs = connection.prepareCall(sql)) {
             connection.setAutoCommit(false);
 
             cs.setLong(1, inputId);
-            cs.setLong(1, inputDto.getUserId());
-            cs.setLong(2, inputDto.getSubscriptionPaymentId());
-            cs.setBigDecimal(3, inputDto.getAmountPaid());
-            cs.setString(4, inputDto.getDescription());
-            cs.setObject(5, inputDto.getStatus().toString());
-            cs.setObject(6, inputDto.getAutoRenew());
-            cs.setTimestamp(7, inputDto.getStartDate() != null
+            cs.setLong(2, inputDto.getUserId());
+            cs.setLong(3, inputDto.getSubscriptionPaymentId());
+            cs.setBigDecimal(4, inputDto.getAmountPaid());
+            cs.setString(5, inputDto.getDescription());
+            cs.setObject(6, inputDto.getStatus().toString());
+            cs.setObject(7, inputDto.getAutoRenew());
+            cs.setTimestamp(8, inputDto.getStartDate() != null
                     ? Timestamp.valueOf(inputDto.getStartDate().withOffsetSameInstant(ZoneOffset.UTC)
                             .toLocalDateTime())
                     : null);
-            cs.setTimestamp(8, inputDto.getEndDate() != null
+            cs.setTimestamp(9, inputDto.getEndDate() != null
                     ? Timestamp.valueOf(inputDto.getEndDate().withOffsetSameInstant(ZoneOffset.UTC)
                             .toLocalDateTime())
                     : null);
-            cs.registerOutParameter(9, Types.BIGINT);
+            cs.setInt(10, inputDto.getShopLimit());
+            cs.setObject(11, inputDto.getShopLimitAction());
+            cs.setInt(12, inputDto.getCurrentShopCount());
+            cs.setObject(13, inputDto.getCurrentShopCountAction());
+            cs.setObject(14, inputDto.getClearDescription());
+            cs.registerOutParameter(15, Types.BIGINT);
 
             Boolean hasRS = cs.execute();
 
-            activeId = cs.getLong(9);
+            activeId = cs.getLong(15);
 
             try (ResultSet rs = cs.getResultSet()) {
                 if (hasRS) {

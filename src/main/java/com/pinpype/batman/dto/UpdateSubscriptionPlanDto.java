@@ -25,6 +25,8 @@ public class UpdateSubscriptionPlanDto {
 
     private Integer durationInDays;
 
+    private Integer shopLimit;
+
     private String description;
 
     private Boolean clearDescription;

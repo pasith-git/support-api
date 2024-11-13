@@ -53,7 +53,7 @@ public class RoleController {
         private RoleService roleService;
 
         @GetMapping
-        @WithAuthentication(roles = { RoleAccessor.SUPERADMIN })
+        @WithAuthentication(roles = { RoleAccessor.SUPERADMIN }, isCheckedPlan = true)
         public ResponseEntity<Map<String, Object>> getAll(HttpServletRequest request, HttpServletResponse response,
                         @RequestParam(name = "filter_global", required = false) Optional<String> filterGlobal,
                         @RequestParam(name = "filter_like_by_name", required = false) Optional<String> filterLikeByName,

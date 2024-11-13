@@ -4,9 +4,14 @@ import java.sql.Connection;
 import java.sql.SQLException;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collection;
+import java.util.Collections;
 import java.util.List;
+import java.util.Map;
+import java.util.Optional;
 
 import org.aspectj.lang.annotation.Aspect;
 import org.aspectj.lang.annotation.Before;
@@ -17,8 +22,15 @@ import org.springframework.stereotype.Component;
 import com.pinpype.batman.connectors.HikariConnector;
 import com.pinpype.batman.exceptions.HttpException;
 import com.pinpype.batman.helpers.MessageHelper;
+import com.pinpype.batman.helpers.query.DataFilter;
+import com.pinpype.batman.helpers.query.DataFormatTypeFilter;
+import com.pinpype.batman.helpers.query.DataOperatorTypeFilter;
+import com.pinpype.batman.helpers.query.DataTypeFilter;
+import com.pinpype.batman.helpers.query.SeperatorFilter;
 import com.pinpype.batman.models.Session;
+import com.pinpype.batman.models.SubscriptionTracking;
 import com.pinpype.batman.services.SessionService;
+import com.pinpype.batman.services.SubscriptionTrackingService;
 import com.zaxxer.hikari.HikariDataSource;
 
 import jakarta.servlet.http.Cookie;
@@ -36,6 +48,9 @@ public class WithAuthenticationAspect {
     private SessionService sessionService;
 
     @Autowired
+    private SubscriptionTrackingService subscriptionTrackingService;
+
+    @Autowired
     private HttpServletRequest request;
 
     @Autowired
@@ -47,13 +62,14 @@ public class WithAuthenticationAspect {
             List<String> requiredRoles = new ArrayList<String>(Arrays.asList(withAuthentication.roles()));
             String authHeader = request.getHeader("Authorization");
             final Cookie[] cookies = request.getCookies();
-            return isAuthenticated(authHeader, cookies, requiredRoles);
+            return isAuthenticated(authHeader, cookies, requiredRoles, withAuthentication.isCheckedPlan());
         } catch (Exception e) {
             throw e;
         }
     }
 
-    public Boolean isAuthenticated(String authHeader, Cookie[] cookies, List<String> requiredRoles) throws Exception {
+    public Boolean isAuthenticated(String authHeader, Cookie[] cookies, List<String> requiredRoles,
+            boolean isCheckedPlan) throws Exception {
         String authCookieValue = null;
         if (authHeader != null && authHeader.startsWith("Bearer ")) {
             authCookieValue = authHeader.substring(7);
@@ -99,6 +115,33 @@ public class WithAuthenticationAspect {
                     } else {
                         response.setHeader("PP-auth-token", "active");
                     }
+
+                    if (isCheckedPlan) {
+                        List<DataFilter> dataFilters = new ArrayList<DataFilter>();
+
+                        dataFilters.add(new DataFilter("filter_equal_by_user_id", "st.user_id",
+                                DataTypeFilter.FILTER,
+                                DataOperatorTypeFilter.EQUAL,
+                                DataFormatTypeFilter.NUMBER, Optional.of(session.getUserId())));
+
+                        List<Map<String, Object>> activeSubscriptionTrackings = this.subscriptionTrackingService.getAll(
+                                connection,
+                                dataFilters,
+                                Optional.of(Collections.emptyList()),
+                                Optional.of(Collections.emptyList()));
+
+                        if (activeSubscriptionTrackings.size() > 0) {
+                            OffsetDateTime now = OffsetDateTime.now();
+                            Map<String, Object> activeSubscriptionTracking = activeSubscriptionTrackings.get(0);
+                            OffsetDateTime startDate = (OffsetDateTime) activeSubscriptionTracking.get("start_date");
+                            OffsetDateTime endDate = (OffsetDateTime) activeSubscriptionTracking.get("end_date");
+                            if (!(now.isAfter(startDate) && now.isBefore(endDate))) {
+                                throw new HttpException("Your plan has expired!", HttpStatus.PAYMENT_REQUIRED);
+                            }
+                        }
+
+                    }
+
                     request.setAttribute("userId", session.getUserId());
                     request.setAttribute("activeSession", session);
 

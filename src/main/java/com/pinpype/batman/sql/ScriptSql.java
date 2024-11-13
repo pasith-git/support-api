@@ -89,6 +89,7 @@ public class ScriptSql {
                         "    FOREIGN KEY (subscription_plan_id) REFERENCES subscription_plans(id),\n" + //
                         "    amount_paid DECIMAL(15, 2) NOT NULL DEFAULT 0.00 CHECK (amount_paid >= 0),\n" + //
                         "    status ENUM('UPGRADE', 'DOWNGRADE', 'NORMAL', 'RENEW', 'CANCEL') NOT NULL,\n" + //
+                        "    shop_limit INT NOT NULL CHECK (shop_limit >= 1),\n" + //
                         "    description TEXT,\n" + //
                         "    created_at DATETIME NOT NULL,\n" + //
                         "    updated_at DATETIME NOT NULL\n" + //
@@ -104,10 +105,50 @@ public class ScriptSql {
                         "    description TEXT,\n" + //
                         "    status ENUM('ACTIVE', 'EXPIRED', 'CANCALED', 'PAUSED') NOT NULL,\n" + //
                         "    auto_renew TINYINT(1) NOT NULL,\n" + //
+                        "    shop_limit INT NOT NULL CHECK (shop_limit >= 1),\n" + //
+                        "    current_shop_count INT NOT NULL CHECK (current_shop_count >= 0),\n" + //
                         "    start_date DATETIME NOT NULL,\n" + //
                         "    end_date DATETIME NOT NULL,\n" + //
                         "    created_at DATETIME NOT NULL,\n" + //
                         "    updated_at DATETIME NOT NULL\n" + //
+                        ");";
+
+        public static String createShop = "CREATE TABLE shops (\n" + //
+                        "    id BIGINT PRIMARY KEY AUTO_INCREMENT,\n" + //
+                        "    subscription_tracking_id BIGINT NOT NULL,\n" + //
+                        "    FOREIGN KEY (subscription_tracking_id) REFERENCES subscription_trackings(id),\n" + //
+                        "    name VARCHAR(255) NOT NULL,\n" + //
+                        "    description TEXT,\n" + //
+                        "    address VARCHAR(255),\n" + //
+                        "    phone VARCHAR(255),\n" + //
+                        "    email VARCHAR(255),\n" + //
+                        "    website VARCHAR(255),\n" + //
+                        "    logo_image_path VARCHAR(255) UNIQUE,\n" + //
+                        "    is_active TINYINT(1) NOT NULL DEFAULT 0,\n" + //
+                        "    created_at DATETIME NOT NULL,\n" + //
+                        "    updated_at DATETIME NOT NULL\n" + //
+                        ");";
+
+        public static String createGallery = "CREATE TABLE galleries (\n" + //
+                        "    id BIGINT PRIMARY KEY AUTO_INCREMENT,\n" + //
+                        "    related_id BIGINT NOT NULL,\n" + //
+                        "    title VARCHAR(255) NOT NULL,\n" + //
+                        "    description TEXT,\n" + //
+                        "    image_path VARCHAR(255) NOT NULL UNIQUE,\n" + //
+                        "    created_at DATETIME NOT NULL,\n" + //
+                        "    updated_at DATETIME NOT NULL\n" + //
+                        ");";
+        
+        public static String createMenu = "CREATE TABLE menus (\n" + //
+                        "    id BIGINT PRIMARY KEY AUTO_INCREMENT,\n" + //
+                        "    title VARCHAR(255) NOT NULL,\n" + //
+                        "    url VARCHAR(255),\n" + //
+                        "    icon VARCHAR(255),\n" + //
+                        "    role_id BIGINT,\n" + //
+                        "    FOREIGN KEY (role_id) REFERENCES roles(id),\n" + //
+                        "    created_at DATETIME NOT NULL,\n" + //
+                        "    updated_at DATETIME NOT NULL,\n" + //
+                        "    UNIQUE (title, url)\n" + //
                         ");";
 
 }

@@ -9,4 +9,5 @@ import java.lang.annotation.ElementType;
 @Target({ ElementType.METHOD, ElementType.TYPE })
 public @interface WithAuthentication {
     String[] roles() default {};
+    boolean isCheckedPlan() default false;
 }

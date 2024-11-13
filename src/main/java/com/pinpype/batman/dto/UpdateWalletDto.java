@@ -4,6 +4,7 @@ import java.math.BigDecimal;
 
 import com.pinpype.batman.dto.validators.Trimmed;
 import com.pinpype.batman.dto.validators.ValidEnum;
+import com.pinpype.batman.models.WalletProcessType;
 
 import jakarta.validation.constraints.DecimalMax;
 import jakarta.validation.constraints.Digits;
@@ -21,8 +22,6 @@ import lombok.ToString;
 @ToString
 public class UpdateWalletDto {
 
-    @NotBlank(message = "Name is required")
-    @Trimmed
     private String name;
 
     private String refNumber;
@@ -39,5 +38,7 @@ public class UpdateWalletDto {
 
     private Boolean isDeleted;
 
-    private String action;
+    @ValidEnum(enumClass = WalletProcessType.class, isNullable = true)
+    private String action = "";
+
 }

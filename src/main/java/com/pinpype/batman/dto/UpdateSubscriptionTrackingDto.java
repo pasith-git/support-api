@@ -37,11 +37,13 @@ public class UpdateSubscriptionTrackingDto {
     @ValidEnum(enumClass = SubscriptionTrackingStatus.class)
     private SubscriptionTrackingStatus status;
 
-    /* @ValidDateFormat(format = DateHelper.DATE_TIME)
-    private OffsetDateTime startDate;
-
-    @ValidDateFormat(format = DateHelper.DATE_TIME)
-    private OffsetDateTime endDate; */
+    /*
+     * @ValidDateFormat(format = DateHelper.DATE_TIME)
+     * private OffsetDateTime startDate;
+     * 
+     * @ValidDateFormat(format = DateHelper.DATE_TIME)
+     * private OffsetDateTime endDate;
+     */
     private OffsetDateTime startDate;
 
     private OffsetDateTime endDate;
@@ -51,4 +53,11 @@ public class UpdateSubscriptionTrackingDto {
     private Boolean clearDescription;
 
     private Boolean autoRenew;
+
+    private Integer shopLimit;
+    private Integer currentShopCount;
+
+    private String shopLimitAction;
+    private String currentShopCountAction;
+
 }

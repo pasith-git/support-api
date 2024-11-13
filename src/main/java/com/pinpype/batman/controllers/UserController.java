@@ -126,6 +126,12 @@ public class UserController {
                                         subscribePlanDto.getWalletId(),
                                         activeSession.getUserId());
 
+                        Boolean checkIfUserHasPlan = this.userService.checkIfUserHasPlan(connection, activeSession.getUserId());
+
+                        if(checkIfUserHasPlan){
+                                throw new HttpException("User is already subscribed", HttpStatus.BAD_REQUEST); 
+                        }
+
                         if (activeWallet.getId() == null) {
                                 throw new HttpException("Wallet Not found", HttpStatus.BAD_REQUEST);
                         }

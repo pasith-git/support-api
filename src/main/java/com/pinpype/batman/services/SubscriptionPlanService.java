@@ -31,7 +31,8 @@ import com.pinpype.batman.models.SubscriptionPlan;
 @Service
 public class SubscriptionPlanService {
 
-     public void mapResultSetToModel(SubscriptionPlan model, ResultSet resultSet, String inputPrefix) throws SQLException {
+    public void mapResultSetToModel(SubscriptionPlan model, ResultSet resultSet, String inputPrefix)
+            throws SQLException {
         String prefix = inputPrefix != "" ? inputPrefix : "";
         Long id = resultSet.getLong(String.format("%sid", prefix));
         String name = resultSet.getString(String.format("%sname", prefix));
@@ -86,17 +87,18 @@ public class SubscriptionPlanService {
         return data;
     }
 
-    public List<Map<String, Object>> getAll(Connection connection, List<DataFilter> dataFilters, Optional<List<String>> includeFields,
+    public List<Map<String, Object>> getAll(Connection connection, List<DataFilter> dataFilters,
+            Optional<List<String>> includeFields,
             Optional<List<String>> excludeFields) throws Exception {
         List<Map<String, Object>> data = new ArrayList<>();
         String[] mainColumns = List
                 .of(ModelField.subscriptionPlanFields)
                 .stream()
                 .filter(column -> {
-                    if (includeFields.isPresent()) {
+                    if (includeFields.isPresent() && includeFields.get().size() > 0) {
                         return includeFields.get().contains(column);
                     } else {
-                        if (excludeFields.isPresent()) {
+                        if (excludeFields.isPresent() && excludeFields.get().size() > 0) {
                             return !excludeFields.get().contains(column);
                         } else {
                             return true;
@@ -174,7 +176,7 @@ public class SubscriptionPlanService {
     public SubscriptionPlan createOne(Connection connection, CreateSubscriptionPlanDto inputDto) throws Exception {
         Long activeId = null;
 
-        String sql = "{CALL create_subscription_plan(?, ?, ?, ?, ?)}";
+        String sql = "{CALL create_subscription_plan(?, ?, ?, ?, ?, ?)}";
         try (CallableStatement cs = connection.prepareCall(sql)) {
             connection.setAutoCommit(false);
 
@@ -182,11 +184,12 @@ public class SubscriptionPlanService {
             cs.setBigDecimal(2, inputDto.getPrice());
             cs.setString(3, inputDto.getDescription());
             cs.setInt(4, inputDto.getDurationInDays());
-            cs.registerOutParameter(5, Types.BIGINT);
+            cs.setInt(5, inputDto.getShopLimit());
+            cs.registerOutParameter(6, Types.BIGINT);
 
             Boolean hasRS = cs.execute();
 
-            activeId = cs.getLong(5);
+            activeId = cs.getLong(6);
 
             try (ResultSet rs = cs.getResultSet()) {
                 if (hasRS) {
@@ -207,11 +210,12 @@ public class SubscriptionPlanService {
         return this.getById(connection, activeId);
     }
 
-    public SubscriptionPlan updateOne(Connection connection, Long inputId, UpdateSubscriptionPlanDto inputDto) throws Exception {
+    public SubscriptionPlan updateOne(Connection connection, Long inputId, UpdateSubscriptionPlanDto inputDto)
+            throws Exception {
 
         Long activeId = null;
 
-        String sql = "{CALL update_subscription_plan(?, ?, ?, ?, ?, ?, ?)}";
+        String sql = "{CALL update_subscription_plan(?, ?, ?, ?, ?, ?, ?, ?)}";
         try (CallableStatement cs = connection.prepareCall(sql)) {
             connection.setAutoCommit(false);
 
@@ -221,11 +225,12 @@ public class SubscriptionPlanService {
             cs.setString(4, inputDto.getDescription());
             cs.setInt(5, inputDto.getDurationInDays());
             cs.setObject(6, inputDto.getClearDescription());
-            cs.registerOutParameter(7, Types.BIGINT);
+            cs.setObject(7, inputDto.getShopLimit());
+            cs.registerOutParameter(8, Types.BIGINT);
 
             Boolean hasRS = cs.execute();
 
-            activeId = cs.getLong(7);
+            activeId = cs.getLong(8);
 
             try (ResultSet rs = cs.getResultSet()) {
                 if (hasRS) {
