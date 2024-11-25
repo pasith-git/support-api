@@ -319,7 +319,7 @@ public class SubscriptionTrackingController {
         Connection connection = null;
         try {
             connection = dataSource.getConnection();
-            SubscriptionTracking createdSubscriptionTracking = this.subscriptionTrackingService
+            Map<String, Object> createdSubscriptionTracking = this.subscriptionTrackingService
                     .createOne(connection, createDto);
 
             return ResponseEntity.status(HttpStatus.OK).body(new ResponseBuilder()
@@ -328,7 +328,7 @@ public class SubscriptionTrackingController {
                     .setPath(request.getRequestURI())
                     .setStatus(HttpStatus.OK)
                     .setMessage(MessageHelper.CREATED_SUCCESSFULLY)
-                    .setData(createdSubscriptionTracking.getDynamicProperties())
+                    .setData(createdSubscriptionTracking)
                     .getResponse());
 
         } catch (Exception e) {
@@ -364,14 +364,14 @@ public class SubscriptionTrackingController {
         try {
             connection = dataSource.getConnection();
 
-            SubscriptionTracking data = subscriptionTrackingService.updateOne(connection, id,
+            Map<String, Object> data = subscriptionTrackingService.updateOne(connection, id,
                     updateSubscriptionTrackingDto);
             return ResponseEntity.status(HttpStatus.OK).body(new ResponseBuilder()
                     .setMethod(request.getMethod())
                     .setPath(request.getRequestURI())
                     .setStatus(HttpStatus.OK)
                     .setMessage(MessageHelper.UPDATED_SUCCESSFULLY)
-                    .setData(data.getDynamicProperties())
+                    .setData(data)
                     .getResponse());
         } catch (Exception e) {
             if (connection != null) {

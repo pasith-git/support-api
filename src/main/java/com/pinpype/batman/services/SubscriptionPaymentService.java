@@ -1,12 +1,9 @@
 package com.pinpype.batman.services;
 
-import java.math.BigDecimal;
 import java.sql.CallableStatement;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
-import java.sql.SQLException;
-import java.sql.Timestamp;
 import java.sql.Types;
 import java.util.ArrayList;
 import java.util.List;
@@ -14,82 +11,32 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.pinpype.batman.builders.QueryBuilder;
 import com.pinpype.batman.builders.QueryStringBuilder;
 import com.pinpype.batman.dto.CreateSubscriptionPaymentDto;
 import com.pinpype.batman.dto.UpdateSubscriptionPaymentDto;
 import com.pinpype.batman.exceptions.HttpException;
-import com.pinpype.batman.helpers.DateHelper;
 import com.pinpype.batman.helpers.ModelField;
 import com.pinpype.batman.helpers.query.DataFilter;
-import com.pinpype.batman.helpers.query.DataFilterQuery;
-import com.pinpype.batman.models.SubscriptionPayment;
-import com.pinpype.batman.models.SubscriptionPaymentStatus;
+import com.pinpype.batman.helpers.query.DataFormatTypeFilter;
+import com.pinpype.batman.helpers.query.DataOperatorTypeFilter;
+import com.pinpype.batman.helpers.query.DataQueryFilter;
+import com.pinpype.batman.helpers.query.DataTypeFilter;
 
 @Service
 public class SubscriptionPaymentService {
 
-     public void mapResultSetToModel(SubscriptionPayment model, ResultSet resultSet, String inputPrefix) throws SQLException {
-        String prefix = inputPrefix != "" ? inputPrefix : "";
-        Long id = resultSet.getLong(String.format("%sid", prefix));
-        Long userId = resultSet.getLong(String.format("%suser_id", prefix));
-        Long subscriptionPlanId = resultSet.getLong(String.format("%ssubscription_plan_id", prefix));
-        BigDecimal amountPaid = resultSet.getBigDecimal(String.format("%samount_paid", prefix));
-        String status = resultSet.getString(String.format("%sstatus", prefix));
-        String description = resultSet.getString(String.format("%sdescription", prefix));
-        Timestamp createdAt = resultSet.getTimestamp(String.format("%screated_at", prefix));
-        Timestamp updatedAt = resultSet.getTimestamp(String.format("%supdated_at", prefix));
-        model.setId(id);
-        model.setUserId(userId);
-        model.setSubscriptionPlanId(subscriptionPlanId);
-        model.setAmountPaid(amountPaid);
-        model.setStatus(SubscriptionPaymentStatus.valueOf(status));
-        model.setDescription(description);
-        model.setCreatedAt(DateHelper.convertTimestampToOffsetDateTime(createdAt));
-        model.setUpdatedAt(DateHelper.convertTimestampToOffsetDateTime(updatedAt));
-    }
+    @Autowired
+    private ObjectMapper objectMapper;
 
-    public Long getCount(Connection connection, List<DataFilter> dataFilters) throws Exception {
-        QueryBuilder queryBuilder = new QueryBuilder();
-
-        queryBuilder
-                .select(String.format(
-                        "COUNT(*)"))
-                .groupBy("sp.id")
-                .from("subscription_payments sp");
-
-        DataFilterQuery dataFilterQuery = new DataFilterQuery();
-
-        dataFilterQuery.filter(dataFilters, queryBuilder);
-
-        Long data = 0L;
-
-        try (PreparedStatement ps = connection.prepareStatement(queryBuilder.build())) {
-
-            int i = 1;
-            for (Map.Entry<String, Object> entry : dataFilterQuery.parameterList.entrySet()) {
-                Object value = entry.getValue();
-                ps.setObject(i, value);
-                i++;
-            }
-
-            try (ResultSet resultSet = ps.executeQuery()) {
-                if (resultSet.next()) {
-                    data = resultSet.getLong(1);
-                }
-            } catch (Exception e) {
-                throw e;
-            }
-        } catch (Exception e) {
-            throw e;
-        }
-        return data;
-    }
-
-    public List<Map<String, Object>> getAll(Connection connection, List<DataFilter> dataFilters, Optional<List<String>> includeFields,
+    public List<Map<String, Object>> getAll(Connection connection, List<DataFilter> dataFilters,
+            Optional<List<String>> includeFields,
             Optional<List<String>> excludeFields) throws Exception {
         List<Map<String, Object>> data = new ArrayList<>();
 
@@ -120,19 +67,19 @@ public class SubscriptionPaymentService {
                         .filter(value -> !value.isEmpty()).collect(Collectors.toList()));
 
         queryBuilder
-                .select(String.format(
-                        "%s",
+                                .select(String.format(
+                        "JSON_OBJECT(%s)",
                         resultColumns))
                 .from("subscription_payments sp");
 
-        DataFilterQuery dataFilterQuery = new DataFilterQuery();
+        DataQueryFilter dataQueryFilter = new DataQueryFilter();
 
-        dataFilterQuery.filter(dataFilters, queryBuilder);
+        dataQueryFilter.filter(dataFilters, queryBuilder);
 
         try (PreparedStatement ps = connection.prepareStatement(queryBuilder.build())) {
 
             int i = 1;
-            for (Map.Entry<String, Object> entry : dataFilterQuery.parameterList.entrySet()) {
+            for (Map.Entry<String, Object> entry : dataQueryFilter.parameterList.entrySet()) {
                 Object value = entry.getValue();
                 ps.setObject(i, value);
                 i++;
@@ -140,9 +87,11 @@ public class SubscriptionPaymentService {
 
             try (ResultSet resultSet = ps.executeQuery()) {
                 while (resultSet.next()) {
-                    SubscriptionPayment item = new SubscriptionPayment();
-                    mapResultSetToModel(item, resultSet, "sp.");
-                    data.add(item.getDynamicProperties());
+                    Map<String, Object> item = objectMapper.readValue(resultSet.getString(1),
+                            new TypeReference<Map<String, Object>>() {
+
+                            });
+                    data.add(item);
                 }
             } catch (Exception e) {
                 throw e;
@@ -155,14 +104,37 @@ public class SubscriptionPaymentService {
 
     }
 
-    public SubscriptionPayment getById(Connection connection, Long inputId) throws Exception {
-        SubscriptionPayment data = new SubscriptionPayment();
-        String sql = "SELECT * FROM subscription_payments WHERE id = ?";
-        try (PreparedStatement ps = connection.prepareStatement(sql)) {
-            ps.setLong(1, inputId);
+        public Long getCount(Connection connection, List<DataFilter> dataFilters) throws Exception {
+
+        dataFilters.removeIf(
+                v -> v.getDataTypeFilter() == DataTypeFilter.LIMIT || v.getDataTypeFilter() == DataTypeFilter.OFFSET);
+
+        QueryBuilder queryBuilder = new QueryBuilder();
+
+        queryBuilder
+                .select(String.format(
+                        "COUNT(*)"))
+                .groupBy("sp.id")
+                .from("subscription_payments sp");
+
+        DataQueryFilter dataQueryFilter = new DataQueryFilter();
+
+        dataQueryFilter.filter(dataFilters, queryBuilder);
+
+        Long data = 0L;
+
+        try (PreparedStatement ps = connection.prepareStatement(queryBuilder.build())) {
+
+            int i = 1;
+            for (Map.Entry<String, Object> entry : dataQueryFilter.parameterList.entrySet()) {
+                Object value = entry.getValue();
+                ps.setObject(i, value);
+                i++;
+            }
+
             try (ResultSet resultSet = ps.executeQuery()) {
                 if (resultSet.next()) {
-                    mapResultSetToModel(data, resultSet, "");
+                    data = resultSet.getLong(1);
                 }
             } catch (Exception e) {
                 throw e;
@@ -170,23 +142,22 @@ public class SubscriptionPaymentService {
         } catch (Exception e) {
             throw e;
         }
-
         return data;
-
     }
 
-    public SubscriptionPayment createOne(Connection connection, CreateSubscriptionPaymentDto inputDto) throws Exception {
+    public Map<String, Object> createOne(Connection connection, CreateSubscriptionPaymentDto inputDto)
+            throws Exception {
         Long activeId = null;
 
         String sql = "{CALL create_subscription_payment(?, ?, ?, ?, ?, ?)}";
         try (CallableStatement cs = connection.prepareCall(sql)) {
             connection.setAutoCommit(false);
 
-            cs.setLong(1, inputDto.getUserId());
-            cs.setLong(2, inputDto.getSubscriptionPlanId());
-            cs.setBigDecimal(3, inputDto.getAmountPaid());
+            cs.setObject(1, inputDto.getUserId());
+            cs.setObject(2, inputDto.getSubscriptionPlanId());
+            cs.setObject(3, inputDto.getAmountPaid());
             cs.setObject(4, inputDto.getStatus().toString());
-            cs.setString(5, inputDto.getDescription());
+            cs.setObject(5, inputDto.getDescription());
             cs.registerOutParameter(6, Types.BIGINT);
 
             Boolean hasRS = cs.execute();
@@ -209,10 +180,21 @@ public class SubscriptionPaymentService {
             throw e;
         }
 
-        return this.getById(connection, activeId);
+        List<DataFilter> dataFilters = new ArrayList<DataFilter>();
+
+        dataFilters.add(new DataFilter("feid", "sp.id",
+                DataTypeFilter.FILTER,
+                DataOperatorTypeFilter.EQUAL,
+                DataFormatTypeFilter.STRING, Optional.of(activeId)));
+
+        List<Map<String, Object>> data = this.getAll(connection, dataFilters, Optional.of(List.of()),
+                Optional.of(List.of("password")));
+
+        return data.size() > 0 ? data.get(0) : null;
     }
 
-    public SubscriptionPayment updateOne(Connection connection, Long inputId, UpdateSubscriptionPaymentDto inputDto) throws Exception {
+    public Map<String, Object> updateOne(Connection connection, Long inputId, UpdateSubscriptionPaymentDto inputDto)
+            throws Exception {
 
         Long activeId = null;
 
@@ -220,12 +202,12 @@ public class SubscriptionPaymentService {
         try (CallableStatement cs = connection.prepareCall(sql)) {
             connection.setAutoCommit(false);
 
-            cs.setLong(1, inputId);
-            cs.setLong(2, inputDto.getUserId());
-            cs.setLong(3, inputDto.getSubscriptionPlanId());
-            cs.setBigDecimal(4, inputDto.getAmountPaid());
+            cs.setObject(1, inputId);
+            cs.setObject(2, inputDto.getUserId());
+            cs.setObject(3, inputDto.getSubscriptionPlanId());
+            cs.setObject(4, inputDto.getAmountPaid());
             cs.setObject(5, inputDto.getStatus().toString());
-            cs.setString(6, inputDto.getDescription());
+            cs.setObject(6, inputDto.getDescription());
             cs.setObject(7, inputDto.getClearDescription());
             cs.registerOutParameter(8, Types.BIGINT);
 
@@ -249,7 +231,36 @@ public class SubscriptionPaymentService {
             throw e;
         }
 
-        return this.getById(connection, activeId);
+        List<DataFilter> dataFilters = new ArrayList<DataFilter>();
+
+        dataFilters.add(new DataFilter("feid", "sp.id",
+                DataTypeFilter.FILTER,
+                DataOperatorTypeFilter.EQUAL,
+                DataFormatTypeFilter.STRING, Optional.of(activeId)));
+
+        List<Map<String, Object>> data = this.getAll(connection, dataFilters, Optional.of(List.of()),
+                Optional.of(List.of()));
+
+        return data.size() > 0 ? data.get(0) : null;
+    }
+
+    public void deleteMany(Connection connection, List<Long> inputIds) throws Exception {
+
+        String sql = "UPDATE subscription_payments SET is_deleted = ? WHERE id = ?";
+
+        try (PreparedStatement ps = connection.prepareStatement(sql)) {
+
+            for (Long inputId : inputIds) {
+                ps.setLong(1, inputId);
+                ps.addBatch();
+
+            }
+
+            ps.executeBatch();
+
+        } catch (Exception e) {
+            throw e;
+        }
     }
 
     public void deleteManyForever(Connection connection, List<Long> inputIds) throws Exception {

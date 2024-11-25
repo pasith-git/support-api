@@ -1,14 +1,15 @@
 package com.pinpype.batman.helpers.query;
 
-import java.util.HashMap;
+import java.util.Arrays;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
 import com.pinpype.batman.builders.QueryBuilder;
 
-public class DataFilterQuery {
-    public Map<String, Object> parameterList = new HashMap<>();
+public class DataQueryFilter {
+    public Map<String, Object> parameterList = new LinkedHashMap<>();
 
     public void filter(List<DataFilter> filters, QueryBuilder builder) {
         for (int i = 0; i < filters.size(); i++) {
@@ -17,6 +18,7 @@ public class DataFilterQuery {
             filter.getValue().ifPresent(value -> {
                 Object valString = value;
                 String resultColumn = filter.getColumn();
+                String resultValue = "?";
                 List<DataFilter> whereFilters = filters.stream()
                         .filter(data -> data.dataTypeFilter.name().equals(DataTypeFilter.FILTER.name()))
                         .collect(Collectors.toList());
@@ -26,11 +28,14 @@ public class DataFilterQuery {
 
                 if (filter.dataFormatTypeFilter != null) {
                     switch (filter.dataFormatTypeFilter) {
+                        case DATETIME:
+                            resultValue = "STR_TO_DATE(?, '%d/%m/%Y %H:%i:%s')";
+                            break;
                         case DATE:
-                            resultColumn = "DATE(" + resultColumn + ")";
+                            resultValue = "STR_TO_DATE(?, '%d/%m/%Y')";
                             break;
                         case TIME:
-                            resultColumn = "TIME(" + resultColumn + ")";
+                            resultValue = "STR_TO_DATE(?, '%H:%i:%s')";
                             break;
                         default:
                             break;
@@ -48,19 +53,21 @@ public class DataFilterQuery {
                                 case EQUAL:
                                 case NOT_EQUAL:
                                     builder.where(
-                                            String.format("%s %s ?%s", resultColumn,
+                                            String.format("%s %s %s%s", resultColumn,
                                                     filter.dataOperatorTypeFilter == DataOperatorTypeFilter.EQUAL ? "="
                                                             : "!=",
+                                                    resultValue,
                                                     speratorCondition));
                                     parameterList.put(filter.getId(), valString);
                                     break;
                                 case LIKE:
                                 case NOT_LIKE:
                                     builder.where(
-                                            String.format("%s %s ?%s", resultColumn,
+                                            String.format("%s %s %s%s", resultColumn,
                                                     filter.dataOperatorTypeFilter == DataOperatorTypeFilter.LIKE
                                                             ? "LIKE"
                                                             : "NOT LIKE",
+                                                    resultValue,
                                                     speratorCondition));
                                     parameterList.put(filter.getId(), "%" + valString + "%");
                                     break;
@@ -69,10 +76,13 @@ public class DataFilterQuery {
                                     if (arrValue.length >= 1) {
                                         builder.where(
                                                 String.format(
-                                                        "%s IN (?)%s", String.join(", ", resultColumn),
+                                                        "%s IN (%s)%s", resultColumn,
+                                                        String.join(", ",
+                                                                Arrays.asList(arrValue).stream().map(v -> "?")
+                                                                        .collect(Collectors.toList())),
                                                         speratorCondition));
                                         for (int j = 0; j < arrValue.length; j++) {
-                                            parameterList.put(filter.getId() + "_" + j, arrValue[j]);
+                                            parameterList.put(filter.getId() + " " + j, arrValue[j]);
                                         }
                                     }
                                 }
@@ -81,9 +91,8 @@ public class DataFilterQuery {
                                     String[] arrValue = ((String) valString).split(",");
                                     if (arrValue.length == 2) {
                                         builder.where(String.format(
-                                                "%s >= ? AND %s <= ?",
-                                                filter.getColumn(), filter.getId() + "start",
-                                                filter.getColumn(), filter.getId() + "end"), speratorCondition);
+                                                "%s BETWEEN %s AND %s%s",
+                                                resultColumn, resultValue, resultValue, speratorCondition));
                                         parameterList.put(filter.getId() + "start", arrValue[0]);
                                         parameterList.put(filter.getId() + "end", arrValue[1]);
                                     }

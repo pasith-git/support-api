@@ -3,9 +3,11 @@ package com.pinpype.batman.dto;
 import java.util.Set;
 
 import com.pinpype.batman.dto.validators.Trimmed;
+import com.pinpype.batman.dto.validators.ValidDateFormat;
 import com.pinpype.batman.dto.validators.ValidPassword;
+import com.pinpype.batman.helpers.DateHelper;
 
-import java.time.OffsetDateTime;
+import java.time.LocalDateTime;
 import java.util.HashSet;
 import jakarta.validation.constraints.*;
 import lombok.*;
@@ -39,7 +41,8 @@ public class UpdateUserDto {
 
     private Boolean clearRoles = false;
 
-    private OffsetDateTime lastLogin;
+    @ValidDateFormat(format = DateHelper.DATE_TIME, allowNull = true)
+    private String lastLogin;
     
     private String profileImagePath;
 

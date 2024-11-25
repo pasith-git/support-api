@@ -2,8 +2,6 @@ package com.pinpype.batman.controllers;
 
 import java.sql.Connection;
 import java.sql.SQLException;
-import java.time.OffsetDateTime;
-import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -25,18 +23,13 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.pinpype.batman.aspect.WithAuthentication;
 import com.pinpype.batman.builders.ResponseBuilder;
 import com.pinpype.batman.connectors.HikariConnector;
-import com.pinpype.batman.dto.CreateSubscriptionPaymentDto;
-import com.pinpype.batman.dto.CreateSubscriptionTrackingDto;
 import com.pinpype.batman.dto.CreateUserDto;
-import com.pinpype.batman.dto.CreateWalletTransactionDto;
-import com.pinpype.batman.dto.SubscribePlanDto;
 import com.pinpype.batman.dto.UpdateUserDto;
-import com.pinpype.batman.dto.UpdateWalletAmountDto;
-import com.pinpype.batman.dto.UpdateWalletDto;
-import com.pinpype.batman.exceptions.HttpException;
 import com.pinpype.batman.helpers.MessageHelper;
 import com.pinpype.batman.helpers.query.DataFilter;
 import com.pinpype.batman.helpers.query.DataFormatTypeFilter;
@@ -45,13 +38,7 @@ import com.pinpype.batman.helpers.query.DataTypeFilter;
 import com.pinpype.batman.helpers.query.SeperatorFilter;
 import com.pinpype.batman.models.RoleAccessor;
 import com.pinpype.batman.models.Session;
-import com.pinpype.batman.models.SubscriptionPayment;
-import com.pinpype.batman.models.SubscriptionPaymentStatus;
-import com.pinpype.batman.models.SubscriptionPlan;
-import com.pinpype.batman.models.SubscriptionTrackingStatus;
-import com.pinpype.batman.models.User;
-import com.pinpype.batman.models.Wallet;
-import com.pinpype.batman.models.WalletProcessType;
+import com.pinpype.batman.models.projectors.CheckPointProjector;
 import com.pinpype.batman.services.SubscriptionPaymentService;
 import com.pinpype.batman.services.SubscriptionPlanService;
 import com.pinpype.batman.services.SubscriptionTrackingService;
@@ -92,136 +79,8 @@ public class UserController {
         @Autowired
         private SubscriptionTrackingService subscriptionTrackingService;
 
-        @GetMapping("/test")
-        public ResponseEntity<Map<String, Object>> getTest(HttpServletRequest request, HttpServletResponse response)
-                        throws Exception {
-
-                List<Object> data = this.userService.getTest();
-
-                return ResponseEntity.status(HttpStatus.OK).body(new ResponseBuilder()
-                                .setTimestamp()
-                                .setMethod(request.getMethod())
-                                .setPath(request.getRequestURI())
-                                .setStatus(HttpStatus.OK)
-                                .setData(data)
-                                .getResponse());
-        }
-
-        @PostMapping("/subscribe-plan")
-        @WithAuthentication
-        public ResponseEntity<Map<String, Object>> subscribePlan(HttpServletRequest request,
-                        @RequestBody SubscribePlanDto subscribePlanDto) throws Exception {
-
-                Session activeSession = request.getAttribute("activeSession") != null
-                                ? Optional.of((Session) request.getAttribute("activeSession")).get()
-                                : new Session();
-
-                HikariDataSource dataSource = hikariConnector.connect();
-                Connection connection = null;
-                try {
-                        connection = dataSource.getConnection();
-                        connection.setAutoCommit(false);
-
-                        Wallet activeWallet = this.walletService.getByIdAndUserId(connection,
-                                        subscribePlanDto.getWalletId(),
-                                        activeSession.getUserId());
-
-                        Boolean checkIfUserHasPlan = this.userService.checkIfUserHasPlan(connection, activeSession.getUserId());
-
-                        if(checkIfUserHasPlan){
-                                throw new HttpException("User is already subscribed", HttpStatus.BAD_REQUEST); 
-                        }
-
-                        if (activeWallet.getId() == null) {
-                                throw new HttpException("Wallet Not found", HttpStatus.BAD_REQUEST);
-                        }
-
-                        if (!activeWallet.getIsActive()) {
-                                throw new HttpException("Wallet is unactivated", HttpStatus.BAD_REQUEST);
-                        }
-
-                        SubscriptionPlan activePlan = this.subscriptionPlanService
-                                        .getById(connection, subscribePlanDto.getPlanId());
-
-                        if (activePlan.getId() == null) {
-                                throw new HttpException("Plan Not found", HttpStatus.BAD_REQUEST);
-                        }
-
-                        if (activeWallet.getAmount().add(activePlan.getPrice())
-                                        .compareTo(activePlan.getPrice()) == -1) {
-                                throw new HttpException("Insufficient funds", HttpStatus.BAD_REQUEST);
-                        }
-
-                        CreateSubscriptionPaymentDto createSubscriptionPaymentDto = new CreateSubscriptionPaymentDto();
-
-                        createSubscriptionPaymentDto.setSubscriptionPlanId(subscribePlanDto.getPlanId());
-                        createSubscriptionPaymentDto.setAmountPaid(activePlan.getPrice());
-                        createSubscriptionPaymentDto.setDescription("Paid a plan");
-                        createSubscriptionPaymentDto.setStatus(SubscriptionPaymentStatus.NORMAL);
-                        createSubscriptionPaymentDto.setUserId(activeSession.getUserId());
-
-                        SubscriptionPayment activeSubscriptionPayment = this.subscriptionPaymentService
-                                        .createOne(connection, createSubscriptionPaymentDto);
-
-                        CreateSubscriptionTrackingDto createSubscriptionTrackingDto = new CreateSubscriptionTrackingDto();
-
-                        createSubscriptionTrackingDto.setUserId(activeSession.getUserId());
-                        createSubscriptionTrackingDto.setSubscriptionPaymentId(activeSubscriptionPayment.getId());
-                        createSubscriptionTrackingDto.setAmountPaid(activePlan.getPrice());
-                        createSubscriptionPaymentDto.setDescription("Paid a plan");
-                        createSubscriptionTrackingDto.setStatus(SubscriptionTrackingStatus.ACTIVE);
-                        createSubscriptionTrackingDto.setStartDate(OffsetDateTime.now(ZoneOffset.UTC));
-                        createSubscriptionTrackingDto.setAutoRenew(false);
-                        createSubscriptionTrackingDto.setEndDate(
-                                        OffsetDateTime.now(ZoneOffset.UTC).plusDays(activePlan.getDurationInDays()));
-
-                        this.subscriptionTrackingService.createOne(connection, createSubscriptionTrackingDto);
-
-                        UpdateWalletDto updateWalletDto = new UpdateWalletDto();
-                        updateWalletDto.setAction(WalletProcessType.DEDUCT.toString());
-                        updateWalletDto.setAmount(activePlan.getPrice());
-
-                        this.walletService.updateOne(connection, activeWallet.getId(), updateWalletDto);
-
-                        CreateWalletTransactionDto createWalletTransactionDto = new CreateWalletTransactionDto();
-                        createWalletTransactionDto.setWalletId(subscribePlanDto.getWalletId());
-                        createWalletTransactionDto.setDescription("Paid a plan");
-                        createWalletTransactionDto.setAmount(activePlan.getPrice());
-                        createWalletTransactionDto.setTransactionType(WalletProcessType.DEDUCT);
-
-                        this.walletTransactionService.createOne(connection, createWalletTransactionDto);
-
-                        connection.commit();
-
-                        return ResponseEntity.status(HttpStatus.OK).body(new ResponseBuilder()
-                                        .setMethod(request.getMethod())
-                                        .setPath(request.getRequestURI())
-                                        .setStatus(HttpStatus.OK)
-                                        .setMessage("Paid a plan successfully")
-                                        .getResponse());
-                } catch (Exception e) {
-                        if (connection != null) {
-                                try {
-                                        connection.rollback();
-                                        throw e;
-                                } catch (SQLException rollbackEx) {
-                                        rollbackEx.printStackTrace();
-                                        throw e;
-                                }
-                        }
-                        e.printStackTrace();
-                        throw e;
-                } finally {
-                        if (connection != null) {
-                                try {
-                                        connection.close();
-                                } catch (SQLException closeEx) {
-                                        closeEx.printStackTrace();
-                                }
-                        }
-                }
-
-        }
+        @Autowired
+        private ObjectMapper objectMapper;
 
         @GetMapping
         @WithAuthentication
@@ -245,6 +104,14 @@ public class UserController {
                         @RequestParam(name = "include_fields", required = false) Optional<List<String>> includeFields,
                         @RequestParam(name = "exclude_fields", required = false) Optional<List<String>> excludeFields)
                         throws Exception {
+
+                Session draftSession = request.getAttribute("activeSession") != null
+                                ? Optional.of((Session) request.getAttribute("activeSession")).get()
+                                : new Session();
+
+                CheckPointProjector activeSession = objectMapper.convertValue(draftSession,
+                                new TypeReference<CheckPointProjector>() {
+                                });
 
                 List<DataFilter> dataFilters = new ArrayList<DataFilter>();
 
@@ -362,10 +229,22 @@ public class UserController {
 
                 HikariDataSource dataSource = hikariConnector.connect();
                 Connection connection = null;
+
+                List<String> excludeFieldList = new ArrayList<>(List.of("password"));
+
+                if (!activeSession.getIsSuperadmin()) {
+                        excludeFieldList.add("roles");
+                        excludeFieldList.add("is_deleted");
+                        excludeFieldList.add("is_active");
+                }
+
                 try {
                         connection = dataSource.getConnection();
-                        List<Object> data = this.userService.getAll(connection, dataFilters, includeFields,
-                                        excludeFields);
+                        List<Map<String, Object>> data = this.userService.getAll(connection, dataFilters, includeFields,
+                                        excludeFields.map(v -> {
+                                                v.addAll(excludeFieldList);
+                                                return v;
+                                        }).or(() -> Optional.of(excludeFieldList)));
 
                         Long totalCount = userService.getCount(connection, dataFilters);
 
@@ -411,7 +290,7 @@ public class UserController {
                 Connection connection = null;
                 try {
                         connection = dataSource.getConnection();
-                        User createdUser = this.userService.createOne(connection, createDto);
+                        Map<String, Object> createdUser = this.userService.createOne(connection, createDto);
 
                         return ResponseEntity.status(HttpStatus.OK).body(new ResponseBuilder()
                                         .setTimestamp()
@@ -419,7 +298,7 @@ public class UserController {
                                         .setPath(request.getRequestURI())
                                         .setStatus(HttpStatus.OK)
                                         .setMessage(MessageHelper.CREATED_SUCCESSFULLY)
-                                        .setData(createdUser.getDynamicProperties())
+                                        .setData(createdUser)
                                         .getResponse());
 
                 } catch (Exception e) {
@@ -449,59 +328,18 @@ public class UserController {
         @PutMapping("/{id}")
         @WithAuthentication
         public ResponseEntity<Map<String, Object>> updateOne(HttpServletRequest request, @PathVariable Long id,
-                        @RequestBody UpdateUserDto updateUserDto) throws Exception {
+                        @RequestBody UpdateUserDto updateDto) throws Exception {
                 HikariDataSource dataSource = hikariConnector.connect();
                 Connection connection = null;
                 try {
                         connection = dataSource.getConnection();
-                        User user = userService.updateOne(connection, id, updateUserDto);
+                        Map<String, Object> user = userService.updateOne(connection, id, updateDto);
                         return ResponseEntity.status(HttpStatus.OK).body(new ResponseBuilder()
                                         .setMethod(request.getMethod())
                                         .setPath(request.getRequestURI())
                                         .setStatus(HttpStatus.OK)
                                         .setMessage(MessageHelper.UPDATED_SUCCESSFULLY)
-                                        .setData(user.getDynamicProperties())
-                                        .getResponse());
-
-                } catch (Exception e) {
-                        if (connection != null) {
-                                try {
-                                        connection.rollback();
-                                        throw e;
-                                } catch (SQLException rollbackEx) {
-                                        rollbackEx.printStackTrace();
-                                        throw e;
-                                }
-                        }
-                        e.printStackTrace();
-                        throw e;
-                } finally {
-                        if (connection != null) {
-                                try {
-                                        connection.close();
-                                } catch (SQLException closeEx) {
-                                        closeEx.printStackTrace();
-                                }
-                        }
-                }
-
-        }
-
-        @PostMapping("/restore")
-        @WithAuthentication(roles = { RoleAccessor.SUPERADMIN })
-        public ResponseEntity<Map<String, Object>> restoreMany(HttpServletRequest request,
-                        @RequestParam(name = "id", required = true) List<Long> ids)
-                        throws Exception {
-                HikariDataSource dataSource = hikariConnector.connect();
-                Connection connection = null;
-                try {
-                        connection = dataSource.getConnection();
-                        userService.deleteMany(connection, ids, false);
-                        return ResponseEntity.status(HttpStatus.OK).body(new ResponseBuilder()
-                                        .setMethod(request.getMethod())
-                                        .setPath(request.getRequestURI())
-                                        .setStatus(HttpStatus.OK)
-                                        .setMessage(MessageHelper.RESTORED_SUCCESSFULLY)
+                                        .setData(user)
                                         .getResponse());
 
                 } catch (Exception e) {

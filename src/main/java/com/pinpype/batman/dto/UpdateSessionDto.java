@@ -1,6 +1,9 @@
 package com.pinpype.batman.dto;
 
-import java.time.OffsetDateTime;
+import java.time.LocalDateTime;
+
+import com.pinpype.batman.dto.validators.ValidDateFormat;
+import com.pinpype.batman.helpers.DateHelper;
 
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -15,11 +18,14 @@ import lombok.ToString;
 @ToString
 public class UpdateSessionDto {
     private String authToken;
-    private OffsetDateTime authTokenExpiry;
+    @ValidDateFormat(format = DateHelper.DATE_TIME)
+    private String authTokenExpiry;
     private String refreshToken;
-    private OffsetDateTime refreshTokenExpiry;
+    @ValidDateFormat(format = DateHelper.DATE_TIME)
+    private String refreshTokenExpiry;
     private String ipAddress;
     private String userAgent;
     private Long userId;
+    private Boolean isDeleted;
 
 }

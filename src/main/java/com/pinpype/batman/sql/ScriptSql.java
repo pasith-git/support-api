@@ -40,6 +40,7 @@ public class ScriptSql {
                         "    user_agent VARCHAR(255) NOT NULL,\n" + //
                         "    user_id BIGINT NOT NULL,\n" + //
                         "    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,\n" + //
+                        "    is_deleted TINYINT(1) NOT NULL DEFAULT 0,\n" + //
                         "    created_at DATETIME NOT NULL,\n" + //
                         "    updated_at DATETIME NOT NULL,\n" + //
                         "    UNIQUE (user_id, user_agent, ip_address)\n" + //
@@ -70,12 +71,14 @@ public class ScriptSql {
                         "    updated_at DATETIME NOT NULL\n" + //
                         ");";;
 
-        public static String createSubscriptionPlan = "CREATE TABLE subscription_plans (\n" + //
+        public static String createSubscriptionPlan = "CREATE OR REPLACE TABLE subscription_plans (\n" + //
                         "    id BIGINT PRIMARY KEY AUTO_INCREMENT,\n" + //
                         "    name VARCHAR(50) NOT NULL,\n" + //
                         "    price DECIMAL(15,2) NOT NULL CHECK (price >= 0),\n" + //
                         "    description TEXT,\n" + //
                         "    duration_in_days INT NOT NULL,\n" + // 30 days and 365 days
+                        "    shop_limit INT NOT NULL CHECK (shop_limit >= 1),\n" +
+                        "    user_limit INT NOT NULL CHECK (user_limit >= 1),\n" +
                         "    created_at DATETIME NOT NULL,\n" + //
                         "    updated_at DATETIME NOT NULL,\n" + //
                         "    UNIQUE (name, duration_in_days)\n" + //
@@ -106,6 +109,7 @@ public class ScriptSql {
                         "    status ENUM('ACTIVE', 'EXPIRED', 'CANCALED', 'PAUSED') NOT NULL,\n" + //
                         "    auto_renew TINYINT(1) NOT NULL,\n" + //
                         "    shop_limit INT NOT NULL CHECK (shop_limit >= 1),\n" + //
+                        "    user_limit INT NOT NULL CHECK (user_limit >= 1),\n" + //
                         "    current_shop_count INT NOT NULL CHECK (current_shop_count >= 0),\n" + //
                         "    start_date DATETIME NOT NULL,\n" + //
                         "    end_date DATETIME NOT NULL,\n" + //
@@ -138,7 +142,7 @@ public class ScriptSql {
                         "    created_at DATETIME NOT NULL,\n" + //
                         "    updated_at DATETIME NOT NULL\n" + //
                         ");";
-        
+
         public static String createMenu = "CREATE TABLE menus (\n" + //
                         "    id BIGINT PRIMARY KEY AUTO_INCREMENT,\n" + //
                         "    title VARCHAR(255) NOT NULL,\n" + //

@@ -1,7 +1,7 @@
 package com.pinpype.batman.dto;
 
 import java.math.BigDecimal;
-import java.time.OffsetDateTime;
+import java.time.LocalDateTime;
 
 import com.pinpype.batman.dto.validators.ValidDateFormat;
 import com.pinpype.batman.dto.validators.ValidEnum;
@@ -32,21 +32,24 @@ public class UpdateSubscriptionTrackingDto {
 
     @DecimalMax(value = "9999999999999.99", inclusive = true, message = "Amount paid must be less than or equal to 9999999999999.99")
     @Digits(integer = 15, fraction = 2, message = "Amount paid must be a valid decimal number with up to 13 integer digits and 2 fractional digits")
-    private BigDecimal amountPaid = new BigDecimal("0.00");
+    private BigDecimal amountPaid;
 
     @ValidEnum(enumClass = SubscriptionTrackingStatus.class)
-    private SubscriptionTrackingStatus status;
+    private String status;
 
     /*
      * @ValidDateFormat(format = DateHelper.DATE_TIME)
-     * private OffsetDateTime startDate;
+     * private LocalDateTime startDate;
      * 
      * @ValidDateFormat(format = DateHelper.DATE_TIME)
-     * private OffsetDateTime endDate;
+     * private LocalDateTime endDate;
      */
-    private OffsetDateTime startDate;
 
-    private OffsetDateTime endDate;
+    @ValidDateFormat(format = DateHelper.DATE_TIME)
+    private String startDate;
+
+    @ValidDateFormat(format = DateHelper.DATE_TIME)
+    private String endDate;
 
     private String description;
 
@@ -59,5 +62,11 @@ public class UpdateSubscriptionTrackingDto {
 
     private String shopLimitAction;
     private String currentShopCountAction;
+
+    private Integer userLimit;
+    private Integer currentUserCount;
+
+    private String userLimitAction;
+    private String currentUserCountAction;
 
 }

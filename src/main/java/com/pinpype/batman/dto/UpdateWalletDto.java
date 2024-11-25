@@ -39,6 +39,6 @@ public class UpdateWalletDto {
     private Boolean isDeleted;
 
     @ValidEnum(enumClass = WalletProcessType.class, isNullable = true)
-    private String action = "";
+    private String action;
 
 }

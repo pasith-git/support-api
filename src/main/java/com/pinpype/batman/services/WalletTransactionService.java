@@ -16,9 +16,12 @@ import java.util.stream.Collectors;
 
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.pinpype.batman.builders.QueryBuilder;
 import com.pinpype.batman.builders.QueryStringBuilder;
 import com.pinpype.batman.dto.CreateWalletTransactionDto;
@@ -27,35 +30,26 @@ import com.pinpype.batman.exceptions.HttpException;
 import com.pinpype.batman.helpers.DateHelper;
 import com.pinpype.batman.helpers.ModelField;
 import com.pinpype.batman.helpers.query.DataFilter;
-import com.pinpype.batman.helpers.query.DataFilterQuery;
+import com.pinpype.batman.helpers.query.DataQueryFilter;
+import com.pinpype.batman.helpers.query.DataFormatTypeFilter;
+import com.pinpype.batman.helpers.query.DataOperatorTypeFilter;
+import com.pinpype.batman.helpers.query.DataTypeFilter;
 import com.pinpype.batman.models.WalletProcessType;
 import com.pinpype.batman.models.WalletTransaction;
 
 @Service
 public class WalletTransactionService {
 
+    @Autowired
+    private ObjectMapper objectMapper;
+
     private static final Logger logger = LogManager.getLogger(WalletTransactionService.class);
 
-    public void mapResultSetToModel(WalletTransaction model, ResultSet resultSet, String inputPrefix)
-            throws SQLException {
-        String prefix = inputPrefix != "" ? inputPrefix : "";
-        Long id = resultSet.getLong(String.format("%sid", prefix));
-        Long walletId = resultSet.getLong(String.format("%swallet_id", prefix));
-        BigDecimal amount = resultSet.getBigDecimal(String.format("%samount", prefix));
-        String transactionType = resultSet.getString(String.format("%stransaction_type", prefix));
-        String description = resultSet.getString(String.format("%sdescription", prefix));
-        Timestamp createdAt = resultSet.getTimestamp(String.format("%screated_at", prefix));
-        Timestamp updatedAt = resultSet.getTimestamp(String.format("%supdated_at", prefix));
-        model.setId(id);
-        model.setWalletId(walletId);
-        model.setAmount(amount);
-        model.setDescription(description);
-        model.setTransactionType(WalletProcessType.valueOf(transactionType));
-        model.setCreatedAt(DateHelper.convertTimestampToOffsetDateTime(createdAt));
-        model.setUpdatedAt(DateHelper.convertTimestampToOffsetDateTime(updatedAt));
-    }
-
     public Long getCount(Connection connection, List<DataFilter> dataFilters) throws Exception {
+
+        dataFilters.removeIf(
+                v -> v.getDataTypeFilter() == DataTypeFilter.LIMIT || v.getDataTypeFilter() == DataTypeFilter.OFFSET);
+
         QueryBuilder queryBuilder = new QueryBuilder();
 
         queryBuilder
@@ -64,16 +58,16 @@ public class WalletTransactionService {
                 .groupBy("wt.id")
                 .from("wallet_transactions wt");
 
-        DataFilterQuery dataFilterQuery = new DataFilterQuery();
+        DataQueryFilter dataQueryFilter = new DataQueryFilter();
 
-        dataFilterQuery.filter(dataFilters, queryBuilder);
+        dataQueryFilter.filter(dataFilters, queryBuilder);
 
         Long data = 0L;
 
         try (PreparedStatement ps = connection.prepareStatement(queryBuilder.build())) {
 
             int i = 1;
-            for (Map.Entry<String, Object> entry : dataFilterQuery.parameterList.entrySet()) {
+            for (Map.Entry<String, Object> entry : dataQueryFilter.parameterList.entrySet()) {
                 Object value = entry.getValue();
                 ps.setObject(i, value);
                 i++;
@@ -92,7 +86,8 @@ public class WalletTransactionService {
         return data;
     }
 
-    public List<Map<String, Object>> getAll(Connection connection, List<DataFilter> dataFilters, Optional<List<String>> includeFields,
+    public List<Map<String, Object>> getAll(Connection connection, List<DataFilter> dataFilters,
+            Optional<List<String>> includeFields,
             Optional<List<String>> excludeFields) throws Exception {
         List<Map<String, Object>> data = new ArrayList<>();
         String[] mainColumns = List
@@ -123,18 +118,18 @@ public class WalletTransactionService {
 
         queryBuilder
                 .select(String.format(
-                        "%s",
+                        "JSON_OBJECT(%s)",
                         resultColumns))
                 .from("wallet_transactions wt");
 
-        DataFilterQuery dataFilterQuery = new DataFilterQuery();
+        DataQueryFilter dataQueryFilter = new DataQueryFilter();
 
-        dataFilterQuery.filter(dataFilters, queryBuilder);
+        dataQueryFilter.filter(dataFilters, queryBuilder);
 
         try (PreparedStatement ps = connection.prepareStatement(queryBuilder.build())) {
 
             int i = 1;
-            for (Map.Entry<String, Object> entry : dataFilterQuery.parameterList.entrySet()) {
+            for (Map.Entry<String, Object> entry : dataQueryFilter.parameterList.entrySet()) {
                 Object value = entry.getValue();
                 ps.setObject(i, value);
                 i++;
@@ -142,9 +137,11 @@ public class WalletTransactionService {
 
             try (ResultSet resultSet = ps.executeQuery()) {
                 while (resultSet.next()) {
-                    WalletTransaction item = new WalletTransaction();
-                    mapResultSetToModel(item, resultSet, "wt.");
-                    data.add(item.getDynamicProperties());
+                    Map<String, Object> item = objectMapper.readValue(resultSet.getString(1),
+                            new TypeReference<Map<String, Object>>() {
+
+                            });
+                    data.add(item);
                 }
             } catch (Exception e) {
                 throw e;
@@ -157,37 +154,17 @@ public class WalletTransactionService {
 
     }
 
-    public WalletTransaction getById(Connection connection, Long inputId) throws Exception {
-        WalletTransaction data = new WalletTransaction();
-        String sql = "SELECT * FROM wallet_transactions WHERE id = ?";
-        try (PreparedStatement ps = connection.prepareStatement(sql)) {
-            ps.setLong(1, inputId);
-            try (ResultSet resultSet = ps.executeQuery()) {
-                if (resultSet.next()) {
-                    mapResultSetToModel(data, resultSet, "");
-                }
-            } catch (Exception e) {
-                throw e;
-            }
-        } catch (Exception e) {
-            throw e;
-        }
-
-        return data;
-
-    }
-
-    public WalletTransaction createOne(Connection connection, CreateWalletTransactionDto inputDto) throws Exception {
+    public Map<String, Object> createOne(Connection connection, CreateWalletTransactionDto inputDto) throws Exception {
         Long activeId = null;
 
         String sql = "{CALL create_wallet_transaction(?, ?, ?, ?, ?)}";
         try (CallableStatement cs = connection.prepareCall(sql)) {
             connection.setAutoCommit(false);
 
-            cs.setLong(1, inputDto.getWalletId());
+            cs.setObject(1, inputDto.getWalletId());
             cs.setObject(2, inputDto.getTransactionType().toString());
-            cs.setBigDecimal(3, inputDto.getAmount());
-            cs.setString(4, inputDto.getDescription());
+            cs.setObject(3, inputDto.getAmount());
+            cs.setObject(4, inputDto.getDescription());
             cs.registerOutParameter(5, Types.BIGINT);
 
             Boolean hasRS = cs.execute();
@@ -210,14 +187,24 @@ public class WalletTransactionService {
             throw e;
         }
 
-        WalletTransaction data = this.getById(connection, activeId);
+        List<DataFilter> dataFilters = new ArrayList<DataFilter>();
+
+        dataFilters.add(new DataFilter("feid", "wt.id",
+                DataTypeFilter.FILTER,
+                DataOperatorTypeFilter.EQUAL,
+                DataFormatTypeFilter.STRING, Optional.of(activeId)));
+
+        List<Map<String, Object>> data = this.getAll(connection, dataFilters, Optional.of(List.of()),
+                Optional.of(List.of()));
 
         logger.info(data.toString());
 
-        return data;
+        return data.size() > 0 ? data.get(0) : null;
+
     }
 
-    public WalletTransaction updateOne(Connection connection, Long inputId, UpdateWalletTransactionDto inputDto) throws Exception {
+    public Map<String, Object> updateOne(Connection connection, Long inputId, UpdateWalletTransactionDto inputDto)
+            throws Exception {
 
         Long activeId = null;
 
@@ -225,11 +212,11 @@ public class WalletTransactionService {
         try (CallableStatement cs = connection.prepareCall(sql)) {
             connection.setAutoCommit(false);
 
-            cs.setLong(1, inputId);
-            cs.setLong(2, inputDto.getWalletId());
+            cs.setObject(1, inputId);
+            cs.setObject(2, inputDto.getWalletId());
             cs.setObject(3, inputDto.getTransactionType().toString());
-            cs.setBigDecimal(4, inputDto.getAmount());
-            cs.setString(5, inputDto.getDescription());
+            cs.setObject(4, inputDto.getAmount());
+            cs.setObject(5, inputDto.getDescription());
             cs.registerOutParameter(7, Types.BIGINT);
 
             Boolean hasRS = cs.execute();
@@ -252,7 +239,17 @@ public class WalletTransactionService {
             throw e;
         }
 
-        return this.getById(connection, activeId);
+        List<DataFilter> dataFilters = new ArrayList<DataFilter>();
+
+        dataFilters.add(new DataFilter("feid", "w.id",
+                DataTypeFilter.FILTER,
+                DataOperatorTypeFilter.EQUAL,
+                DataFormatTypeFilter.STRING, Optional.of(activeId)));
+
+        List<Map<String, Object>> data = this.getAll(connection, dataFilters, Optional.of(List.of()),
+                Optional.of(List.of("password")));
+
+        return data.size() > 0 ? data.get(0) : null;
     }
 
     public void deleteManyForever(Connection connection, List<Long> inputIds) throws Exception {

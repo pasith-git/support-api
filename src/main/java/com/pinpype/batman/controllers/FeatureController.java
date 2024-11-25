@@ -1,0 +1,480 @@
+package com.pinpype.batman.controllers;
+
+import java.sql.Connection;
+import java.sql.SQLException;
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.pinpype.batman.aspect.WithAuthentication;
+import com.pinpype.batman.builders.ResponseBuilder;
+import com.pinpype.batman.connectors.HikariConnector;
+import com.pinpype.batman.dto.CreateSubscriptionPaymentDto;
+import com.pinpype.batman.dto.CreateSubscriptionTrackingDto;
+import com.pinpype.batman.dto.CreateWalletDto;
+import com.pinpype.batman.dto.CreateWalletTransactionDto;
+import com.pinpype.batman.dto.SubscribePlanDto;
+import com.pinpype.batman.dto.UpdateWalletDto;
+import com.pinpype.batman.exceptions.HttpException;
+import com.pinpype.batman.helpers.DateHelper;
+import com.pinpype.batman.helpers.MessageHelper;
+import com.pinpype.batman.helpers.generator.WalletGenerator;
+import com.pinpype.batman.helpers.query.DataFilter;
+import com.pinpype.batman.helpers.query.DataFormatTypeFilter;
+import com.pinpype.batman.helpers.query.DataOperatorTypeFilter;
+import com.pinpype.batman.helpers.query.DataTypeFilter;
+import com.pinpype.batman.models.Session;
+import com.pinpype.batman.models.SubscriptionPayment;
+import com.pinpype.batman.models.SubscriptionPaymentStatus;
+import com.pinpype.batman.models.SubscriptionPlan;
+import com.pinpype.batman.models.SubscriptionTracking;
+import com.pinpype.batman.models.SubscriptionTrackingStatus;
+import com.pinpype.batman.models.Wallet;
+import com.pinpype.batman.models.WalletProcessType;
+import com.pinpype.batman.models.WalletTransaction;
+import com.pinpype.batman.models.projectors.CheckPointProjector;
+import com.pinpype.batman.models.projectors.MyPlanProjector;
+import com.pinpype.batman.models.projectors.MyWalletProjector;
+import com.pinpype.batman.models.projectors.MyWalletTransactionProjector;
+import com.pinpype.batman.services.SubscriptionPaymentService;
+import com.pinpype.batman.services.SubscriptionPlanService;
+import com.pinpype.batman.services.SubscriptionTrackingService;
+import com.pinpype.batman.services.UserService;
+import com.pinpype.batman.services.WalletService;
+import com.pinpype.batman.services.WalletTransactionService;
+import com.zaxxer.hikari.HikariDataSource;
+
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+
+@RestController()
+@RequestMapping("${api-prefix}/features")
+@Validated
+public class FeatureController {
+        private static final Logger logger = LogManager.getLogger(FeatureController.class);
+
+        @Autowired
+        private HikariConnector hikariConnector;
+
+        @Autowired
+        private UserService userService;
+
+        @Autowired
+        private WalletService walletService;
+
+        @Autowired
+        private WalletTransactionService walletTransactionService;
+
+        @Autowired
+        private SubscriptionPaymentService subscriptionPaymentService;
+
+        @Autowired
+        private SubscriptionPlanService subscriptionPlanService;
+
+        @Autowired
+        private SubscriptionTrackingService subscriptionTrackingService;
+
+        @Autowired
+        private ObjectMapper objectMapper;
+
+        @GetMapping("/my-plan")
+        @WithAuthentication
+        public ResponseEntity<Map<String, Object>> getMyPlan(HttpServletRequest request,
+                        HttpServletResponse response) throws Exception {
+                Session draftSession = request.getAttribute("activeSession") != null
+                                ? Optional.of((Session) request.getAttribute("activeSession")).get()
+                                : new Session();
+
+                CheckPointProjector activeSession = objectMapper.convertValue(draftSession,
+                                new TypeReference<CheckPointProjector>() {
+                                });
+
+                HikariDataSource dataSource = hikariConnector.connect();
+                Connection connection = null;
+                try {
+                        connection = dataSource.getConnection();
+
+                        List<DataFilter> dataFilters = new ArrayList<>();
+
+                        dataFilters.add(new DataFilter("feuid", "st.user_id", DataTypeFilter.FILTER,
+                                        DataOperatorTypeFilter.EQUAL,
+                                        DataFormatTypeFilter.STRING, Optional.of(activeSession.getUserId())));
+
+                        List<Map<String, Object>> actionSubscriptionTrackings = this.subscriptionTrackingService.getAll(
+                                        connection, dataFilters,
+                                        Optional.of(List.of()),
+                                        Optional.of(List.of()));
+
+                        MyPlanProjector activeWallet = null;
+
+                        if (actionSubscriptionTrackings.size() > 0) {
+                                activeWallet = objectMapper.convertValue(actionSubscriptionTrackings.get(0),
+                                                new TypeReference<MyPlanProjector>() {
+                                                });
+                        }
+
+                        return ResponseEntity.status(HttpStatus.OK).body(new ResponseBuilder()
+                                        .setTimestamp()
+                                        .setMethod(request.getMethod())
+                                        .setPath(request.getRequestURI())
+                                        .setStatus(HttpStatus.OK)
+                                        .setData(activeWallet)
+                                        .getResponse());
+                } catch (Exception e) {
+                        if (connection != null) {
+                                try {
+                                        connection.rollback();
+                                        throw e;
+                                } catch (SQLException rollbackEx) {
+                                        rollbackEx.printStackTrace();
+                                        throw e;
+                                }
+                        }
+                        e.printStackTrace();
+                        throw e;
+                } finally {
+                        if (connection != null) {
+                                try {
+                                        connection.close();
+                                } catch (SQLException closeEx) {
+                                        closeEx.printStackTrace();
+                                }
+                        }
+                }
+
+        }
+
+        @GetMapping("/my-wallet")
+        @WithAuthentication
+        public ResponseEntity<Map<String, Object>> getMyWallet(HttpServletRequest request,
+                        HttpServletResponse response) throws Exception {
+                Session draftSession = request.getAttribute("activeSession") != null
+                                ? Optional.of((Session) request.getAttribute("activeSession")).get()
+                                : new Session();
+
+                CheckPointProjector activeSession = objectMapper.convertValue(draftSession,
+                                new TypeReference<CheckPointProjector>() {
+                                });
+
+                HikariDataSource dataSource = hikariConnector.connect();
+                Connection connection = null;
+                try {
+                        connection = dataSource.getConnection();
+
+                        List<DataFilter> dataFilters = new ArrayList<>();
+
+                        dataFilters.add(new DataFilter("feuid", "w.user_id", DataTypeFilter.FILTER,
+                                        DataOperatorTypeFilter.EQUAL,
+                                        DataFormatTypeFilter.STRING, Optional.of(activeSession.getUserId())));
+
+                        List<Map<String, Object>> actionWallets = this.walletService.getAll(connection, dataFilters,
+                                        Optional.of(List.of()),
+                                        Optional.of(List.of()));
+
+                        if (actionWallets.size() == 0) {
+                                throw new HttpException("You have to connect your wallet first", HttpStatus.NOT_FOUND);
+                        }
+
+                        MyWalletProjector activeWallet = objectMapper.convertValue(actionWallets.get(0),
+                                        new TypeReference<MyWalletProjector>() {
+
+                                        });
+
+                        List<DataFilter> walletTransactionDataFilters = new ArrayList<>();
+
+                        walletTransactionDataFilters.add(new DataFilter("fewid", "wt.wallet_id", DataTypeFilter.FILTER,
+                                        DataOperatorTypeFilter.EQUAL,
+                                        DataFormatTypeFilter.STRING, Optional.of(activeWallet.getId())));
+
+                        List<Map<String, Object>> baseActionWalletTransactions = this.walletTransactionService.getAll(
+                                        connection,
+                                        walletTransactionDataFilters,
+                                        Optional.of(List.of()),
+                                        Optional.of(List.of()));
+
+                        Set<MyWalletTransactionProjector> activeWalletTransactions = objectMapper.convertValue(
+                                        baseActionWalletTransactions,
+                                        new TypeReference<Set<MyWalletTransactionProjector>>() {
+                                        });
+
+                        activeWallet.setHistories(activeWalletTransactions);
+
+                        return ResponseEntity.status(HttpStatus.OK).body(new ResponseBuilder()
+                                        .setTimestamp()
+                                        .setMethod(request.getMethod())
+                                        .setPath(request.getRequestURI())
+                                        .setStatus(HttpStatus.OK)
+                                        .setData(activeWallet)
+                                        .getResponse());
+                } catch (Exception e) {
+                        if (connection != null) {
+                                try {
+                                        connection.rollback();
+                                        throw e;
+                                } catch (SQLException rollbackEx) {
+                                        rollbackEx.printStackTrace();
+                                        throw e;
+                                }
+                        }
+                        e.printStackTrace();
+                        throw e;
+                } finally {
+                        if (connection != null) {
+                                try {
+                                        connection.close();
+                                } catch (SQLException closeEx) {
+                                        closeEx.printStackTrace();
+                                }
+                        }
+                }
+
+        }
+
+        @PostMapping("/connect-wallet")
+        @WithAuthentication
+        public ResponseEntity<Map<String, Object>> connectWalletToUser(HttpServletRequest request,
+                        HttpServletResponse response) throws Exception {
+
+                Session activeSession = request.getAttribute("activeSession") != null
+                                ? Optional.of((Session) request.getAttribute("activeSession")).get()
+                                : new Session();
+
+                List<DataFilter> dataFilters = new ArrayList<DataFilter>();
+
+                HikariDataSource dataSource = hikariConnector.connect();
+                Connection connection = null;
+                try {
+                        connection = dataSource.getConnection();
+                        Long walletOrder = walletService.getCount(connection, dataFilters) + 1;
+
+                        CreateWalletDto createWalletDto = new CreateWalletDto();
+                        createWalletDto.setName("default");
+                        createWalletDto.setRefNumber(
+                                        String.format("default-%07d-%s", walletOrder,
+                                                        WalletGenerator.generateRefNumber()));
+                        createWalletDto.setUserId(activeSession.getUserId());
+                        createWalletDto.setIsActive(true);
+
+                        Map<String, Object> createdWallet = this.walletService.createOne(connection, createWalletDto);
+
+                        Wallet activeWallet = objectMapper.convertValue(createdWallet, new TypeReference<Wallet>() {
+
+                        });
+
+                        return ResponseEntity.status(HttpStatus.OK).body(new ResponseBuilder()
+                                        .setTimestamp()
+                                        .setMethod(request.getMethod())
+                                        .setPath(request.getRequestURI())
+                                        .setStatus(HttpStatus.OK)
+                                        .setMessage(MessageHelper.CREATED_SUCCESSFULLY)
+                                        .setData(createdWallet)
+                                        .getResponse());
+
+                } catch (Exception e) {
+                        if (connection != null) {
+                                try {
+                                        connection.rollback();
+                                        throw e;
+                                } catch (SQLException rollbackEx) {
+                                        rollbackEx.printStackTrace();
+                                        throw e;
+                                }
+                        }
+                        e.printStackTrace();
+                        throw e;
+                } finally {
+                        if (connection != null) {
+                                try {
+                                        connection.close();
+                                } catch (SQLException closeEx) {
+                                        closeEx.printStackTrace();
+                                }
+                        }
+                }
+
+        }
+
+        @PostMapping("/subscribe-plan")
+        @WithAuthentication
+        public ResponseEntity<Map<String, Object>> subscribePlan(HttpServletRequest request,
+                        @RequestBody SubscribePlanDto subscribePlanDto) throws Exception {
+
+                Session activeSession = request.getAttribute("activeSession") != null
+                                ? Optional.of((Session) request.getAttribute("activeSession")).get()
+                                : new Session();
+
+                HikariDataSource dataSource = hikariConnector.connect();
+                Connection connection = null;
+                try {
+                        connection = dataSource.getConnection();
+                        connection.setAutoCommit(false);
+
+                        List<DataFilter> walletDataQueryFilters = new ArrayList<>();
+
+                        walletDataQueryFilters.add(new DataFilter("fei", "u.id",
+                                        DataTypeFilter.FILTER,
+                                        DataOperatorTypeFilter.EQUAL,
+                                        DataFormatTypeFilter.STRING, Optional.of(subscribePlanDto.getWalletId())));
+
+                        List<Map<String, Object>> activeWallets = this.walletService.getAll(connection,
+                                        walletDataQueryFilters,
+                                        Optional.of(List.of()), Optional.of(List.of()));
+
+                        if (activeWallets.size() == 0) {
+                                throw new HttpException("Wallet not found", HttpStatus.BAD_REQUEST);
+                        }
+
+                        Wallet activeWallet = objectMapper.convertValue(activeWallets.get(0),
+                                        new TypeReference<Wallet>() {
+                                        });
+
+                        if (!activeWallet.getIsActive()) {
+                                throw new HttpException("Wallet is unactivated", HttpStatus.BAD_REQUEST);
+                        }
+
+                        List<DataFilter> subscriptionTrackingDataQueryFilters = new ArrayList<>();
+
+                        subscriptionTrackingDataQueryFilters.add(new DataFilter("fei", "st.id",
+                                        DataTypeFilter.FILTER,
+                                        DataOperatorTypeFilter.EQUAL,
+                                        DataFormatTypeFilter.STRING, Optional.of(subscribePlanDto.getWalletId())));
+
+                        List<Map<String, Object>> activeSubscriptionTrackings = this.subscriptionTrackingService.getAll(
+                                        connection,
+                                        subscriptionTrackingDataQueryFilters,
+                                        Optional.of(List.of()), Optional.of(List.of()));
+
+                        if (activeSubscriptionTrackings.size() > 0) {
+                                throw new HttpException("User is already subscribed", HttpStatus.BAD_REQUEST);
+                        }
+
+                        SubscriptionTracking activeSubscriptionTracking = objectMapper.convertValue(
+                                        activeSubscriptionTrackings.get(0),
+                                        new TypeReference<SubscriptionTracking>() {
+                                        });
+
+                        List<DataFilter> subscriptionPlanDataQueryFilters = new ArrayList<>();
+
+                        subscriptionPlanDataQueryFilters.add(new DataFilter("fei", "st.id",
+                                        DataTypeFilter.FILTER,
+                                        DataOperatorTypeFilter.EQUAL,
+                                        DataFormatTypeFilter.STRING, Optional.of(subscribePlanDto.getPlanId())));
+
+                        List<Map<String, Object>> activeSubscriptionPlans = this.subscriptionPlanService.getAll(
+                                        connection,
+                                        subscriptionTrackingDataQueryFilters,
+                                        Optional.of(List.of()), Optional.of(List.of()));
+
+                        if (activeSubscriptionPlans.size() == 0) {
+                                throw new HttpException("Plan Not found", HttpStatus.BAD_REQUEST);
+                        }
+
+                        SubscriptionPlan activeSubscriptionPlan = objectMapper.convertValue(
+                                        activeSubscriptionPlans.get(0),
+                                        new TypeReference<SubscriptionPlan>() {
+                                        });
+
+                        if (activeWallet.getAmount().add(activeSubscriptionPlan.getPrice())
+                                        .compareTo(activeSubscriptionPlan.getPrice()) == -1) {
+                                throw new HttpException("Insufficient funds", HttpStatus.BAD_REQUEST);
+                        }
+
+                        CreateSubscriptionPaymentDto createSubscriptionPaymentDto = new CreateSubscriptionPaymentDto();
+
+                        createSubscriptionPaymentDto.setSubscriptionPlanId(subscribePlanDto.getPlanId());
+                        createSubscriptionPaymentDto.setAmountPaid(activeSubscriptionPlan.getPrice());
+                        createSubscriptionPaymentDto.setDescription("Paid a plan");
+                        createSubscriptionPaymentDto.setStatus(SubscriptionPaymentStatus.NORMAL);
+                        createSubscriptionPaymentDto.setUserId(activeSession.getUserId());
+
+                        Map<String, Object> baseActiveSubscriptionPayment = this.subscriptionPaymentService
+                                        .createOne(connection, createSubscriptionPaymentDto);
+
+                        SubscriptionPayment activeSubscriptionPayment = objectMapper.convertValue(
+                                        baseActiveSubscriptionPayment, new TypeReference<SubscriptionPayment>() {
+                                        });
+
+                        CreateSubscriptionTrackingDto createSubscriptionTrackingDto = new CreateSubscriptionTrackingDto();
+
+                        createSubscriptionTrackingDto.setUserId(activeSession.getUserId());
+                        createSubscriptionTrackingDto.setSubscriptionPaymentId(activeSubscriptionPayment.getId());
+                        createSubscriptionTrackingDto.setAmountPaid(activeSubscriptionPlan.getPrice());
+                        createSubscriptionPaymentDto.setDescription("Paid a plan");
+                        createSubscriptionTrackingDto.setStatus(SubscriptionTrackingStatus.ACTIVE);
+                        createSubscriptionTrackingDto.setStartDate(DateHelper
+                                        .convertLocalDateTimeToString(LocalDateTime.now(), DateHelper.DATE_TIME));
+                        createSubscriptionTrackingDto.setAutoRenew(false);
+                        createSubscriptionTrackingDto.setEndDate(
+                                        DateHelper
+                                                        .convertLocalDateTimeToString(
+                                                                        LocalDateTime.now().plusDays(
+                                                                                        activeSubscriptionPlan
+                                                                                                        .getDurationInDays()),
+                                                                        DateHelper.DATE_TIME));
+
+                        this.subscriptionTrackingService.createOne(connection, createSubscriptionTrackingDto);
+
+                        UpdateWalletDto updateWalletDto = new UpdateWalletDto();
+                        updateWalletDto.setAction(WalletProcessType.DEDUCT.toString());
+                        updateWalletDto.setAmount(activeSubscriptionPlan.getPrice());
+
+                        this.walletService.updateOne(connection, activeWallet.getId(), updateWalletDto);
+
+                        CreateWalletTransactionDto createWalletTransactionDto = new CreateWalletTransactionDto();
+                        createWalletTransactionDto.setWalletId(subscribePlanDto.getWalletId());
+                        createWalletTransactionDto.setDescription("Paid a plan");
+                        createWalletTransactionDto.setAmount(activeSubscriptionPlan.getPrice());
+                        createWalletTransactionDto.setTransactionType(WalletProcessType.DEDUCT.toString());
+
+                        this.walletTransactionService.createOne(connection, createWalletTransactionDto);
+
+                        connection.commit();
+
+                        return ResponseEntity.status(HttpStatus.OK).body(new ResponseBuilder()
+                                        .setMethod(request.getMethod())
+                                        .setPath(request.getRequestURI())
+                                        .setStatus(HttpStatus.OK)
+                                        .setMessage("Paid a plan successfully")
+                                        .getResponse());
+                } catch (Exception e) {
+                        if (connection != null) {
+                                try {
+                                        connection.rollback();
+                                        throw e;
+                                } catch (SQLException rollbackEx) {
+                                        rollbackEx.printStackTrace();
+                                        throw e;
+                                }
+                        }
+                        e.printStackTrace();
+                        throw e;
+                } finally {
+                        if (connection != null) {
+                                try {
+                                        connection.close();
+                                } catch (SQLException closeEx) {
+                                        closeEx.printStackTrace();
+                                }
+                        }
+                }
+
+        }
+}

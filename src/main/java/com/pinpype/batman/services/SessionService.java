@@ -8,29 +8,30 @@ import java.sql.Timestamp;
 import java.sql.Types;
 import java.time.ZoneOffset;
 import java.util.ArrayList;
-import java.util.HashSet;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.pinpype.batman.builders.QueryBuilder;
 import com.pinpype.batman.builders.QueryStringBuilder;
-import com.pinpype.batman.connectors.HikariConnector;
 import com.pinpype.batman.dto.CreateSessionDto;
 import com.pinpype.batman.dto.UpdateSessionDto;
 import com.pinpype.batman.exceptions.HttpException;
 import com.pinpype.batman.helpers.DateHelper;
 import com.pinpype.batman.helpers.ModelField;
 import com.pinpype.batman.helpers.query.DataFilter;
-import com.pinpype.batman.helpers.query.DataFilterQuery;
-import com.pinpype.batman.models.Role;
-import com.pinpype.batman.models.Session;
-import com.pinpype.batman.models.User;
+import com.pinpype.batman.helpers.query.DataFormatTypeFilter;
+import com.pinpype.batman.helpers.query.DataOperatorTypeFilter;
+import com.pinpype.batman.helpers.query.DataQueryFilter;
+import com.pinpype.batman.helpers.query.DataTypeFilter;
 
 @Service
 public class SessionService {
@@ -41,49 +42,135 @@ public class SessionService {
     @Autowired
     private RoleService roleService;
 
-    public void mapResultSetToModel(Session model, ResultSet resultSet, String inputPrefix) throws Exception {
-        String prefix = inputPrefix != "" ? inputPrefix : "";
-        Long id = resultSet.getLong(String.format("%sid", prefix));
-        String authToken = resultSet.getString(String.format("%sauth_token", prefix));
-        Timestamp authTokenExpiry = resultSet.getTimestamp(String.format("%sauth_token_expiry", prefix));
-        String refreshToken = resultSet.getString(String.format("%srefresh_token", prefix));
-        Timestamp refreshTokenExpiry = resultSet.getTimestamp(String.format("%srefresh_token_expiry", prefix));
-        String ipAddress = resultSet.getString(String.format("%sip_address", prefix));
-        String userAgent = resultSet.getString(String.format("%suser_agent", prefix));
-        Long userId = resultSet.getLong(String.format("%suser_id", prefix));
-        Timestamp createdAt = resultSet.getTimestamp(String.format("%screated_at", prefix));
-        Timestamp updatedAt = resultSet.getTimestamp(String.format("%supdated_at", prefix));
+    @Autowired
+    private ObjectMapper objectMapper;
 
-        model.setId(id);
-        model.setAuthToken(authToken);
-        model.setAuthTokenExpiry(DateHelper.convertTimestampToOffsetDateTime(authTokenExpiry));
-        model.setRefreshToken(refreshToken);
-        model.setRefreshTokenExpiry(DateHelper.convertTimestampToOffsetDateTime(refreshTokenExpiry));
-        model.setIpAddress(ipAddress);
-        model.setUserAgent(userAgent);
-        model.setUserId(userId);
-        model.setCreatedAt(DateHelper.convertTimestampToOffsetDateTime(createdAt));
-        model.setUpdatedAt(DateHelper.convertTimestampToOffsetDateTime(updatedAt));
+    public List<Map<String, Object>> getAll(Connection connection, List<DataFilter> dataFilters,
+            Optional<List<String>> includeFields,
+            Optional<List<String>> excludeFields) throws Exception {
+        List<Map<String, Object>> data = new ArrayList<>();
+
+        String[] mainColumns = List
+                .of(ModelField.sessionFields)
+                .stream()
+                .filter(column -> {
+                    if (includeFields.isPresent() && includeFields.get().size() > 0) {
+                        return includeFields.get().contains(column);
+                    } else {
+                        if (excludeFields.isPresent() && excludeFields.get().size() > 0) {
+                            return !excludeFields.get().contains(column);
+                        } else {
+                            return true;
+                        }
+                    }
+
+                })
+                .toArray(String[]::new);
+
+        String[] userColums = ModelField.userFields;
+        List<String> list = new ArrayList<>(Arrays.asList(userColums));
+        list.removeIf(s -> s.equals("password"));
+        userColums = list.toArray(new String[0]);
+
+        String[] roleColums = ModelField.roleFields;
+
+        Boolean userFieldExists = excludeFields.isPresent()
+                ? !excludeFields.get().contains("user")
+                : includeFields.isPresent() ? includeFields.get().contains("user") : true;
+
+        Boolean roleFieldExists = excludeFields.isPresent()
+                ? !excludeFields.get().contains("roles")
+                : includeFields.isPresent() ? includeFields.get().contains("roles") : true;
+
+        String queryMainColumns = new QueryStringBuilder().setPrefix("s").setColumn(mainColumns)
+                .getQueryColumns();
+
+        String queryRoleColumns = roleFieldExists ? "'roles', "
+                + new QueryStringBuilder().setPrefix("r").setColumn(roleColums)
+                        .getQueryJoinColumnSafetyAsJsonArray()
+                : "";
+
+        String queryUserColumns = userFieldExists ? "'user', "
+                + (roleFieldExists ? new QueryStringBuilder().setPrefix("u").setColumn(userColums)
+                        .getQueryJoinColumnSafetyAsJson(queryRoleColumns)
+                        : new QueryStringBuilder().setPrefix("u").setColumn(userColums)
+                                .getQueryJoinColumnSafetyAsJson())
+                : "";
+
+        QueryBuilder queryBuilder = new QueryBuilder();
+
+        String resultColumns = String.join(", ",
+                List.of(queryMainColumns, queryUserColumns).stream()
+                        .filter(value -> !value.isEmpty()).collect(Collectors.toList()));
+
+        queryBuilder
+                .select(String.format(
+                        "JSON_OBJECT(%s)",
+                        resultColumns))
+                .join("LEFT JOIN users u ON u.id = s.user_id")
+                .join("LEFT JOIN user_roles ur ON ur.user_id = u.id")
+                .join("LEFT JOIN roles r ON ur.role_id = r.id")
+                .groupBy("s.id")
+                .from("sessions s");
+
+        DataQueryFilter dataQueryFilter = new DataQueryFilter();
+
+        dataQueryFilter.filter(dataFilters, queryBuilder);
+
+        try (PreparedStatement ps = connection.prepareStatement(queryBuilder.build())) {
+
+            int i = 1;
+            for (Map.Entry<String, Object> entry : dataQueryFilter.parameterList.entrySet()) {
+                Object value = entry.getValue();
+                ps.setObject(i, value);
+                i++;
+            }
+
+            try (ResultSet resultSet = ps.executeQuery()) {
+                while (resultSet.next()) {
+                    Map<String, Object> item = objectMapper.readValue(resultSet.getString(1),
+                            new TypeReference<Map<String, Object>>() {
+
+                            });
+                    data.add(item);
+                }
+            } catch (Exception e) {
+                throw e;
+            }
+        } catch (Exception e) {
+            throw e;
+        }
+
+        return data;
+
     }
 
     public Long getCount(Connection connection, List<DataFilter> dataFilters) throws Exception {
+
+        dataFilters.removeIf(
+                v -> v.getDataTypeFilter() == DataTypeFilter.LIMIT || v.getDataTypeFilter() == DataTypeFilter.OFFSET);
+
         QueryBuilder queryBuilder = new QueryBuilder();
 
         queryBuilder
                 .select(String.format(
                         "COUNT(*)"))
-                .groupBy("r.id")
-                .from("sessions r");
+                .join("LEFT JOIN users u ON u.id = s.user_id")
+                .join("LEFT JOIN user_roles ur ON ur.user_id = u.id")
+                .join("LEFT JOIN roles r ON ur.role_id = r.id")
+                .groupBy("s.id")
+                .from("sessions s");
 
-        DataFilterQuery dataFilterQuery = new DataFilterQuery();
+        DataQueryFilter dataQueryFilter = new DataQueryFilter();
 
-        dataFilterQuery.filter(dataFilters, queryBuilder);
+        dataQueryFilter.filter(dataFilters, queryBuilder);
 
         Long data = 0L;
 
         try (PreparedStatement ps = connection.prepareStatement(queryBuilder.build())) {
+
             int i = 1;
-            for (Map.Entry<String, Object> entry : dataFilterQuery.parameterList.entrySet()) {
+            for (Map.Entry<String, Object> entry : dataQueryFilter.parameterList.entrySet()) {
                 Object value = entry.getValue();
                 ps.setObject(i, value);
                 i++;
@@ -102,235 +189,30 @@ public class SessionService {
         return data;
     }
 
-    public List<Map<String, Object>> getAll(Connection connection, List<DataFilter> dataFilters) throws Exception {
-        List<Map<String, Object>> data = new ArrayList<>();
-
-        String[] mainColumns = List
-                .of(ModelField.sessionFields)
-                .toArray(String[]::new);
-
-        String queryMainColumns = new QueryStringBuilder().setPrefix("r").setColumn(mainColumns)
-                .getQueryColumns();
-
-        QueryBuilder queryBuilder = new QueryBuilder();
-
-        String resultColumns = String.join(", ",
-                List.of(queryMainColumns).stream()
-                        .filter(value -> !value.isEmpty()).collect(Collectors.toList()));
-
-        queryBuilder
-                .select(String.format(
-                        "%s",
-                        resultColumns))
-                .from("sessions r");
-
-        DataFilterQuery dataFilterQuery = new DataFilterQuery();
-
-        dataFilterQuery.filter(dataFilters, queryBuilder);
-
-        try (PreparedStatement ps = connection.prepareStatement(queryBuilder.build())) {
-
-            int i = 1;
-            for (Map.Entry<String, Object> entry : dataFilterQuery.parameterList.entrySet()) {
-                Object value = entry.getValue();
-                ps.setObject(i, value);
-                i++;
-            }
-
-            try (ResultSet resultSet = ps.executeQuery()) {
-                while (resultSet.next()) {
-                    Session item = new Session();
-                    mapResultSetToModel(item, resultSet, "r.");
-                    data.add(item.getDynamicProperties());
-                }
-            } catch (Exception e) {
-                throw e;
-            }
-        } catch (Exception e) {
-            throw e;
-        }
-
-        return data;
-
-    }
-
-    public Session getById(Connection connection, Long inputId) throws Exception {
-        Session data = new Session();
-        String sql = "SELECT * FROM sessions WHERE id = ?";
-        try (PreparedStatement ps = connection.prepareStatement(sql)) {
-            ps.setLong(1, inputId);
-            try (ResultSet resultSet = ps.executeQuery()) {
-                if (resultSet.next()) {
-                    mapResultSetToModel(data, resultSet, "");
-                }
-            } catch (Exception e) {
-                throw e;
-            }
-
-        } catch (Exception e) {
-            throw e;
-        }
-
-        return data;
-
-    }
-
-    public Session getByRefreshToken(Connection connection, String refreshToken) throws Exception {
-        Session sessionData = new Session();
-        String sessionSql = "SELECT * FROM sessions WHERE refresh_token = ?";
-        try (PreparedStatement sp = connection.prepareStatement(sessionSql)) {
-            sp.setString(1, refreshToken);
-            try (ResultSet resultSet = sp.executeQuery()) {
-                if (resultSet.next()) {
-                    mapResultSetToModel(sessionData, resultSet, "");
-                }
-            } catch (Exception e) {
-                throw e;
-            }
-        } catch (Exception e) {
-            throw e;
-        }
-
-        return sessionData;
-
-    }
-
-    public Session getByAuthToken(Connection connection, String authToken) throws Exception {
-        Session sessionData = new Session();
-        User userData = new User();
-        String sessionSql = "SELECT * FROM sessions WHERE auth_token = ?";
-        String userSql = "SELECT u.*, r.* " +
-                "FROM users u " +
-                "LEFT JOIN user_roles ur ON u.id = ur.user_id " +
-                "LEFT JOIN roles r ON ur.role_id = r.id AND r.is_deleted is FALSE " +
-                "WHERE u.id = ?";
-        try (PreparedStatement sp = connection.prepareStatement(sessionSql);
-                PreparedStatement up = connection.prepareStatement(userSql);) {
-            sp.setString(1, authToken);
-            try (ResultSet resultSet = sp.executeQuery()) {
-                if (resultSet.next()) {
-                    mapResultSetToModel(sessionData, resultSet, "");
-                }
-            } catch (Exception e) {
-                throw e;
-            }
-            if (sessionData.getId() != null) {
-                up.setLong(1, sessionData.getUserId());
-                try (ResultSet resultSet = up.executeQuery()) {
-                    Set<Role> roles = new HashSet<>();
-                    while (resultSet.next()) {
-                        Role role = new Role();
-                        this.userService.mapResultSetToModel(userData, resultSet, "u.");
-                        this.roleService.mapResultSetToModel(role, resultSet, "r.");
-                        roles.add(role);
-                    }
-                    userData.setRoles(roles);
-                    sessionData.setUser(userData);
-                } catch (Exception e) {
-                    throw e;
-                }
-            }
-        } catch (Exception e) {
-            throw e;
-        }
-
-        return sessionData;
-
-    }
-
-    public Session getByUserAgent(Connection connection, Long userId, String clientIpAddress, String userAgentName) throws Exception {
-        Session data = new Session();
-        String sql = "SELECT * FROM sessions WHERE user_id = ? AND ip_address = ? AND user_agent = ?";
-        try (PreparedStatement ps = connection.prepareStatement(sql)) {
-            ps.setLong(1, userId);
-            ps.setString(2, clientIpAddress);
-            ps.setString(3, userAgentName);
-            try (ResultSet resultSet = ps.executeQuery()) {
-                if (resultSet.next()) {
-                    mapResultSetToModel(data, resultSet, "");
-                }
-            } catch (Exception e) {
-                throw e;
-            }
-        } catch (Exception e) {
-            throw e;
-        }
-
-        return data;
-
-    }
-
-    public Session createOne(Connection connection, CreateSessionDto inputDto) throws Exception {
+    public Map<String, Object> createOne(Connection connection, CreateSessionDto inputDto) throws Exception {
         Long activeId = null;
 
-        String sql = "{CALL create_session(?, ?, ?, ?, ?, ?, ?, ?)}";
+        String sql = "{CALL create_session(?, ?, ?, ?, ?, ?, ?, ?, ?)}";
         try (CallableStatement cs = connection.prepareCall(sql)) {
             connection.setAutoCommit(false);
 
-            cs.setString(1, inputDto.getAuthToken());
-            cs.setTimestamp(2,
+            cs.setObject(1, inputDto.getAuthToken());
+            cs.setObject(2,
                     inputDto.getAuthTokenExpiry() != null
-                            ? Timestamp.valueOf(inputDto.getAuthTokenExpiry().withOffsetSameInstant(ZoneOffset.UTC)
-                                    .toLocalDateTime())
+                            ? Timestamp.valueOf(DateHelper
+                                    .convertStringToLocalDateTime(inputDto.getAuthTokenExpiry(), DateHelper.DATE_TIME))
                             : null);
-            cs.setString(3, inputDto.getRefreshToken());
-            cs.setTimestamp(4,
+            cs.setObject(3, inputDto.getRefreshToken());
+            cs.setObject(4,
                     inputDto.getRefreshTokenExpiry() != null
-                            ? Timestamp.valueOf(inputDto.getRefreshTokenExpiry().withOffsetSameInstant(ZoneOffset.UTC)
-                                    .toLocalDateTime())
+                            ? Timestamp.valueOf(DateHelper
+                                    .convertStringToLocalDateTime(inputDto.getRefreshTokenExpiry(),
+                                            DateHelper.DATE_TIME))
                             : null);
-            cs.setString(5, inputDto.getIpAddress());
-            cs.setString(6, inputDto.getUserAgent());
-            cs.setLong(7, inputDto.getUserId());
-            cs.registerOutParameter(8, Types.BIGINT);
-
-            Boolean hasRS = cs.execute();
-
-            activeId = cs.getLong(8);
-
-            try (ResultSet rs = cs.getResultSet()) {
-                if (hasRS) {
-                    if (rs.next()) {
-                        String errorMessage = rs.getString("error_message");
-                        if (errorMessage != null) {
-                            throw new HttpException(errorMessage, HttpStatus.BAD_REQUEST);
-                        }
-                    }
-                }
-
-            }
-
-        } catch (Exception e) {
-            throw e;
-        }
-
-        return this.getById(connection, activeId);
-    }
-
-    public Session updateOne(Connection connection, Long inputId, UpdateSessionDto inputDto) throws Exception {
-
-        Long activeId = null;
-
-        String sql = "{CALL update_session(?, ?, ?, ?, ?, ?, ?, ?, ?)}";
-        try (CallableStatement cs = connection.prepareCall(sql)) {
-            connection.setAutoCommit(false);
-
-            cs.setLong(1, inputId);
-            cs.setString(2, inputDto.getAuthToken());
-            cs.setTimestamp(3,
-                    inputDto.getAuthTokenExpiry() != null
-                            ? Timestamp.valueOf(inputDto.getAuthTokenExpiry().withOffsetSameInstant(ZoneOffset.UTC)
-                                    .toLocalDateTime())
-                            : null);
-            cs.setString(4, inputDto.getRefreshToken());
-            cs.setTimestamp(5,
-                    inputDto.getRefreshTokenExpiry() != null
-                            ? Timestamp.valueOf(inputDto.getRefreshTokenExpiry().withOffsetSameInstant(ZoneOffset.UTC)
-                                    .toLocalDateTime())
-                            : null);
-            cs.setString(6, inputDto.getIpAddress());
-            cs.setString(7, inputDto.getUserAgent());
-            cs.setObject(8, inputDto.getUserId());
+            cs.setObject(5, inputDto.getIpAddress());
+            cs.setObject(6, inputDto.getUserAgent());
+            cs.setObject(7, inputDto.getUserId());
+            cs.setObject(8, inputDto.getIsDeleted());
             cs.registerOutParameter(9, Types.BIGINT);
 
             Boolean hasRS = cs.execute();
@@ -353,58 +235,114 @@ public class SessionService {
             throw e;
         }
 
-        return this.getById(connection, activeId);
+        List<DataFilter> dataFilters = new ArrayList<DataFilter>();
+
+        dataFilters.add(new DataFilter("feid", "s.id",
+                DataTypeFilter.FILTER,
+                DataOperatorTypeFilter.EQUAL,
+                DataFormatTypeFilter.STRING, Optional.of(activeId)));
+
+        List<Map<String, Object>> data = this.getAll(connection, dataFilters, Optional.of(List.of()),
+                Optional.of(List.of()));
+
+        return data.size() > 0 ? data.get(0) : null;
     }
 
-    public void updateByRefreshToken(Connection connection, String inputRefreshToken, UpdateSessionDto inputDto) throws Exception {
+    public Map<String, Object> updateOne(Connection connection, Long inputId, UpdateSessionDto inputDto)
+            throws Exception {
 
         Long activeId = null;
 
-        String sql = "UPDATE sessions SET auth_token = ?, auth_token_expiry = ? WHERE refresh_token = ?";
+        String sql = "{CALL update_session(?, ?, ?, ?, ?, ?, ?, ?, ?, ?)}";
+        try (CallableStatement cs = connection.prepareCall(sql)) {
+            connection.setAutoCommit(false);
+
+            cs.setObject(1, inputId);
+            cs.setObject(2, inputDto.getAuthToken());
+            cs.setObject(3,
+                    inputDto.getAuthTokenExpiry() != null
+                            ? Timestamp.valueOf(DateHelper
+                                    .convertStringToLocalDateTime(inputDto.getAuthTokenExpiry(), DateHelper.DATE_TIME))
+                            : null);
+            cs.setObject(4, inputDto.getRefreshToken());
+            cs.setObject(5,
+                    inputDto.getRefreshTokenExpiry() != null
+                            ? Timestamp.valueOf(DateHelper
+                                    .convertStringToLocalDateTime(inputDto.getRefreshTokenExpiry(),
+                                            DateHelper.DATE_TIME))
+                            : null);
+            cs.setObject(6, inputDto.getIpAddress());
+            cs.setObject(7, inputDto.getUserAgent());
+            cs.setObject(8, inputDto.getUserId());
+            cs.setObject(9, inputDto.getIsDeleted());
+            cs.registerOutParameter(10, Types.BIGINT);
+
+            Boolean hasRS = cs.execute();
+
+            activeId = cs.getLong(10);
+
+            try (ResultSet rs = cs.getResultSet()) {
+                if (hasRS) {
+                    if (rs.next()) {
+                        String errorMessage = rs.getString("error_message");
+                        if (errorMessage != null) {
+                            throw new HttpException(errorMessage, HttpStatus.BAD_REQUEST);
+                        }
+                    }
+                }
+
+            }
+
+        } catch (Exception e) {
+            throw e;
+        }
+
+        List<DataFilter> dataFilters = new ArrayList<DataFilter>();
+
+        dataFilters.add(new DataFilter("feid", "s.id",
+                DataTypeFilter.FILTER,
+                DataOperatorTypeFilter.EQUAL,
+                DataFormatTypeFilter.STRING, Optional.of(activeId)));
+
+        List<Map<String, Object>> data = this.getAll(connection, dataFilters, Optional.of(List.of()),
+                Optional.of(List.of()));
+
+        return data.size() > 0 ? data.get(0) : null;
+    }
+
+    public void deleteMany(Connection connection, List<Long> inputIds) throws Exception {
+
+        String sql = "UPDATE sessions SET is_deleted = ? WHERE id = ?";
+
         try (PreparedStatement ps = connection.prepareStatement(sql)) {
 
-            ps.setString(1, inputDto.getAuthToken());
-            ps.setTimestamp(2,
-                    inputDto.getAuthTokenExpiry() != null
-                            ? Timestamp.valueOf(inputDto.getAuthTokenExpiry().withOffsetSameInstant(ZoneOffset.UTC)
-                                    .toLocalDateTime())
-                            : null);
-            ps.setString(3, inputRefreshToken);
-            activeId = (long) ps.executeUpdate();
+            for (Long inputId : inputIds) {
+                ps.setLong(1, inputId);
+                ps.addBatch();
 
-            System.out.println(activeId);
+            }
+
+            ps.executeBatch();
 
         } catch (Exception e) {
             throw e;
         }
     }
 
-    public void deleteOneForever(Connection connection, Long inputId) throws Exception {
+    public void deleteManyForever(Connection connection, List<Long> inputIds) throws Exception {
 
         String sql = "DELETE FROM sessions WHERE id = ?";
-        try (PreparedStatement prepareStatement = connection.prepareStatement(sql)) {
 
-            prepareStatement.setLong(1, inputId);
+        try (PreparedStatement ps = connection.prepareStatement(sql)) {
 
-            prepareStatement.execute();
+            for (Long inputId : inputIds) {
+                ps.setLong(1, inputId);
+                ps.addBatch();
+            }
 
-        } catch (Exception e) {
-            throw e;
-        }
-
-    }
-
-    public void deleteOneByAuthToken(Connection connection, String authToken) throws Exception {
-
-        String sql = "DELETE FROM sessions WHERE auth_token = ?";
-        try (PreparedStatement prepareStatement = connection.prepareStatement(sql)) {
-
-            prepareStatement.setString(1, authToken);
-
-            prepareStatement.execute();
+            ps.executeBatch();
 
         } catch (Exception e) {
-            System.out.println(e);
             throw e;
         }
     }

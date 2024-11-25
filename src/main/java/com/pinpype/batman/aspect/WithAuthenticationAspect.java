@@ -2,7 +2,7 @@ package com.pinpype.batman.aspect;
 
 import java.sql.Connection;
 import java.sql.SQLException;
-import java.time.OffsetDateTime;
+import java.time.LocalDateTime;
 import java.time.ZoneOffset;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
@@ -19,6 +19,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Component;
 
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.pinpype.batman.connectors.HikariConnector;
 import com.pinpype.batman.exceptions.HttpException;
 import com.pinpype.batman.helpers.MessageHelper;
@@ -56,6 +58,9 @@ public class WithAuthenticationAspect {
     @Autowired
     private HttpServletResponse response;
 
+    @Autowired
+    private ObjectMapper objectMapper;
+
     @Before("@within(withAuthentication) || @annotation(withAuthentication)")
     public Boolean authenticate(WithAuthentication withAuthentication) throws Exception {
         try {
@@ -86,64 +91,85 @@ public class WithAuthenticationAspect {
         try {
             connection = dataSource.getConnection();
             if (authCookieValue != null) {
-                Session session = this.sessionService.getByAuthToken(connection, authCookieValue);
-                if (session.getId() == null) {
+
+                List<DataFilter> sessionDataFilters = new ArrayList<DataFilter>();
+
+                sessionDataFilters.add(new DataFilter("f2", "s.auth_token", DataTypeFilter.FILTER,
+                        DataOperatorTypeFilter.EQUAL,
+                        DataFormatTypeFilter.STRING, Optional.of(authCookieValue)));
+
+                sessionDataFilters.add(new DataFilter("check_is_deleted", "s.is_deleted", DataTypeFilter.FILTER,
+                        DataOperatorTypeFilter.EQUAL,
+                        DataFormatTypeFilter.BOOLEAN, Optional.of(false)));
+
+                List<Map<String, Object>> sessions = this.sessionService.getAll(connection, sessionDataFilters,
+                        Optional.of(List.of()), Optional.of(List.of()));
+
+                if (sessions.size() == 0) {
                     throw new HttpException("Unauthorized", HttpStatus.UNAUTHORIZED);
                 }
+                Session activeSession = objectMapper.convertValue(sessions.get(0), new TypeReference<Session>() {
 
-                if (!session.getUser().getIsActive()) {
+                });
+
+                if (activeSession.getAuthTokenExpiry()
+                        .isBefore(LocalDateTime.now().atZone(ZoneOffset.UTC).toLocalDateTime())) {
+                    throw new HttpException(MessageHelper.AUTH_TOKEN_EXPIRED, HttpStatus.UNAUTHORIZED);
+                }
+
+                if (!activeSession.getUser().getIsActive()) {
                     throw new HttpException(MessageHelper.ACCOUNT_UNACTIVATED, HttpStatus.UNAUTHORIZED);
                 }
-                if (session.getUser().getIsDeleted()) {
-                    throw new HttpException(MessageHelper.ACCOUNT_DISABLED, HttpStatus.UNAUTHORIZED);
+                if (activeSession.getUser().getIsDeleted()) {
+                    throw new HttpException(MessageHelper.ACCOUNT_DISABLED, HttpStatus.FORBIDDEN);
                 }
 
-                List<String> roleExists = session.getUser().getRoles().stream()
+                List<String> roleExists = activeSession.getUser().getRoles().stream()
                         .map(v -> v.getName() != null ? v.getName().toUpperCase() : "").toList();
-                session.getUser().setRoleNames(roleExists);
 
-                if (authCookieValue.equals(session.getAuthToken())) {
+                if (authCookieValue.equals(activeSession.getAuthToken())) {
                     if (requiredRoles.size() > 0) {
+
                         if (!roleExists.stream()
                                 .anyMatch(role -> requiredRoles.contains(role))) {
                             throw new HttpException("Forbidden", HttpStatus.FORBIDDEN);
                         }
-                    }
 
-                    if (session.getAuthTokenExpiry().isBefore(OffsetDateTime.now(ZoneOffset.UTC))) {
-                        response.setHeader("PP-auth-token", "expired");
-                    } else {
-                        response.setHeader("PP-auth-token", "active");
                     }
-
                     if (isCheckedPlan) {
                         List<DataFilter> dataFilters = new ArrayList<DataFilter>();
 
-                        dataFilters.add(new DataFilter("filter_equal_by_user_id", "st.user_id",
+                        dataFilters.add(new DataFilter("feui", "st.user_id",
                                 DataTypeFilter.FILTER,
                                 DataOperatorTypeFilter.EQUAL,
-                                DataFormatTypeFilter.NUMBER, Optional.of(session.getUserId())));
+                                DataFormatTypeFilter.NUMBER, Optional.of(activeSession.getUserId())));
 
                         List<Map<String, Object>> activeSubscriptionTrackings = this.subscriptionTrackingService.getAll(
                                 connection,
                                 dataFilters,
-                                Optional.of(Collections.emptyList()),
-                                Optional.of(Collections.emptyList()));
+                                Optional.of(List.of()),
+                                Optional.of(List.of()));
 
-                        if (activeSubscriptionTrackings.size() > 0) {
-                            OffsetDateTime now = OffsetDateTime.now();
-                            Map<String, Object> activeSubscriptionTracking = activeSubscriptionTrackings.get(0);
-                            OffsetDateTime startDate = (OffsetDateTime) activeSubscriptionTracking.get("start_date");
-                            OffsetDateTime endDate = (OffsetDateTime) activeSubscriptionTracking.get("end_date");
-                            if (!(now.isAfter(startDate) && now.isBefore(endDate))) {
-                                throw new HttpException("Your plan has expired!", HttpStatus.PAYMENT_REQUIRED);
-                            }
+                        if (activeSubscriptionTrackings.size() == 0) {
+                            throw new HttpException("You have to subscribe our plans!", HttpStatus.PAYMENT_REQUIRED);
+                        }
+
+                        SubscriptionTracking activeSubscriptionTracking = objectMapper.convertValue(
+                                activeSubscriptionTrackings.get(0), new TypeReference<SubscriptionTracking>() {
+
+                                });
+
+                        LocalDateTime now = LocalDateTime.now();
+
+                        if (!(now.isAfter(activeSubscriptionTracking.getStartDate())
+                                && now.isBefore(activeSubscriptionTracking.getEndDate()))) {
+                            throw new HttpException("Your plan has expired!", HttpStatus.PAYMENT_REQUIRED);
                         }
 
                     }
 
-                    request.setAttribute("userId", session.getUserId());
-                    request.setAttribute("activeSession", session);
+                    request.setAttribute("userId", activeSession.getUserId());
+                    request.setAttribute("activeSession", activeSession);
 
                     return true;
                 } else {

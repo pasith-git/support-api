@@ -29,7 +29,7 @@ public class UpdateSubscriptionPaymentDto {
 
     @DecimalMax(value = "9999999999999.99", inclusive = true, message = "Amount paid must be less than or equal to 9999999999999.99")
     @Digits(integer = 15, fraction = 2, message = "Amount paid must be a valid decimal number with up to 13 integer digits and 2 fractional digits")
-    private BigDecimal amountPaid = new BigDecimal("0.00");
+    private BigDecimal amountPaid;
 
     @ValidEnum(enumClass = SubscriptionPaymentStatus.class)
     private SubscriptionPaymentStatus status;

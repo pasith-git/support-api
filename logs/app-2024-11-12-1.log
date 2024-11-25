@@ -9686,7 +9686,7 @@ Caused by: org.springframework.beans.BeanInstantiationException: Failed to insta
 Caused by: java.lang.Error: Unresolved compilation problems: 
 	Duplicate field UserController.subscriptionPaymentService
 	Duplicate field UserController.subscriptionPaymentService
-	The method setStartDate(OffsetDateTime) in the type CreateSubscriptionTrackingDto is not applicable for the arguments (BigDecimal)
+	The method setStartDate(LocalDateTime) in the type CreateSubscriptionTrackingDto is not applicable for the arguments (BigDecimal)
 
 	at com.pinpype.batman.controllers.UserController.<init>(UserController.java:76) ~[classes/:?]
 	at java.base/jdk.internal.reflect.NativeConstructorAccessorImpl.newInstance0(Native Method) ~[?:?]
@@ -9746,7 +9746,7 @@ Caused by: org.springframework.beans.BeanInstantiationException: Failed to insta
 Caused by: java.lang.Error: Unresolved compilation problems: 
 	Duplicate field UserController.subscriptionPaymentService
 	Duplicate field UserController.subscriptionPaymentService
-	The method setStartDate(OffsetDateTime) in the type CreateSubscriptionTrackingDto is not applicable for the arguments (BigDecimal)
+	The method setStartDate(LocalDateTime) in the type CreateSubscriptionTrackingDto is not applicable for the arguments (BigDecimal)
 
 	at com.pinpype.batman.controllers.UserController.<init>(UserController.java:76) ~[classes/:?]
 	at java.base/jdk.internal.reflect.NativeConstructorAccessorImpl.newInstance0(Native Method) ~[?:?]
@@ -9806,7 +9806,7 @@ Caused by: org.springframework.beans.BeanInstantiationException: Failed to insta
 Caused by: java.lang.Error: Unresolved compilation problems: 
 	Duplicate field UserController.subscriptionPaymentService
 	Duplicate field UserController.subscriptionPaymentService
-	The method setStartDate(OffsetDateTime) in the type CreateSubscriptionTrackingDto is not applicable for the arguments (BigDecimal)
+	The method setStartDate(LocalDateTime) in the type CreateSubscriptionTrackingDto is not applicable for the arguments (BigDecimal)
 
 	at com.pinpype.batman.controllers.UserController.<init>(UserController.java:77) ~[classes/:?]
 	at java.base/jdk.internal.reflect.NativeConstructorAccessorImpl.newInstance0(Native Method) ~[?:?]
@@ -9866,7 +9866,7 @@ Caused by: org.springframework.beans.BeanInstantiationException: Failed to insta
 Caused by: java.lang.Error: Unresolved compilation problems: 
 	Duplicate field UserController.subscriptionPaymentService
 	Duplicate field UserController.subscriptionPaymentService
-	The method setStartDate(OffsetDateTime) in the type CreateSubscriptionTrackingDto is not applicable for the arguments (BigDecimal)
+	The method setStartDate(LocalDateTime) in the type CreateSubscriptionTrackingDto is not applicable for the arguments (BigDecimal)
 
 	at com.pinpype.batman.controllers.UserController.<init>(UserController.java:77) ~[classes/:?]
 	at java.base/jdk.internal.reflect.NativeConstructorAccessorImpl.newInstance0(Native Method) ~[?:?]

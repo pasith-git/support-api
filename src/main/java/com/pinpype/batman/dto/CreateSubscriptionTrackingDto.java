@@ -1,9 +1,11 @@
 package com.pinpype.batman.dto;
 
 import java.math.BigDecimal;
-import java.time.OffsetDateTime;
+import java.time.LocalDateTime;
 
+import com.pinpype.batman.dto.validators.ValidDateFormat;
 import com.pinpype.batman.dto.validators.ValidEnum;
+import com.pinpype.batman.helpers.DateHelper;
 import com.pinpype.batman.models.SubscriptionTrackingStatus;
 
 import jakarta.validation.constraints.DecimalMax;
@@ -37,18 +39,23 @@ public class CreateSubscriptionTrackingDto {
 
     /*
      * @ValidDateFormat(format = DateHelper.DATE_TIME)
-     * private OffsetDateTime startDate;
+     * private LocalDateTime startDate;
      * 
      * @ValidDateFormat(format = DateHelper.DATE_TIME)
-     * private OffsetDateTime endDate;
+     * private LocalDateTime endDate;
      */
 
     private Integer shopLimit = 1;
     private Integer currentShopCount = 0;
 
-    private OffsetDateTime startDate;
+    private Integer userLimit = 1;
+    private Integer currentUserCount = 0;
 
-    private OffsetDateTime endDate;
+    @ValidDateFormat(format = DateHelper.DATE_TIME)
+    private String startDate;
+
+    @ValidDateFormat(format = DateHelper.DATE_TIME)
+    private String endDate;
 
     private String description;
 

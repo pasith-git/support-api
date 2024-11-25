@@ -253,7 +253,7 @@ public class SubscriptionPaymentController {
                 Connection connection = null;
                 try {
                         connection = dataSource.getConnection();
-                        SubscriptionPayment createdSubscriptionPayment = this.subscriptionPaymentService
+                        Map<String, Object> createdSubscriptionPayment = this.subscriptionPaymentService
                                         .createOne(connection, createDto);
 
                         return ResponseEntity.status(HttpStatus.OK).body(new ResponseBuilder()
@@ -262,7 +262,7 @@ public class SubscriptionPaymentController {
                                         .setPath(request.getRequestURI())
                                         .setStatus(HttpStatus.OK)
                                         .setMessage(MessageHelper.CREATED_SUCCESSFULLY)
-                                        .setData(createdSubscriptionPayment.getDynamicProperties())
+                                        .setData(createdSubscriptionPayment)
                                         .getResponse());
 
                 } catch (Exception e) {
@@ -292,20 +292,20 @@ public class SubscriptionPaymentController {
         @PutMapping("/{id}")
         @WithAuthentication(roles = { RoleAccessor.SUPERADMIN })
         public ResponseEntity<Map<String, Object>> updateOne(HttpServletRequest request, @PathVariable Long id,
-                        @RequestBody UpdateSubscriptionPaymentDto updateSubscriptionPaymentDto) throws Exception {
+                        @RequestBody UpdateSubscriptionPaymentDto updatetDto) throws Exception {
                 HikariDataSource dataSource = hikariConnector.connect();
                 Connection connection = null;
                 try {
                         connection = dataSource.getConnection();
 
-                        SubscriptionPayment data = subscriptionPaymentService.updateOne(connection, id,
-                                        updateSubscriptionPaymentDto);
+                        Map<String, Object> data = subscriptionPaymentService.updateOne(connection, id,
+                                        updatetDto);
                         return ResponseEntity.status(HttpStatus.OK).body(new ResponseBuilder()
                                         .setMethod(request.getMethod())
                                         .setPath(request.getRequestURI())
                                         .setStatus(HttpStatus.OK)
                                         .setMessage(MessageHelper.UPDATED_SUCCESSFULLY)
-                                        .setData(data.getDynamicProperties())
+                                        .setData(data)
                                         .getResponse());
                 } catch (Exception e) {
                         if (connection != null) {

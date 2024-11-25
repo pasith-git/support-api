@@ -5,8 +5,8 @@ import org.springframework.stereotype.Component;
 import jakarta.servlet.http.HttpServletRequest;
 
 @Component
-public class UserAgent {
-    public String getClientIpAddress(HttpServletRequest request) {
+public class UserAgentHelper {
+    public String getClientIp(HttpServletRequest request) {
         String ipAddress = request.getHeader("X-Forwarded-For");
         if (ipAddress == null || ipAddress.isEmpty() || "unknown".equalsIgnoreCase(ipAddress)) {
             ipAddress = request.getHeader("X-Real-IP");
@@ -21,7 +21,7 @@ public class UserAgent {
         return ipAddress;
     }
 
-    public String getClientName(HttpServletRequest request) {
+    public String getUserAgent(HttpServletRequest request) {
         String userAgent = request.getHeader("User-Agent");
         return userAgent;
     }

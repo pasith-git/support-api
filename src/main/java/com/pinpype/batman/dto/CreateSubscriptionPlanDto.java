@@ -26,6 +26,7 @@ public class CreateSubscriptionPlanDto {
     private Integer durationInDays;
 
     private Integer shopLimit = 1;
+    private Integer userLimit = 1;
 
     private String description;
 }

@@ -1,18 +1,17 @@
 package com.pinpype.batman.helpers;
 
 public class ModelField {
-        public static final String[] coreRequestFields = { "service_code", "xref", "request", "response",
-                        "http_code", "http_desc", "resp_time",
-                        "date_log", "server_ip" };
 
-        public static final String[] userFields = { "id", "username", "email", "is_active", "profile_image_path",
+        public static final String[] userFields = { "id", "username", "password", "email", "is_active",
+                        "profile_image_path",
                         "is_deleted", "last_login", "created_at", "updated_at" };
 
         public static final String[] roleFields = { "id", "name", "description",
                         "is_deleted", "created_at", "updated_at" };
 
         public static final String[] sessionFields = { "id", "auth_token", "auth_token_expiry",
-                        "refresh_token", "refresh_token_expiry", "ip_address", "user_agent", "user_id", "created_at",
+                        "refresh_token", "refresh_token_expiry", "ip_address", "user_agent", "user_id", "is_deleted",
+                        "created_at",
                         "updated_at" };
 
         public static final String[] walletFields = { "id", "amount", "is_active", "is_deleted",
@@ -24,7 +23,7 @@ public class ModelField {
                         "updated_at" };
 
         public static final String[] subscriptionPlanFields = { "id", "name", "price", "duration_in_days",
-                        "description", "shop_limit", "created_at",
+                        "description", "shop_limit", "user_limit", "created_at",
                         "updated_at" };
 
         public static final String[] subscriptionPaymentFields = { "id", "user_id", "subscription_plan_id",
@@ -34,8 +33,8 @@ public class ModelField {
 
         public static final String[] subscriptionTrackingFields = { "id", "user_id", "subscription_payment_id",
                         "amount_paid",
-                        "status", "description", "start_date", "end_date", "auto_renew", "shop_limit",
-                        "current_shop_count", "created_at",
+                        "status", "description", "start_date", "end_date", "auto_renew", "shop_limit", "user_limit",
+                        "current_shop_count", "current_user_count", "created_at",
                         "updated_at" };
 
         public static final String[] shopFields = { "id", "subscription_tracking_id", "name",
@@ -52,4 +51,5 @@ public class ModelField {
                         "icon",
                         "role_id", "created_at",
                         "updated_at" };
+
 }

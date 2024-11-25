@@ -1,12 +1,12 @@
 package com.pinpype.batman.controllers;
 
 import java.io.File;
-import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.sql.Connection;
 import java.sql.SQLException;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
@@ -28,6 +28,8 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.pinpype.batman.aspect.WithAuthentication;
 import com.pinpype.batman.builders.ResponseBuilder;
 import com.pinpype.batman.configs.AppPropertiesConfig;
@@ -36,11 +38,15 @@ import com.pinpype.batman.dto.UpdateUserDto;
 import com.pinpype.batman.exceptions.HttpException;
 import com.pinpype.batman.helpers.FileHelper;
 import com.pinpype.batman.helpers.ImageHelper;
+import com.pinpype.batman.helpers.MessageHelper;
+import com.pinpype.batman.helpers.query.DataFilter;
+import com.pinpype.batman.helpers.query.DataFormatTypeFilter;
+import com.pinpype.batman.helpers.query.DataOperatorTypeFilter;
+import com.pinpype.batman.helpers.query.DataTypeFilter;
 import com.pinpype.batman.models.Session;
 import com.pinpype.batman.models.User;
 import com.pinpype.batman.services.UserService;
 import com.zaxxer.hikari.HikariDataSource;
-import com.pinpype.batman.helpers.MessageHelper;
 
 import jakarta.servlet.http.HttpServletRequest;
 
@@ -66,11 +72,13 @@ public class ImageController {
     @Autowired
     private UserService userService;
 
+    @Autowired
+    private ObjectMapper objectMapper;
+
     @GetMapping("/{prefixPath}")
     public ResponseEntity<Resource> getImage(@RequestParam("q") String q,
             @PathVariable("prefixPath") String prefixpath) throws Exception {
         try {
-            // Create the path to the image file
             Path imagePath = Paths.get(appProperties.getUploadImagePath() + prefixpath).resolve(q)
                     .normalize();
             Resource imageResource = new UrlResource(imagePath.toUri());
@@ -126,10 +134,21 @@ public class ImageController {
                     String prefixPath = "user-profile-images/";
                     String resultUploadPath = appProperties.getUploadImagePath() + prefixPath;
 
-                    User activeUser = this.userService.getById(connection, id);
-                    if (activeUser.getId() == null) {
+                    List<DataFilter> dataFilters = new ArrayList<>();
+                    dataFilters.add(new DataFilter("fei", "u.id",
+                            DataTypeFilter.FILTER,
+                            DataOperatorTypeFilter.EQUAL,
+                            DataFormatTypeFilter.STRING, Optional.of(id)));
+
+                    List<Map<String, Object>> activeUsers = this.userService.getAll(connection, dataFilters,
+                            Optional.of(List.of()), Optional.of(List.of()));
+
+                    if (activeUsers.size() == 0) {
                         throw new HttpException(MessageHelper.NOT_FOUND, HttpStatus.NOT_FOUND);
                     }
+
+                    User activeUser = objectMapper.convertValue(activeUsers.get(0), new TypeReference<User>() {
+                    });
 
                     String profileImagePath = activeUser.getProfileImagePath();
                     if (profileImagePath != null) {
@@ -203,10 +222,22 @@ public class ImageController {
 
                     String prefixPath = "user-profile-images/";
                     String resultUploadPath = appProperties.getUploadImagePath() + prefixPath;
-                    User activeUser = this.userService.getById(connection, id);
-                    if (activeUser.getId() == null) {
+
+                    List<DataFilter> dataFilters = new ArrayList<>();
+                    dataFilters.add(new DataFilter("fei", "u.id",
+                            DataTypeFilter.FILTER,
+                            DataOperatorTypeFilter.EQUAL,
+                            DataFormatTypeFilter.STRING, Optional.of(id)));
+
+                    List<Map<String, Object>> activeUsers = this.userService.getAll(connection, dataFilters,
+                            Optional.of(List.of()), Optional.of(List.of()));
+
+                    if (activeUsers.size() == 0) {
                         throw new HttpException(MessageHelper.NOT_FOUND, HttpStatus.NOT_FOUND);
                     }
+                    User activeUser = objectMapper.convertValue(activeUsers.get(0), new TypeReference<User>() {
+                    });
+
                     String imagePath = activeUser.getProfileImagePath();
                     new File(resultUploadPath + "original_" + imagePath).delete();
                     new File(resultUploadPath + "compressed_" + imagePath).delete();

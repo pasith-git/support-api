@@ -49,7 +49,7 @@ public class GlobalExceptionHandler {
 
     }
 
-    @ExceptionHandler(HttpMessageNotReadableException.class)
+    @ExceptionHandler(UnrecognizedPropertyException.class)
     public ResponseEntity<Map<String, Object>> handleUnrecognizedPropertyException(
             UnrecognizedPropertyException ex, HttpServletRequest request) {
         logger.error(ex);
@@ -65,6 +65,22 @@ public class GlobalExceptionHandler {
                 .setErrors(errorMessage)
                 .getResponse());
 
+    }
+
+    @ExceptionHandler(HttpMessageNotReadableException.class)
+    public ResponseEntity<Map<String, Object>> handleHttpMessageNotReadableException(
+            HttpMessageNotReadableException ex, HttpServletRequest request) {
+        logger.error(ex);
+        String method = request.getMethod();
+        String path = request.getRequestURI();
+        // Invalid input format
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new ResponseBuilder()
+                .setTimestamp()
+                .setMethod(method)
+                .setPath(path)
+                .setStatus(HttpStatus.BAD_REQUEST)
+                .setErrors(ex.getMessage())
+                .getResponse());
     }
 
     @ExceptionHandler(SQLException.class)

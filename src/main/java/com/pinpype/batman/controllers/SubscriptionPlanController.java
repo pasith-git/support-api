@@ -33,7 +33,6 @@ import com.pinpype.batman.helpers.query.DataOperatorTypeFilter;
 import com.pinpype.batman.helpers.query.DataTypeFilter;
 import com.pinpype.batman.helpers.query.SeperatorFilter;
 import com.pinpype.batman.models.RoleAccessor;
-import com.pinpype.batman.models.SubscriptionPlan;
 import com.pinpype.batman.services.SubscriptionPlanService;
 import com.zaxxer.hikari.HikariDataSource;
 
@@ -53,7 +52,6 @@ public class SubscriptionPlanController {
         private SubscriptionPlanService subscriptionPlanService;
 
         @GetMapping
-        @WithAuthentication(roles = { RoleAccessor.SUPERADMIN })
         public ResponseEntity<Map<String, Object>> getAll(HttpServletRequest request, HttpServletResponse response,
                         @RequestParam(name = "filter_global", required = false) Optional<String> filterGlobal,
                         @RequestParam(name = "filter_like_by_name", required = false) Optional<String> filterLikeByName,
@@ -272,7 +270,7 @@ public class SubscriptionPlanController {
                 try {
                         connection = dataSource.getConnection();
 
-                        SubscriptionPlan createdSubscriptionPlan = this.subscriptionPlanService.createOne(connection,
+                        Map<String, Object> createdSubscriptionPlan = this.subscriptionPlanService.createOne(connection,
                                         createDto);
 
                         return ResponseEntity.status(HttpStatus.OK).body(new ResponseBuilder()
@@ -281,7 +279,7 @@ public class SubscriptionPlanController {
                                         .setPath(request.getRequestURI())
                                         .setStatus(HttpStatus.OK)
                                         .setMessage(MessageHelper.CREATED_SUCCESSFULLY)
-                                        .setData(createdSubscriptionPlan.getDynamicProperties())
+                                        .setData(createdSubscriptionPlan)
                                         .getResponse());
 
                 } catch (Exception e) {
@@ -311,19 +309,19 @@ public class SubscriptionPlanController {
         @PutMapping("/{id}")
         @WithAuthentication(roles = { RoleAccessor.SUPERADMIN })
         public ResponseEntity<Map<String, Object>> updateOne(HttpServletRequest request, @PathVariable Long id,
-                        @RequestBody UpdateSubscriptionPlanDto updateSubscriptionPlanDto) throws Exception {
+                        @RequestBody UpdateSubscriptionPlanDto updateDto) throws Exception {
                 HikariDataSource dataSource = hikariConnector.connect();
                 Connection connection = null;
                 try {
                         connection = dataSource.getConnection();
-                        SubscriptionPlan data = subscriptionPlanService.updateOne(connection, id,
-                                        updateSubscriptionPlanDto);
+                        Map<String, Object> data = subscriptionPlanService.updateOne(connection, id,
+                                        updateDto);
                         return ResponseEntity.status(HttpStatus.OK).body(new ResponseBuilder()
                                         .setMethod(request.getMethod())
                                         .setPath(request.getRequestURI())
                                         .setStatus(HttpStatus.OK)
                                         .setMessage(MessageHelper.UPDATED_SUCCESSFULLY)
-                                        .setData(data.getDynamicProperties())
+                                        .setData(data)
                                         .getResponse());
 
                 } catch (Exception e) {

@@ -4,8 +4,6 @@ import java.sql.CallableStatement;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
-import java.sql.SQLException;
-import java.sql.Timestamp;
 import java.sql.Types;
 import java.util.ArrayList;
 import java.util.List;
@@ -17,73 +15,25 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.pinpype.batman.builders.QueryBuilder;
 import com.pinpype.batman.builders.QueryStringBuilder;
-import com.pinpype.batman.connectors.HikariConnector;
 import com.pinpype.batman.dto.CreateRoleDto;
 import com.pinpype.batman.dto.UpdateRoleDto;
 import com.pinpype.batman.exceptions.HttpException;
-import com.pinpype.batman.helpers.DateHelper;
 import com.pinpype.batman.helpers.ModelField;
 import com.pinpype.batman.helpers.query.DataFilter;
-import com.pinpype.batman.helpers.query.DataFilterQuery;
-import com.pinpype.batman.models.Role;
+import com.pinpype.batman.helpers.query.DataFormatTypeFilter;
+import com.pinpype.batman.helpers.query.DataOperatorTypeFilter;
+import com.pinpype.batman.helpers.query.DataQueryFilter;
+import com.pinpype.batman.helpers.query.DataTypeFilter;
 
 @Service
 public class RoleService {
 
-    public void mapResultSetToModel(Role model, ResultSet resultSet, String inputPrefix) throws SQLException {
-        String prefix = inputPrefix != "" ? inputPrefix : "";
-        Long id = resultSet.getLong(String.format("%sid", prefix));
-        String name = resultSet.getString(String.format("%sname", prefix));
-        String description = resultSet.getString(String.format("%sdescription", prefix));
-        Boolean isDeleted = resultSet.getBoolean(String.format("%sis_deleted", prefix));
-        Timestamp createdAt = resultSet.getTimestamp(String.format("%screated_at", prefix));
-        Timestamp updatedAt = resultSet.getTimestamp(String.format("%supdated_at", prefix));
-        model.setId(id);
-        model.setName(name);
-        model.setDescription(description);
-        model.setIsDeleted(isDeleted);
-        model.setCreatedAt(DateHelper.convertTimestampToOffsetDateTime(createdAt));
-        model.setUpdatedAt(DateHelper.convertTimestampToOffsetDateTime(updatedAt));
-    }
-
-    public Long getCount(Connection connection, List<DataFilter> dataFilters) throws Exception {
-        QueryBuilder queryBuilder = new QueryBuilder();
-
-        queryBuilder
-                .select(String.format(
-                        "COUNT(*)"))
-                .groupBy("r.id")
-                .from("roles r");
-
-        DataFilterQuery dataFilterQuery = new DataFilterQuery();
-
-        dataFilterQuery.filter(dataFilters, queryBuilder);
-
-        Long data = 0L;
-
-        try (PreparedStatement ps = connection.prepareStatement(queryBuilder.build())) {
-
-            int i = 1;
-            for (Map.Entry<String, Object> entry : dataFilterQuery.parameterList.entrySet()) {
-                Object value = entry.getValue();
-                ps.setObject(i, value);
-                i++;
-            }
-
-            try (ResultSet resultSet = ps.executeQuery()) {
-                if (resultSet.next()) {
-                    data = resultSet.getLong(1);
-                }
-            } catch (Exception e) {
-                throw e;
-            }
-        } catch (Exception e) {
-            throw e;
-        }
-        return data;
-    }
+    @Autowired
+    private ObjectMapper objectMapper;
 
     public List<Map<String, Object>> getAll(Connection connection, List<DataFilter> dataFilters,
             Optional<List<String>> includeFields,
@@ -117,19 +67,19 @@ public class RoleService {
                         .filter(value -> !value.isEmpty()).collect(Collectors.toList()));
 
         queryBuilder
-                .select(String.format(
-                        "%s",
+                                .select(String.format(
+                        "JSON_OBJECT(%s)",
                         resultColumns))
                 .from("roles r");
 
-        DataFilterQuery dataFilterQuery = new DataFilterQuery();
+        DataQueryFilter dataQueryFilter = new DataQueryFilter();
 
-        dataFilterQuery.filter(dataFilters, queryBuilder);
+        dataQueryFilter.filter(dataFilters, queryBuilder);
 
         try (PreparedStatement ps = connection.prepareStatement(queryBuilder.build())) {
 
             int i = 1;
-            for (Map.Entry<String, Object> entry : dataFilterQuery.parameterList.entrySet()) {
+            for (Map.Entry<String, Object> entry : dataQueryFilter.parameterList.entrySet()) {
                 Object value = entry.getValue();
                 ps.setObject(i, value);
                 i++;
@@ -137,9 +87,11 @@ public class RoleService {
 
             try (ResultSet resultSet = ps.executeQuery()) {
                 while (resultSet.next()) {
-                    Role item = new Role();
-                    mapResultSetToModel(item, resultSet, "r.");
-                    data.add(item.getDynamicProperties());
+                    Map<String, Object> item = objectMapper.readValue(resultSet.getString(1),
+                            new TypeReference<Map<String, Object>>() {
+
+                            });
+                    data.add(item);
                 }
             } catch (Exception e) {
                 throw e;
@@ -152,14 +104,37 @@ public class RoleService {
 
     }
 
-    public Role getById(Connection connection, Long inputId) throws Exception {
-        Role data = new Role();
-        String sql = "SELECT * FROM roles WHERE id = ?";
-        try (PreparedStatement ps = connection.prepareStatement(sql)) {
-            ps.setLong(1, inputId);
+        public Long getCount(Connection connection, List<DataFilter> dataFilters) throws Exception {
+
+        dataFilters.removeIf(
+                v -> v.getDataTypeFilter() == DataTypeFilter.LIMIT || v.getDataTypeFilter() == DataTypeFilter.OFFSET);
+
+        QueryBuilder queryBuilder = new QueryBuilder();
+
+        queryBuilder
+                .select(String.format(
+                        "COUNT(*)"))
+                .groupBy("r.id")
+                .from("roles r");
+
+        DataQueryFilter dataQueryFilter = new DataQueryFilter();
+
+        dataQueryFilter.filter(dataFilters, queryBuilder);
+
+        Long data = 0L;
+
+        try (PreparedStatement ps = connection.prepareStatement(queryBuilder.build())) {
+
+            int i = 1;
+            for (Map.Entry<String, Object> entry : dataQueryFilter.parameterList.entrySet()) {
+                Object value = entry.getValue();
+                ps.setObject(i, value);
+                i++;
+            }
+
             try (ResultSet resultSet = ps.executeQuery()) {
                 if (resultSet.next()) {
-                    mapResultSetToModel(data, resultSet, "");
+                    data = resultSet.getLong(1);
                 }
             } catch (Exception e) {
                 throw e;
@@ -167,21 +142,19 @@ public class RoleService {
         } catch (Exception e) {
             throw e;
         }
-
         return data;
-
     }
 
-    public Role createOne(Connection connection, CreateRoleDto inputDto) throws Exception {
+    public Map<String, Object> createOne(Connection connection, CreateRoleDto inputDto) throws Exception {
         Long activeId = null;
 
         String sql = "{CALL create_role(?, ?, ?, ?)}";
         try (CallableStatement cs = connection.prepareCall(sql)) {
             connection.setAutoCommit(false);
 
-            cs.setString(1, inputDto.getName());
-            cs.setString(2, inputDto.getDescription());
-            cs.setBoolean(3, inputDto.getIsDeleted());
+            cs.setObject(1, inputDto.getName());
+            cs.setObject(2, inputDto.getDescription());
+            cs.setObject(3, inputDto.getIsDeleted());
             cs.registerOutParameter(4, Types.BIGINT);
 
             Boolean hasRS = cs.execute();
@@ -204,10 +177,20 @@ public class RoleService {
             throw e;
         }
 
-        return this.getById(connection, activeId);
+        List<DataFilter> dataFilters = new ArrayList<DataFilter>();
+
+        dataFilters.add(new DataFilter("feid", "r.id",
+                DataTypeFilter.FILTER,
+                DataOperatorTypeFilter.EQUAL,
+                DataFormatTypeFilter.STRING, Optional.of(activeId)));
+
+        List<Map<String, Object>> data = this.getAll(connection, dataFilters, Optional.of(List.of()),
+                Optional.of(List.of("password")));
+
+        return data.size() > 0 ? data.get(0) : null;
     }
 
-    public Role updateOne(Connection connection, Long inputId, UpdateRoleDto inputDto) throws Exception {
+    public Map<String, Object> updateOne(Connection connection, Long inputId, UpdateRoleDto inputDto) throws Exception {
 
         Long activeId = null;
 
@@ -215,11 +198,11 @@ public class RoleService {
         try (CallableStatement cs = connection.prepareCall(sql)) {
             connection.setAutoCommit(false);
 
-            cs.setLong(1, inputId);
-            cs.setString(2, inputDto.getName());
-            cs.setString(3, inputDto.getDescription());
-            cs.setBoolean(4, inputDto.getIsDeleted());
-            cs.setBoolean(5, inputDto.getClearDescription());
+            cs.setObject(1, inputId);
+            cs.setObject(2, inputDto.getName());
+            cs.setObject(3, inputDto.getDescription());
+            cs.setObject(4, inputDto.getIsDeleted());
+            cs.setObject(5, inputDto.getClearDescription());
             cs.registerOutParameter(6, Types.BIGINT);
 
             Boolean hasRS = cs.execute();
@@ -242,18 +225,27 @@ public class RoleService {
             throw e;
         }
 
-        return this.getById(connection, activeId);
+        List<DataFilter> dataFilters = new ArrayList<DataFilter>();
+
+        dataFilters.add(new DataFilter("feid", "r.id",
+                DataTypeFilter.FILTER,
+                DataOperatorTypeFilter.EQUAL,
+                DataFormatTypeFilter.STRING, Optional.of(activeId)));
+
+        List<Map<String, Object>> data = this.getAll(connection, dataFilters, Optional.of(List.of()),
+                Optional.of(List.of()));
+
+        return data.size() > 0 ? data.get(0) : null;
     }
 
-    public void deleteMany(Connection connection, List<Long> inputIds, Boolean isDeleted) throws Exception {
+    public void deleteMany(Connection connection, List<Long> inputIds) throws Exception {
 
         String sql = "UPDATE roles SET is_deleted = ? WHERE id = ?";
 
         try (PreparedStatement ps = connection.prepareStatement(sql)) {
 
             for (Long inputId : inputIds) {
-                ps.setBoolean(1, isDeleted);
-                ps.setLong(2, inputId);
+                ps.setLong(1, inputId);
                 ps.addBatch();
 
             }

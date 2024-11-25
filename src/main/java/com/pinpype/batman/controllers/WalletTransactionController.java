@@ -253,7 +253,8 @@ public class WalletTransactionController {
                 Connection connection = null;
                 try {
                         connection = dataSource.getConnection();
-                        WalletTransaction createdWalletTransaction = this.walletTransactionService.createOne(connection,
+                        Map<String, Object> createdWalletTransaction = this.walletTransactionService.createOne(
+                                        connection,
                                         createDto);
 
                         return ResponseEntity.status(HttpStatus.OK).body(new ResponseBuilder()
@@ -262,7 +263,7 @@ public class WalletTransactionController {
                                         .setPath(request.getRequestURI())
                                         .setStatus(HttpStatus.OK)
                                         .setMessage(MessageHelper.CREATED_SUCCESSFULLY)
-                                        .setData(createdWalletTransaction.getDynamicProperties())
+                                        .setData(createdWalletTransaction)
                                         .getResponse());
 
                 } catch (Exception e) {
@@ -297,14 +298,14 @@ public class WalletTransactionController {
                 Connection connection = null;
                 try {
                         connection = dataSource.getConnection();
-                        WalletTransaction data = walletTransactionService.updateOne(connection, id,
+                        Map<String, Object> data = walletTransactionService.updateOne(connection, id,
                                         updateWalletTransactionDto);
                         return ResponseEntity.status(HttpStatus.OK).body(new ResponseBuilder()
                                         .setMethod(request.getMethod())
                                         .setPath(request.getRequestURI())
                                         .setStatus(HttpStatus.OK)
                                         .setMessage(MessageHelper.UPDATED_SUCCESSFULLY)
-                                        .setData(data.getDynamicProperties())
+                                        .setData(data)
                                         .getResponse());
 
                 } catch (Exception e) {

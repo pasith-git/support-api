@@ -1,11 +1,9 @@
 package com.pinpype.batman.services;
 
-import java.math.BigDecimal;
 import java.sql.CallableStatement;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
-import java.sql.SQLException;
 import java.sql.Timestamp;
 import java.sql.Types;
 import java.time.ZoneOffset;
@@ -14,10 +12,14 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.pinpype.batman.builders.QueryBuilder;
 import com.pinpype.batman.builders.QueryStringBuilder;
 import com.pinpype.batman.dto.CreateSubscriptionTrackingDto;
@@ -26,42 +28,22 @@ import com.pinpype.batman.exceptions.HttpException;
 import com.pinpype.batman.helpers.DateHelper;
 import com.pinpype.batman.helpers.ModelField;
 import com.pinpype.batman.helpers.query.DataFilter;
-import com.pinpype.batman.helpers.query.DataFilterQuery;
-import com.pinpype.batman.models.SubscriptionTracking;
-import com.pinpype.batman.models.SubscriptionTrackingStatus;
+import com.pinpype.batman.helpers.query.DataQueryFilter;
+import com.pinpype.batman.helpers.query.DataFormatTypeFilter;
+import com.pinpype.batman.helpers.query.DataOperatorTypeFilter;
+import com.pinpype.batman.helpers.query.DataTypeFilter;
 
 @Service
 public class SubscriptionTrackingService {
 
-    public void mapResultSetToModel(SubscriptionTracking model, ResultSet resultSet, String inputPrefix)
-            throws SQLException {
-        String prefix = inputPrefix != "" ? inputPrefix : "";
-        Long id = resultSet.getLong(String.format("%sid", prefix));
-        Long userId = resultSet.getLong(String.format("%suser_id", prefix));
-        Long subscriptionPaymentId = resultSet.getLong(String.format("%ssubscription_payment_id", prefix));
-        BigDecimal amountPaid = resultSet.getBigDecimal(String.format("%samount_paid", prefix));
-        String status = resultSet.getString(String.format("%sstatus", prefix));
-        String description = resultSet.getString(String.format("%sdescription", prefix));
-        Boolean autoRenew = resultSet.getBoolean(String.format("%sauto_renew", prefix));
-        Timestamp startDate = resultSet.getTimestamp(String.format("%sstart_date", prefix));
-        Timestamp endDate = resultSet.getTimestamp(String.format("%send_date", prefix));
-        Timestamp createdAt = resultSet.getTimestamp(String.format("%screated_at", prefix));
-        Timestamp updatedAt = resultSet.getTimestamp(String.format("%supdated_at", prefix));
+    @Autowired
+    private ObjectMapper objectMapper;
 
-        model.setId(id);
-        model.setUserId(userId);
-        model.setSubscriptionPaymentId(subscriptionPaymentId);
-        model.setAmountPaid(amountPaid);
-        model.setStatus(SubscriptionTrackingStatus.valueOf(status));
-        model.setDescription(description);
-        model.setAutoRenew(autoRenew);
-        model.setStartDate(DateHelper.convertTimestampToOffsetDateTime(startDate));
-        model.setEndDate(DateHelper.convertTimestampToOffsetDateTime(endDate));
-        model.setCreatedAt(DateHelper.convertTimestampToOffsetDateTime(createdAt));
-        model.setUpdatedAt(DateHelper.convertTimestampToOffsetDateTime(updatedAt));
-    }
+        public Long getCount(Connection connection, List<DataFilter> dataFilters) throws Exception {
 
-    public Long getCount(Connection connection, List<DataFilter> dataFilters) throws Exception {
+        dataFilters.removeIf(
+                v -> v.getDataTypeFilter() == DataTypeFilter.LIMIT || v.getDataTypeFilter() == DataTypeFilter.OFFSET);
+
         QueryBuilder queryBuilder = new QueryBuilder();
 
         queryBuilder
@@ -70,16 +52,16 @@ public class SubscriptionTrackingService {
                 .groupBy("st.id")
                 .from("subscription_trackings st");
 
-        DataFilterQuery dataFilterQuery = new DataFilterQuery();
+        DataQueryFilter dataQueryFilter = new DataQueryFilter();
 
-        dataFilterQuery.filter(dataFilters, queryBuilder);
+        dataQueryFilter.filter(dataFilters, queryBuilder);
 
         Long data = 0L;
 
         try (PreparedStatement ps = connection.prepareStatement(queryBuilder.build())) {
 
             int i = 1;
-            for (Map.Entry<String, Object> entry : dataFilterQuery.parameterList.entrySet()) {
+            for (Map.Entry<String, Object> entry : dataQueryFilter.parameterList.entrySet()) {
                 Object value = entry.getValue();
                 ps.setObject(i, value);
                 i++;
@@ -130,19 +112,19 @@ public class SubscriptionTrackingService {
                         .filter(value -> !value.isEmpty()).collect(Collectors.toList()));
 
         queryBuilder
-                .select(String.format(
-                        "%s",
+                                .select(String.format(
+                        "JSON_OBJECT(%s)",
                         resultColumns))
                 .from("subscription_trackings st");
 
-        DataFilterQuery dataFilterQuery = new DataFilterQuery();
+        DataQueryFilter dataQueryFilter = new DataQueryFilter();
 
-        dataFilterQuery.filter(dataFilters, queryBuilder);
+        dataQueryFilter.filter(dataFilters, queryBuilder);
 
         try (PreparedStatement ps = connection.prepareStatement(queryBuilder.build())) {
 
             int i = 1;
-            for (Map.Entry<String, Object> entry : dataFilterQuery.parameterList.entrySet()) {
+            for (Map.Entry<String, Object> entry : dataQueryFilter.parameterList.entrySet()) {
                 Object value = entry.getValue();
                 ps.setObject(i, value);
                 i++;
@@ -150,9 +132,11 @@ public class SubscriptionTrackingService {
 
             try (ResultSet resultSet = ps.executeQuery()) {
                 while (resultSet.next()) {
-                    SubscriptionTracking item = new SubscriptionTracking();
-                    mapResultSetToModel(item, resultSet, "st.");
-                    data.add(item.getDynamicProperties());
+                    Map<String, Object> item = objectMapper.readValue(resultSet.getString(1),
+                            new TypeReference<Map<String, Object>>() {
+
+                            });
+                    data.add(item);
                 }
             } catch (Exception e) {
                 throw e;
@@ -165,55 +149,39 @@ public class SubscriptionTrackingService {
 
     }
 
-    public SubscriptionTracking getById(Connection connection, Long inputId) throws Exception {
-        SubscriptionTracking data = new SubscriptionTracking();
-        String sql = "SELECT * FROM subscription_trackings WHERE id = ?";
-        try (PreparedStatement ps = connection.prepareStatement(sql)) {
-            ps.setLong(1, inputId);
-            try (ResultSet resultSet = ps.executeQuery()) {
-                if (resultSet.next()) {
-                    mapResultSetToModel(data, resultSet, "");
-                }
-            } catch (Exception e) {
-                throw e;
-            }
-        } catch (Exception e) {
-            throw e;
-        }
-
-        return data;
-
-    }
-
-    public SubscriptionTracking createOne(Connection connection, CreateSubscriptionTrackingDto inputDto)
+    public Map<String, Object> createOne(Connection connection, CreateSubscriptionTrackingDto inputDto)
             throws Exception {
         Long activeId = null;
 
-        String sql = "{CALL create_subscription_tracking(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)}";
+        String sql = String.format("{CALL create_subscription_tracking(%s)}", IntStream.range(0, 13)
+        .mapToObj(i -> "?")
+        .collect(Collectors.joining(",")));
         try (CallableStatement cs = connection.prepareCall(sql)) {
             connection.setAutoCommit(false);
 
-            cs.setLong(1, inputDto.getUserId());
-            cs.setLong(2, inputDto.getSubscriptionPaymentId());
-            cs.setBigDecimal(3, inputDto.getAmountPaid());
-            cs.setString(4, inputDto.getDescription());
+            cs.setObject(1, inputDto.getUserId());
+            cs.setObject(2, inputDto.getSubscriptionPaymentId());
+            cs.setObject(3, inputDto.getAmountPaid());
+            cs.setObject(4, inputDto.getDescription());
             cs.setObject(5, inputDto.getStatus().toString());
             cs.setObject(6, inputDto.getAutoRenew());
-            cs.setTimestamp(7, inputDto.getStartDate() != null
-                    ? Timestamp.valueOf(inputDto.getStartDate().withOffsetSameInstant(ZoneOffset.UTC)
-                            .toLocalDateTime())
+            cs.setObject(7, inputDto.getStartDate() != null
+                    ? Timestamp.valueOf(DateHelper
+                            .convertStringToLocalDateTime(inputDto.getStartDate(), DateHelper.DATE_TIME))
                     : null);
-            cs.setTimestamp(8, inputDto.getEndDate() != null
-                    ? Timestamp.valueOf(inputDto.getEndDate().withOffsetSameInstant(ZoneOffset.UTC)
-                            .toLocalDateTime())
+            cs.setObject(8, inputDto.getEndDate() != null
+                    ? Timestamp.valueOf(DateHelper
+                            .convertStringToLocalDateTime(inputDto.getEndDate(), DateHelper.DATE_TIME))
                     : null);
-            cs.setInt(9, inputDto.getShopLimit());
-            cs.setInt(10, inputDto.getCurrentShopCount());
-            cs.registerOutParameter(11, Types.BIGINT);
+            cs.setObject(9, inputDto.getShopLimit());
+            cs.setObject(10, inputDto.getCurrentShopCount());
+            cs.setObject(11, inputDto.getUserLimit());
+            cs.setObject(12, inputDto.getCurrentUserCount());
+            cs.registerOutParameter(13, Types.BIGINT);
 
             Boolean hasRS = cs.execute();
 
-            activeId = cs.getLong(11);
+            activeId = cs.getLong(13);
 
             try (ResultSet rs = cs.getResultSet()) {
                 if (hasRS) {
@@ -231,43 +199,59 @@ public class SubscriptionTrackingService {
             throw e;
         }
 
-        return this.getById(connection, activeId);
+        List<DataFilter> dataFilters = new ArrayList<DataFilter>();
+
+        dataFilters.add(new DataFilter("feid", "st.id",
+                DataTypeFilter.FILTER,
+                DataOperatorTypeFilter.EQUAL,
+                DataFormatTypeFilter.STRING, Optional.of(activeId)));
+
+        List<Map<String, Object>> data = this.getAll(connection, dataFilters, Optional.of(List.of()),
+                Optional.of(List.of()));
+
+        return data.size() > 0 ? data.get(0) : null;
     }
 
-    public SubscriptionTracking updateOne(Connection connection, Long inputId, UpdateSubscriptionTrackingDto inputDto)
+    public Map<String, Object> updateOne(Connection connection, Long inputId, UpdateSubscriptionTrackingDto inputDto)
             throws Exception {
 
         Long activeId = null;
 
-        String sql = "{CALL update_subscription_tracking(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)}";
+        String sql = String.format("{CALL update_subscription_tracking(%s)}", IntStream.range(0, 19)
+                .mapToObj(i -> "?")
+                .collect(Collectors.joining(",")));
         try (CallableStatement cs = connection.prepareCall(sql)) {
             connection.setAutoCommit(false);
 
-            cs.setLong(1, inputId);
-            cs.setLong(2, inputDto.getUserId());
-            cs.setLong(3, inputDto.getSubscriptionPaymentId());
-            cs.setBigDecimal(4, inputDto.getAmountPaid());
-            cs.setString(5, inputDto.getDescription());
+            cs.setObject(1, inputId);
+            cs.setObject(2, inputDto.getUserId());
+            cs.setObject(3, inputDto.getSubscriptionPaymentId());
+            cs.setObject(4, inputDto.getAmountPaid());
+            cs.setObject(5, inputDto.getDescription());
             cs.setObject(6, inputDto.getStatus().toString());
             cs.setObject(7, inputDto.getAutoRenew());
-            cs.setTimestamp(8, inputDto.getStartDate() != null
-                    ? Timestamp.valueOf(inputDto.getStartDate().withOffsetSameInstant(ZoneOffset.UTC)
-                            .toLocalDateTime())
+            cs.setObject(8, inputDto.getStartDate() != null
+                    ? Timestamp.valueOf(DateHelper
+                            .convertStringToLocalDateTime(inputDto.getStartDate(), DateHelper.DATE_TIME))
                     : null);
-            cs.setTimestamp(9, inputDto.getEndDate() != null
-                    ? Timestamp.valueOf(inputDto.getEndDate().withOffsetSameInstant(ZoneOffset.UTC)
-                            .toLocalDateTime())
+            cs.setObject(9, inputDto.getEndDate() != null
+                    ? Timestamp.valueOf(DateHelper
+                            .convertStringToLocalDateTime(inputDto.getEndDate(), DateHelper.DATE_TIME))
                     : null);
-            cs.setInt(10, inputDto.getShopLimit());
+            cs.setObject(10, inputDto.getShopLimit());
             cs.setObject(11, inputDto.getShopLimitAction());
-            cs.setInt(12, inputDto.getCurrentShopCount());
-            cs.setObject(13, inputDto.getCurrentShopCountAction());
-            cs.setObject(14, inputDto.getClearDescription());
-            cs.registerOutParameter(15, Types.BIGINT);
+            cs.setObject(12, inputDto.getUserLimit());
+            cs.setObject(13, inputDto.getUserLimitAction());
+            cs.setObject(14, inputDto.getCurrentShopCount());
+            cs.setObject(15, inputDto.getCurrentShopCountAction());
+            cs.setObject(16, inputDto.getCurrentUserCount());
+            cs.setObject(17, inputDto.getCurrentUserCountAction());
+            cs.setObject(18, inputDto.getClearDescription());
+            cs.registerOutParameter(19, Types.BIGINT);
 
             Boolean hasRS = cs.execute();
 
-            activeId = cs.getLong(15);
+            activeId = cs.getLong(19);
 
             try (ResultSet rs = cs.getResultSet()) {
                 if (hasRS) {
@@ -285,7 +269,36 @@ public class SubscriptionTrackingService {
             throw e;
         }
 
-        return this.getById(connection, activeId);
+        List<DataFilter> dataFilters = new ArrayList<DataFilter>();
+
+        dataFilters.add(new DataFilter("feid", "st.id",
+                DataTypeFilter.FILTER,
+                DataOperatorTypeFilter.EQUAL,
+                DataFormatTypeFilter.STRING, Optional.of(activeId)));
+
+        List<Map<String, Object>> data = this.getAll(connection, dataFilters, Optional.of(List.of()),
+                Optional.of(List.of()));
+
+        return data.size() > 0 ? data.get(0) : null;
+    }
+
+    public void deleteMany(Connection connection, List<Long> inputIds) throws Exception {
+
+        String sql = "UPDATE subscription_trackings SET is_deleted = ? WHERE id = ?";
+
+        try (PreparedStatement ps = connection.prepareStatement(sql)) {
+
+            for (Long inputId : inputIds) {
+                ps.setLong(1, inputId);
+                ps.addBatch();
+
+            }
+
+            ps.executeBatch();
+
+        } catch (Exception e) {
+            throw e;
+        }
     }
 
     public void deleteManyForever(Connection connection, List<Long> inputIds) throws Exception {

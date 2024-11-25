@@ -21,6 +21,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.pinpype.batman.aspect.WithAuthentication;
 import com.pinpype.batman.builders.ResponseBuilder;
 import com.pinpype.batman.connectors.HikariConnector;
@@ -60,6 +62,9 @@ public class WalletController {
 
         @Autowired
         private WalletTransactionService walletTransactionService;
+
+        @Autowired
+        private ObjectMapper objectMapper;
 
         @GetMapping
         @WithAuthentication(roles = { RoleAccessor.SUPERADMIN })
@@ -264,65 +269,7 @@ public class WalletController {
 
         }
 
-        @PostMapping("/connect-to-user")
-        @WithAuthentication
-        public ResponseEntity<Map<String, Object>> connectToUser(HttpServletRequest request,
-                        HttpServletResponse response) throws Exception {
 
-                Session activeSession = request.getAttribute("activeSession") != null
-                                ? Optional.of((Session) request.getAttribute("activeSession")).get()
-                                : new Session();
-
-                List<DataFilter> dataFilters = new ArrayList<DataFilter>();
-
-                HikariDataSource dataSource = hikariConnector.connect();
-                Connection connection = null;
-                try {
-                        connection = dataSource.getConnection();
-                        Long walletOrder = walletService.getCount(connection, dataFilters) + 1;
-
-                        CreateWalletDto createWalletDto = new CreateWalletDto();
-                        createWalletDto.setName("default");
-                        createWalletDto.setRefNumber(
-                                        String.format("default-%07d-%s", walletOrder,
-                                                        WalletGenerator.generateRefNumber()));
-                        createWalletDto.setUserId(activeSession.getUserId());
-                        createWalletDto.setIsActive(true);
-
-                        Wallet createdWallet = this.walletService.createOne(connection, createWalletDto);
-
-                        return ResponseEntity.status(HttpStatus.OK).body(new ResponseBuilder()
-                                        .setTimestamp()
-                                        .setMethod(request.getMethod())
-                                        .setPath(request.getRequestURI())
-                                        .setStatus(HttpStatus.OK)
-                                        .setMessage(MessageHelper.CREATED_SUCCESSFULLY)
-                                        .setData(createdWallet.getDynamicProperties())
-                                        .getResponse());
-
-                } catch (Exception e) {
-                        if (connection != null) {
-                                try {
-                                        connection.rollback();
-                                        throw e;
-                                } catch (SQLException rollbackEx) {
-                                        rollbackEx.printStackTrace();
-                                        throw e;
-                                }
-                        }
-                        e.printStackTrace();
-                        throw e;
-                } finally {
-                        if (connection != null) {
-                                try {
-                                        connection.close();
-                                } catch (SQLException closeEx) {
-                                        closeEx.printStackTrace();
-                                }
-                        }
-                }
-
-        }
 
         @PostMapping
         @WithAuthentication(roles = { RoleAccessor.SUPERADMIN })
@@ -332,14 +279,18 @@ public class WalletController {
                 Connection connection = null;
                 try {
                         connection = dataSource.getConnection();
-                        Wallet createdWallet = this.walletService.createOne(connection, createDto);
+                        Map<String, Object> createdWallet = this.walletService.createOne(connection, createDto);
+
+                        Wallet activeWallet = objectMapper.convertValue(createdWallet, new TypeReference<Wallet>() {
+
+                        });
                         return ResponseEntity.status(HttpStatus.OK).body(new ResponseBuilder()
                                         .setTimestamp()
                                         .setMethod(request.getMethod())
                                         .setPath(request.getRequestURI())
                                         .setStatus(HttpStatus.OK)
                                         .setMessage(MessageHelper.CREATED_SUCCESSFULLY)
-                                        .setData(createdWallet.getDynamicProperties())
+                                        .setData(createdWallet)
                                         .getResponse());
                 } catch (Exception e) {
                         if (connection != null) {
@@ -368,32 +319,42 @@ public class WalletController {
         @PutMapping("/{id}")
         @WithAuthentication(roles = { RoleAccessor.SUPERADMIN })
         public ResponseEntity<Map<String, Object>> updateOne(HttpServletRequest request, @PathVariable Long id,
-                        @Valid @RequestBody UpdateWalletDto updateWalletDto) throws Exception {
+                        @Valid @RequestBody UpdateWalletDto updateDto) throws Exception {
 
                 HikariDataSource dataSource = hikariConnector.connect();
                 Connection connection = null;
                 try {
                         connection = dataSource.getConnection();
 
-                        Wallet data = walletService.updateOne(connection, id, updateWalletDto);
+                        Map<String, Object> data = walletService.updateOne(connection, id, updateDto);
+
+                        Wallet activeWallet = objectMapper.convertValue(data, new TypeReference<Wallet>() {
+
+                        });
+
                         CreateWalletTransactionDto createWalletTransactionDto = new CreateWalletTransactionDto();
-                        if (!updateWalletDto.getAction().isEmpty()) {
-                                createWalletTransactionDto.setWalletId(data.getId());
-                                switch (updateWalletDto.getAction()) {
-                                        case "DEPOSIT":
+                        if (!updateDto.getAction().isEmpty()) {
+                                WalletProcessType action = WalletProcessType.valueOf(updateDto.getAction());
+                                createWalletTransactionDto.setWalletId(activeWallet.getId());
+                                switch (action) {
+                                        case DEPOSIT: {
                                                 createWalletTransactionDto
-                                                                .setTransactionType(WalletProcessType.DEPOSIT);
+                                                                .setTransactionType(
+                                                                                WalletProcessType.DEPOSIT.toString());
+                                        }
+
                                                 break;
-                                        case "WITHDRAWAL":
+                                        case WITHDRAWAL:
                                                 createWalletTransactionDto
-                                                                .setTransactionType(WalletProcessType.WITHDRAWAL);
+                                                                .setTransactionType(WalletProcessType.WITHDRAWAL
+                                                                                .toString());
                                                 break;
                                         default:
                                                 break;
                                 }
 
-                                createWalletTransactionDto.setAmount(updateWalletDto.getAmount());
-                                createWalletTransactionDto.setDescription(updateWalletDto.getDescription());
+                                createWalletTransactionDto.setAmount(updateDto.getAmount());
+                                createWalletTransactionDto.setDescription(updateDto.getDescription());
                                 this.walletTransactionService.createOne(connection, createWalletTransactionDto);
                         }
 
@@ -402,7 +363,7 @@ public class WalletController {
                                         .setPath(request.getRequestURI())
                                         .setStatus(HttpStatus.OK)
                                         .setMessage(MessageHelper.UPDATED_SUCCESSFULLY)
-                                        .setData(data.getDynamicProperties())
+                                        .setData(data)
                                         .getResponse());
 
                 } catch (Exception e) {
@@ -425,26 +386,6 @@ public class WalletController {
                                         closeEx.printStackTrace();
                                 }
                         }
-                }
-
-        }
-
-        @PostMapping("/restore")
-        @WithAuthentication(roles = { RoleAccessor.SUPERADMIN })
-        public ResponseEntity<Map<String, Object>> restoreMany(HttpServletRequest request,
-                        @RequestParam(name = "id", required = true) List<Long> ids)
-                        throws Exception {
-                HikariDataSource dataSource = hikariConnector.connect();
-                try (Connection connection = dataSource.getConnection()) {
-                        walletService.deleteMany(connection, ids, false);
-                        return ResponseEntity.status(HttpStatus.OK).body(new ResponseBuilder()
-                                        .setMethod(request.getMethod())
-                                        .setPath(request.getRequestURI())
-                                        .setStatus(HttpStatus.OK)
-                                        .setMessage(MessageHelper.RESTORED_SUCCESSFULLY)
-                                        .getResponse());
-                } catch (Exception e) {
-                        throw e;
                 }
 
         }
