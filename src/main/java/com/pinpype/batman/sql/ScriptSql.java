@@ -155,6 +155,40 @@ public class ScriptSql {
                         "    UNIQUE (title, url)\n" + //
                         ");";
 
+        public static String createCategory = "CREATE OR REPLACE TABLE categories (\n" + //
+                        "    id BIGINT PRIMARY KEY AUTO_INCREMENT,\n" + //
+                        "    name VARCHAR(255) NOT NULL,\n" + //
+                        "    description TEXT,\n" + //
+                        "    is_deleted TINYINT(1) NOT NULL DEFAULT 0,\n" + //
+                        "    created_at DATETIME NOT NULL,\n" + //
+                        "    updated_at DATETIME NOT NULL\n" + //
+                        ");";
+
+        public static String createShopCategory = "CREATE TABLE shop_categories (\n" + //
+                        "    category_id BIGINT NOT NULL,\n" + //
+                        "    shop_id BIGINT NOT NULL,\n" + //
+                        "    PRIMARY KEY (category_id, shop_id),\n" + //
+                        "    FOREIGN KEY (category_id) REFERENCES categories(id) ON DELETE CASCADE,\n" + //
+                        "    FOREIGN KEY (shop_id) REFERENCES shops(id) ON DELETE CASCADE\n" + //
+                        ");";
+
+        public static String createType = "CREATE OR REPLACE TABLE types (\n" + //
+                        "    id BIGINT PRIMARY KEY AUTO_INCREMENT,\n" + //
+                        "    name VARCHAR(255) NOT NULL,\n" + //
+                        "    description TEXT,\n" + //
+                        "    is_deleted TINYINT(1) NOT NULL DEFAULT 0,\n" + //
+                        "    created_at DATETIME NOT NULL,\n" + //
+                        "    updated_at DATETIME NOT NULL\n" + //
+                        ");";
+
+        public static String createShopType = "CREATE TABLE shop_types (\n" + //
+                        "    type_id BIGINT NOT NULL,\n" + //
+                        "    shop_id BIGINT NOT NULL,\n" + //
+                        "    PRIMARY KEY (type_id, shop_id),\n" + //
+                        "    FOREIGN KEY (type_id) REFERENCES types(id) ON DELETE CASCADE,\n" + //
+                        "    FOREIGN KEY (shop_id) REFERENCES shops(id) ON DELETE CASCADE\n" + //
+                        ");";
+
 }
 
 // CHECK (amount >= 0)

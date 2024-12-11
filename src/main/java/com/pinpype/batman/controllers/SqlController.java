@@ -8,7 +8,6 @@ import java.util.Map;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -31,7 +30,7 @@ public class SqlController {
     @PostMapping("/create-table")
     public ResponseEntity<Map<String, Object>> getAllUsers(HttpServletRequest request, HttpServletResponse response) throws Exception {
         HikariDataSource dataSource = hikariConnector.connect();
-        String createTableSQL = ScriptSql.createSubscriptionPlan;
+        String createTableSQL = ScriptSql.createShopType;
 
         try (Connection connection = dataSource.getConnection();
                 Statement statement = connection.createStatement()) {

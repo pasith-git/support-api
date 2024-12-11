@@ -35,6 +35,7 @@ public class UpdateUserDto {
 
     private Boolean clearIsDeleted = false;
 
+    @Trimmed
     private String fullname;
 
     private Set<Long> roleIds = new HashSet<Long>();
@@ -47,5 +48,11 @@ public class UpdateUserDto {
     private String profileImagePath;
 
     private Boolean clearProfileImagePath = false;
+
+    private Boolean clearFullname = false;
+
+    private Boolean clearLastLogin = false;
+
+    private Boolean clearEmail = false;
 
 }

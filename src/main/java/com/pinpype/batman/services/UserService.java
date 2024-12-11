@@ -11,6 +11,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -130,7 +131,7 @@ public class UserService {
 
     }
 
-        public Long getCount(Connection connection, List<DataFilter> dataFilters) throws Exception {
+    public Long getCount(Connection connection, List<DataFilter> dataFilters) throws Exception {
 
         dataFilters.removeIf(
                 v -> v.getDataTypeFilter() == DataTypeFilter.LIMIT || v.getDataTypeFilter() == DataTypeFilter.OFFSET);
@@ -139,10 +140,9 @@ public class UserService {
 
         queryBuilder
                 .select(String.format(
-                        "COUNT(*)"))
+                        "COUNT(DISTINCT u.id)"))
                 .join("LEFT JOIN user_roles ur ON ur.user_id = u.id")
                 .join("LEFT JOIN roles r ON ur.role_id = r.id")
-                .groupBy("u.id")
                 .from("users u");
 
         DataQueryFilter dataQueryFilter = new DataQueryFilter();
@@ -176,24 +176,31 @@ public class UserService {
     public Map<String, Object> createOne(Connection connection, CreateUserDto inputDto) throws Exception {
         Long activeId = null;
 
-        String sql = "{CALL create_user(?, ?, ?, ?, ?, ?, ?)}";
+        String sql = String.format("{CALL create_user(%s)}", IntStream.range(0, 10)
+                .mapToObj(i -> "?").collect(Collectors.joining(",")));
         try (CallableStatement cs = connection.prepareCall(sql)) {
             connection.setAutoCommit(false);
 
-            cs.setObject(1, inputDto.getUsername());
-            cs.setObject(2, inputDto.getEmail());
-            cs.setObject(3, this.passwordEncoder().encode(inputDto.getPassword()));
-            cs.setObject(4, inputDto.getIsActive());
-            cs.setObject(5, inputDto.getIsDeleted());
-            cs.setObject(6,
+            cs.setObject(1, inputDto.getFullname());
+            cs.setObject(2, inputDto.getUsername());
+            cs.setObject(3, inputDto.getEmail());
+            cs.setObject(4, this.passwordEncoder().encode(inputDto.getPassword()));
+            cs.setObject(5, inputDto.getIsActive());
+            cs.setObject(6, inputDto.getIsDeleted());
+            cs.setObject(7,
                     inputDto.getRoleIds().size() > 0
                             ? String.join(", ", inputDto.getRoleIds().stream().map(v -> v.toString()).toList())
                             : null);
-            cs.registerOutParameter(7, Types.BIGINT);
+            cs.setObject(8, inputDto.getProfileImagePath());
+            cs.setObject(9, inputDto.getLastLogin() != null
+                    ? Timestamp.valueOf(DateHelper
+                            .convertStringToLocalDateTime(inputDto.getLastLogin(), DateHelper.DATE_TIME))
+                    : null);
+            cs.registerOutParameter(10, Types.BIGINT);
 
             Boolean hasRS = cs.execute();
 
-            activeId = cs.getLong(7);
+            activeId = cs.getLong(10);
 
             try (ResultSet rs = cs.getResultSet()) {
                 if (hasRS) {
@@ -228,33 +235,39 @@ public class UserService {
 
         Long activeId = null;
 
-        String sql = "{CALL update_user(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)}";
+        String sql = String.format("{CALL update_user(%s)}", IntStream.range(0, 16)
+                .mapToObj(i -> "?").collect(Collectors.joining(",")));
         try (CallableStatement cs = connection.prepareCall(sql)) {
             connection.setAutoCommit(false);
 
             cs.setObject(1, inputId);
-            cs.setObject(2, inputDto.getUsername());
-            cs.setObject(3, inputDto.getEmail());
-            cs.setObject(4,
+            cs.setObject(2, inputDto.getFullname());
+            cs.setObject(3, inputDto.getUsername());
+            cs.setObject(4, inputDto.getEmail());
+            cs.setObject(5,
                     inputDto.getPassword() != null ? this.passwordEncoder().encode(inputDto.getPassword()) : null);
-            cs.setObject(5, inputDto.getIsActive() != null ? inputDto.getIsActive() : null);
-            cs.setObject(6, inputDto.getIsDeleted() != null ? inputDto.getIsDeleted() : null);
-            cs.setObject(7,
+            cs.setObject(6, inputDto.getIsActive());
+            cs.setObject(7, inputDto.getIsDeleted());
+            cs.setObject(8,
                     inputDto.getRoleIds().size() > 0
                             ? String.join(", ", inputDto.getRoleIds().stream().map(v -> v.toString()).toList())
                             : null);
-            cs.setObject(8, inputDto.getClearRoles() != null ? inputDto.getClearRoles() : false);
             cs.setObject(9,
-                    inputDto.getLastLogin() != null ? Timestamp.valueOf(DateHelper
-                            .convertStringToLocalDateTime(inputDto.getLastLogin(), DateHelper.DATE_TIME))
+                    inputDto.getLastLogin() != null
+                            ? Timestamp.valueOf(DateHelper
+                                    .convertStringToLocalDateTime(inputDto.getLastLogin(), DateHelper.DATE_TIME))
                             : null);
             cs.setObject(10, inputDto.getProfileImagePath());
-            cs.setObject(11, inputDto.getClearProfileImagePath());
-            cs.registerOutParameter(12, Types.BIGINT);
+            cs.setObject(11, inputDto.getClearRoles());
+            cs.setObject(12, inputDto.getClearProfileImagePath());
+            cs.setObject(13, inputDto.getClearFullname());
+            cs.setObject(14, inputDto.getClearEmail());
+            cs.setObject(15, inputDto.getClearLastLogin());
+            cs.registerOutParameter(16, Types.BIGINT);
 
             Boolean hasRS = cs.execute();
 
-            activeId = cs.getLong(12);
+            activeId = cs.getLong(16);
 
             try (ResultSet rs = cs.getResultSet()) {
                 if (hasRS) {

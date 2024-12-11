@@ -10,6 +10,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -67,7 +68,7 @@ public class RoleService {
                         .filter(value -> !value.isEmpty()).collect(Collectors.toList()));
 
         queryBuilder
-                                .select(String.format(
+                .select(String.format(
                         "JSON_OBJECT(%s)",
                         resultColumns))
                 .from("roles r");
@@ -104,7 +105,7 @@ public class RoleService {
 
     }
 
-        public Long getCount(Connection connection, List<DataFilter> dataFilters) throws Exception {
+    public Long getCount(Connection connection, List<DataFilter> dataFilters) throws Exception {
 
         dataFilters.removeIf(
                 v -> v.getDataTypeFilter() == DataTypeFilter.LIMIT || v.getDataTypeFilter() == DataTypeFilter.OFFSET);
@@ -113,8 +114,7 @@ public class RoleService {
 
         queryBuilder
                 .select(String.format(
-                        "COUNT(*)"))
-                .groupBy("r.id")
+                        "COUNT(DISTINCT r.id)"))
                 .from("roles r");
 
         DataQueryFilter dataQueryFilter = new DataQueryFilter();
@@ -148,7 +148,8 @@ public class RoleService {
     public Map<String, Object> createOne(Connection connection, CreateRoleDto inputDto) throws Exception {
         Long activeId = null;
 
-        String sql = "{CALL create_role(?, ?, ?, ?)}";
+        String sql = String.format("{CALL create_role(%s)}", IntStream.range(0, 4)
+                .mapToObj(i -> "?").collect(Collectors.joining(",")));
         try (CallableStatement cs = connection.prepareCall(sql)) {
             connection.setAutoCommit(false);
 
@@ -185,7 +186,7 @@ public class RoleService {
                 DataFormatTypeFilter.STRING, Optional.of(activeId)));
 
         List<Map<String, Object>> data = this.getAll(connection, dataFilters, Optional.of(List.of()),
-                Optional.of(List.of("password")));
+                Optional.of(List.of()));
 
         return data.size() > 0 ? data.get(0) : null;
     }
@@ -194,7 +195,8 @@ public class RoleService {
 
         Long activeId = null;
 
-        String sql = "{CALL update_role(?, ?, ?, ?, ?, ?)}";
+        String sql = String.format("{CALL update_role(%s)}", IntStream.range(0, 6)
+                .mapToObj(i -> "?").collect(Collectors.joining(",")));
         try (CallableStatement cs = connection.prepareCall(sql)) {
             connection.setAutoCommit(false);
 
