@@ -1,9 +1,9 @@
-/*M!999999\- enable the sandbox mode */ 
--- MariaDB dump 10.19-11.5.2-MariaDB, for Win64 (AMD64)
+/*!999999\- enable the sandbox mode */ 
+-- MariaDB dump 10.19  Distrib 10.11.8-MariaDB, for debian-linux-gnu (x86_64)
 --
 -- Host: localhost    Database: v1
 -- ------------------------------------------------------
--- Server version	11.5.2-MariaDB
+-- Server version	10.11.8-MariaDB-0ubuntu0.24.04.1
 
 /*!40101 SET @OLD_CHARACTER_SET_CLIENT=@@CHARACTER_SET_CLIENT */;
 /*!40101 SET @OLD_CHARACTER_SET_RESULTS=@@CHARACTER_SET_RESULTS */;
@@ -14,7 +14,7 @@
 /*!40014 SET @OLD_UNIQUE_CHECKS=@@UNIQUE_CHECKS, UNIQUE_CHECKS=0 */;
 /*!40014 SET @OLD_FOREIGN_KEY_CHECKS=@@FOREIGN_KEY_CHECKS, FOREIGN_KEY_CHECKS=0 */;
 /*!40101 SET @OLD_SQL_MODE=@@SQL_MODE, SQL_MODE='NO_AUTO_VALUE_ON_ZERO' */;
-/*M!100616 SET @OLD_NOTE_VERBOSITY=@@NOTE_VERBOSITY, NOTE_VERBOSITY=0 */;
+/*!40111 SET @OLD_SQL_NOTES=@@SQL_NOTES, SQL_NOTES=0 */;
 
 --
 -- Table structure for table `categories`
@@ -685,12 +685,84 @@ INSERT INTO `wallets` VALUES
 UNLOCK TABLES;
 
 --
--- Dumping events for database 'v1'
---
-
---
 -- Dumping routines for database 'v1'
 --
+/*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
+/*!50003 SET sql_mode              = 'IGNORE_SPACE,STRICT_TRANS_TABLES,ERROR_FOR_DIVISION_BY_ZERO,NO_AUTO_CREATE_USER,NO_ENGINE_SUBSTITUTION' */ ;
+/*!50003 DROP PROCEDURE IF EXISTS `create_brand` */;
+/*!50003 SET @saved_cs_client      = @@character_set_client */ ;
+/*!50003 SET @saved_cs_results     = @@character_set_results */ ;
+/*!50003 SET @saved_col_connection = @@collation_connection */ ;
+/*!50003 SET character_set_client  = utf8mb4 */ ;
+/*!50003 SET character_set_results = utf8mb4 */ ;
+/*!50003 SET collation_connection  = utf8mb4_general_ci */ ;
+DELIMITER ;;
+CREATE DEFINER=`pth`@`localhost` PROCEDURE `create_brand`(
+    IN p_name VARCHAR(255),
+    IN p_description TEXT,
+    IN p_is_deleted TINYINT(1),
+    IN p_shop_ids VARCHAR(255),
+    out new_brand_id bigint
+    
+)
+BEGIN
+    DECLARE shop_id bigint default NULL;
+    DECLARE shop_exists INT DEFAULT 0;
+    DECLARE shop_id_x INT DEFAULT 1;
+    DECLARE shop_id_exists INT DEFAULT 0;
+
+   	DECLARE error_code VARCHAR(255) default NULL;
+    DECLARE error_message VARCHAR(255) default NULL;
+   
+   	DECLARE EXIT HANDLER FOR SQLEXCEPTION, sqlwarning
+   	BEGIN
+	   	rollback;
+	   	GET DIAGNOSTICS CONDITION 1
+	   		error_message = MESSAGE_TEXT;
+	   	
+	   	SELECT error_message as error_message;
+   		
+	END;
+
+    START TRANSACTION;
+
+    	INSERT INTO categories (name, description, is_deleted, created_at, updated_at)
+    	VALUES (p_name, p_description, p_is_deleted, NOW(), NOW());
+   
+       SET new_brand_id = LAST_INSERT_ID();
+   
+       IF p_shop_ids IS NOT NULL THEN
+       
+           	SET shop_id_exists = LENGTH(p_shop_ids) - LENGTH(REPLACE(p_shop_ids, ',', '')) + 1;
+       
+        	SELECT COUNT(*) INTO shop_exists
+        	FROM shops
+        	WHERE FIND_IN_SET(id, REGEXP_REPLACE(p_shop_ids, '\\s+', '')) > 0;
+    
+        	IF shop_exists = shop_id_exists THEN
+            	WHILE shop_id_x <= shop_exists DO
+                	SET shop_id = TRIM(SUBSTRING_INDEX(SUBSTRING_INDEX(p_shop_ids, ',', shop_id_x), ',', -1));
+        
+                	INSERT INTO shop_categories (brand_id, shop_id) VALUES (new_brand_id, shop_id);
+        
+                	SET shop_id_x = shop_id_x + 1;
+            	END WHILE;
+           ELSE
+               SET error_message = CONCAT('Some of your given shop_ids ', '[', REGEXP_REPLACE(p_shop_ids, '\\s+', ''), ']', ' not found');
+              
+               SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = error_message;
+           END IF;
+       
+       END IF;    
+    
+    COMMIT;
+
+END ;;
+DELIMITER ;
+/*!50003 SET sql_mode              = @saved_sql_mode */ ;
+/*!50003 SET character_set_client  = @saved_cs_client */ ;
+/*!50003 SET character_set_results = @saved_cs_results */ ;
+/*!50003 SET collation_connection  = @saved_col_connection */ ;
 /*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
 /*!50003 SET sql_mode              = 'IGNORE_SPACE,STRICT_TRANS_TABLES,ERROR_FOR_DIVISION_BY_ZERO,NO_AUTO_CREATE_USER,NO_ENGINE_SUBSTITUTION' */ ;
 /*!50003 DROP PROCEDURE IF EXISTS `create_category` */;
@@ -1907,6 +1979,100 @@ BEGIN
     
     COMMIT;
 
+END ;;
+DELIMITER ;
+/*!50003 SET sql_mode              = @saved_sql_mode */ ;
+/*!50003 SET character_set_client  = @saved_cs_client */ ;
+/*!50003 SET character_set_results = @saved_cs_results */ ;
+/*!50003 SET collation_connection  = @saved_col_connection */ ;
+/*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
+/*!50003 SET sql_mode              = 'IGNORE_SPACE,STRICT_TRANS_TABLES,ERROR_FOR_DIVISION_BY_ZERO,NO_AUTO_CREATE_USER,NO_ENGINE_SUBSTITUTION' */ ;
+/*!50003 DROP PROCEDURE IF EXISTS `update_brand` */;
+/*!50003 SET @saved_cs_client      = @@character_set_client */ ;
+/*!50003 SET @saved_cs_results     = @@character_set_results */ ;
+/*!50003 SET @saved_col_connection = @@collation_connection */ ;
+/*!50003 SET character_set_client  = utf8mb4 */ ;
+/*!50003 SET character_set_results = utf8mb4 */ ;
+/*!50003 SET collation_connection  = utf8mb4_general_ci */ ;
+DELIMITER ;;
+CREATE DEFINER=`pth`@`localhost` PROCEDURE `update_brand`(
+    IN p_brand_id BIGINT,
+    IN p_name VARCHAR(255),
+    IN p_description TEXT,
+    IN p_is_deleted TINYINT(1),
+    IN p_shop_ids VARCHAR(255),
+    IN p_clear_shops TINYINT(1),
+    IN p_clear_description TINYINT(1),
+    out new_brand_id bigint
+    
+)
+BEGIN
+	DECLARE shop_id bigint default NULL;
+    DECLARE shop_exists INT DEFAULT 0;
+    DECLARE shop_id_x INT DEFAULT 1;
+    DECLARE shop_id_exists INT DEFAULT 0;
+   	DECLARE shop_brand_exists INT DEFAULT 0;
+   
+    DECLARE error_code VARCHAR(255) default NULL;
+    DECLARE error_message VARCHAR(255) default NULL;
+   
+   	DECLARE EXIT HANDLER FOR SQLEXCEPTION, sqlwarning
+   	BEGIN
+	   	ROLLBACK;
+	   	GET DIAGNOSTICS CONDITION 1
+	   		error_message = MESSAGE_TEXT;
+	   	
+	   	SELECT error_message as error_message;
+   		
+	END;
+
+   		UPDATE categories
+    	SET
+        name = COALESCE(p_name, name),
+        is_deleted = COALESCE(p_is_deleted, is_deleted),
+        description = CASE 
+	        WHEN p_clear_description IS TRUE THEN NULL ELSE COALESCE(p_description, description) END,
+        updated_at = NOW()
+    	WHERE id = p_brand_id;
+    
+    	IF p_clear_shops IS TRUE THEN
+    		SELECT COUNT(*) INTO shop_brand_exists
+        	FROM shop_categories WHERE brand_id = p_brand_id;
+        	IF shop_brand_exists > 0 THEN
+        		DELETE FROM shop_categories WHERE brand_id = p_brand_id;
+        	END IF;
+    	ELSE
+    		IF p_shop_ids IS NOT NULL THEN
+    			SELECT COUNT(*) INTO shop_brand_exists
+        		FROM shop_categories WHERE brand_id = p_brand_id;
+        		IF shop_brand_exists > 0 THEN
+        			DELETE FROM shop_categories WHERE brand_id = p_brand_id;
+        		END IF;
+           		SET shop_id_exists = LENGTH(p_shop_ids) - LENGTH(REPLACE(p_shop_ids, ',', '')) + 1;
+       
+        		SELECT COUNT(*) INTO shop_exists
+        		FROM shops
+        		WHERE FIND_IN_SET(id, REGEXP_REPLACE(p_shop_ids, '\\s+', '')) > 0;
+    
+        		IF shop_exists = shop_id_exists THEN
+            		WHILE shop_id_x <= shop_exists DO
+                		SET shop_id = TRIM(SUBSTRING_INDEX(SUBSTRING_INDEX(p_shop_ids, ',', shop_id_x), ',', -1));
+        
+            			INSERT INTO shop_categories (brand_id, shop_id) VALUES (p_brand_id, shop_id);
+        
+                		SET shop_id_x = shop_id_x + 1;
+            		END WHILE;
+           		ELSE
+               		SET error_message = CONCAT('Some of your given shop_ids ', '[', REGEXP_REPLACE(p_shop_ids, '\\s+', ''), ']', ' not found');
+              
+               		SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = error_message;
+           		END IF;
+       
+       		END IF;   
+    	END IF;
+   
+   		SET new_brand_id = p_brand_id;
+  
 END ;;
 DELIMITER ;
 /*!50003 SET sql_mode              = @saved_sql_mode */ ;
@@ -3428,6 +3594,6 @@ DELIMITER ;
 /*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
 /*!40101 SET CHARACTER_SET_RESULTS=@OLD_CHARACTER_SET_RESULTS */;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
-/*M!100616 SET NOTE_VERBOSITY=@OLD_NOTE_VERBOSITY */;
+/*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
--- Dump completed on 2024-12-12 16:46:26
+-- Dump completed on 2024-12-13  0:57:42
