@@ -52,4 +52,13 @@ public class ModelField {
                         "role_id", "created_at",
                         "updated_at" };
 
+        public static final String[] categoryFields = { "id", "name", "description", "is_deleted", "created_at",
+                        "updated_at" };
+        public static final String[] typeFields = { "id", "name", "description", "is_deleted", "created_at",
+                        "updated_at" };
+        public static final String[] sizeFields = { "id", "name", "description", "is_deleted", "created_at",
+                        "updated_at" };
+        public static final String[] brandFields = { "id", "name", "description", "is_deleted", "created_at",
+                        "updated_at" };
+
 }

@@ -42,7 +42,7 @@ public class BrandService {
         List<Map<String, Object>> data = new ArrayList<>();
 
         String[] mainColumns = List
-                .of(ModelField.roleFields)
+                .of(ModelField.brandFields)
                 .stream()
                 .filter(column -> {
                     if (includeFields.isPresent() && includeFields.get().size() > 0) {

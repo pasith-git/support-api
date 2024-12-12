@@ -42,7 +42,7 @@ public class TypeService {
         List<Map<String, Object>> data = new ArrayList<>();
 
         String[] mainColumns = List
-                .of(ModelField.roleFields)
+                .of(ModelField.typeFields)
                 .stream()
                 .filter(column -> {
                     if (includeFields.isPresent() && includeFields.get().size() > 0) {
