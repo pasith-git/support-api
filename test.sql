@@ -1,9 +1,9 @@
-/*!999999\- enable the sandbox mode */ 
--- MariaDB dump 10.19  Distrib 10.11.8-MariaDB, for debian-linux-gnu (x86_64)
+/*M!999999\- enable the sandbox mode */ 
+-- MariaDB dump 10.19-11.5.2-MariaDB, for Win64 (AMD64)
 --
--- Host: localhost    Database: test
+-- Host: localhost    Database: v1
 -- ------------------------------------------------------
--- Server version	10.11.8-MariaDB-0ubuntu0.24.04.1
+-- Server version	11.5.2-MariaDB
 
 /*!40101 SET @OLD_CHARACTER_SET_CLIENT=@@CHARACTER_SET_CLIENT */;
 /*!40101 SET @OLD_CHARACTER_SET_RESULTS=@@CHARACTER_SET_RESULTS */;
@@ -14,7 +14,7 @@
 /*!40014 SET @OLD_UNIQUE_CHECKS=@@UNIQUE_CHECKS, UNIQUE_CHECKS=0 */;
 /*!40014 SET @OLD_FOREIGN_KEY_CHECKS=@@FOREIGN_KEY_CHECKS, FOREIGN_KEY_CHECKS=0 */;
 /*!40101 SET @OLD_SQL_MODE=@@SQL_MODE, SQL_MODE='NO_AUTO_VALUE_ON_ZERO' */;
-/*!40111 SET @OLD_SQL_NOTES=@@SQL_NOTES, SQL_NOTES=0 */;
+/*M!100616 SET @OLD_NOTE_VERBOSITY=@@NOTE_VERBOSITY, NOTE_VERBOSITY=0 */;
 
 --
 -- Table structure for table `categories`
@@ -105,334 +105,6 @@ CREATE TABLE `galleries` (
 LOCK TABLES `galleries` WRITE;
 /*!40000 ALTER TABLE `galleries` DISABLE KEYS */;
 /*!40000 ALTER TABLE `galleries` ENABLE KEYS */;
-UNLOCK TABLES;
-
---
--- Table structure for table `loan_approvals`
---
-
-DROP TABLE IF EXISTS `loan_approvals`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8 */;
-CREATE TABLE `loan_approvals` (
-  `id` bigint(20) NOT NULL AUTO_INCREMENT,
-  `approve_completed_date` datetime DEFAULT NULL,
-  `comment` varchar(255) DEFAULT NULL,
-  `file_path` varchar(255) DEFAULT NULL,
-  `status` enum('APPROVED','PENDING','REJECTED') NOT NULL,
-  `loan_id` bigint(20) NOT NULL,
-  `loan_progress_type_id` bigint(20) NOT NULL,
-  `approved_by_id` bigint(20) DEFAULT NULL,
-  `sent_by_id` bigint(20) DEFAULT NULL,
-  `is_deleted` tinyint(1) NOT NULL DEFAULT 0,
-  `created_at` datetime NOT NULL,
-  `updated_at` datetime NOT NULL,
-  `original_file_name` varchar(255) DEFAULT NULL,
-  PRIMARY KEY (`id`),
-  UNIQUE KEY `loan_progress_type_id` (`loan_progress_type_id`,`loan_id`),
-  UNIQUE KEY `file_path` (`file_path`),
-  KEY `loan_id` (`loan_id`),
-  KEY `approved_by_id` (`approved_by_id`),
-  KEY `sent_by_id` (`sent_by_id`),
-  CONSTRAINT `loan_approvals_ibfk_1` FOREIGN KEY (`loan_id`) REFERENCES `loans` (`id`),
-  CONSTRAINT `loan_approvals_ibfk_2` FOREIGN KEY (`loan_progress_type_id`) REFERENCES `loan_progress_types` (`id`),
-  CONSTRAINT `loan_approvals_ibfk_3` FOREIGN KEY (`approved_by_id`) REFERENCES `users` (`id`),
-  CONSTRAINT `loan_approvals_ibfk_4` FOREIGN KEY (`sent_by_id`) REFERENCES `users` (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=10 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
-/*!40101 SET character_set_client = @saved_cs_client */;
-
---
--- Dumping data for table `loan_approvals`
---
-
-LOCK TABLES `loan_approvals` WRITE;
-/*!40000 ALTER TABLE `loan_approvals` DISABLE KEYS */;
-INSERT INTO `loan_approvals` VALUES
-(4,'2024-11-30 09:39:00','Approved by Pth',NULL,'APPROVED',4,1,1,1,0,'2024-11-30 09:22:03','2024-11-30 09:39:19',NULL),
-(5,'2024-11-30 09:52:00','Approved by Pth',NULL,'APPROVED',4,2,1,1,0,'2024-11-30 09:39:19','2024-11-30 09:52:56',NULL),
-(6,NULL,'Approved by Pth',NULL,'REJECTED',4,3,1,1,0,'2024-11-30 09:52:56','2024-11-30 10:17:01',NULL),
-(9,NULL,NULL,NULL,'PENDING',6,1,1,1,0,'2024-11-30 20:05:01','2024-11-30 20:05:01',NULL);
-/*!40000 ALTER TABLE `loan_approvals` ENABLE KEYS */;
-UNLOCK TABLES;
-
---
--- Table structure for table `loan_considerations`
---
-
-DROP TABLE IF EXISTS `loan_considerations`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8 */;
-CREATE TABLE `loan_considerations` (
-  `id` bigint(20) NOT NULL AUTO_INCREMENT,
-  `comment` varchar(255) DEFAULT NULL,
-  `status` varchar(255) NOT NULL,
-  `operated_id` bigint(20) DEFAULT NULL,
-  `loan_approval_id` bigint(20) DEFAULT NULL,
-  `created_at` datetime NOT NULL,
-  `updated_at` datetime NOT NULL,
-  PRIMARY KEY (`id`),
-  UNIQUE KEY `operated_by_id` (`operated_id`,`loan_approval_id`),
-  KEY `loan_approval_id` (`loan_approval_id`),
-  CONSTRAINT `loan_considerations_ibfk_1` FOREIGN KEY (`operated_id`) REFERENCES `users` (`id`),
-  CONSTRAINT `loan_considerations_ibfk_2` FOREIGN KEY (`loan_approval_id`) REFERENCES `loan_approvals` (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
-/*!40101 SET character_set_client = @saved_cs_client */;
-
---
--- Dumping data for table `loan_considerations`
---
-
-LOCK TABLES `loan_considerations` WRITE;
-/*!40000 ALTER TABLE `loan_considerations` DISABLE KEYS */;
-INSERT INTO `loan_considerations` VALUES
-(1,'Approved by Pth','REJECTED',1,6,'2024-11-30 10:17:01','2024-11-30 10:17:01');
-/*!40000 ALTER TABLE `loan_considerations` ENABLE KEYS */;
-UNLOCK TABLES;
-
---
--- Table structure for table `loan_departments`
---
-
-DROP TABLE IF EXISTS `loan_departments`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8 */;
-CREATE TABLE `loan_departments` (
-  `id` bigint(20) NOT NULL AUTO_INCREMENT,
-  `name` varchar(70) NOT NULL,
-  `code` varchar(10) NOT NULL,
-  `description` text DEFAULT NULL,
-  `is_deleted` tinyint(1) NOT NULL DEFAULT 0,
-  `created_at` datetime NOT NULL,
-  `updated_at` datetime NOT NULL,
-  PRIMARY KEY (`id`),
-  UNIQUE KEY `name` (`name`)
-) ENGINE=InnoDB AUTO_INCREMENT=26 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
-/*!40101 SET character_set_client = @saved_cs_client */;
-
---
--- Dumping data for table `loan_departments`
---
-
-LOCK TABLES `loan_departments` WRITE;
-/*!40000 ALTER TABLE `loan_departments` DISABLE KEYS */;
-INSERT INTO `loan_departments` VALUES
-(3,'HQV sme','010','',0,'2024-10-12 16:13:22','2024-10-12 16:13:22'),
-(4,'HQV CL','010','',0,'2024-10-12 16:13:22','2024-10-12 16:13:22'),
-(5,'KMN','020','',0,'2024-10-12 16:13:22','2024-10-12 16:13:22'),
-(6,'SVN','030','',0,'2024-10-12 16:13:22','2024-10-12 16:13:22'),
-(7,'CPS','040','',0,'2024-10-12 16:13:22','2024-10-12 16:13:22'),
-(8,'LPB','050','',0,'2024-10-12 16:13:22','2024-10-12 16:13:22'),
-(9,'OBX','060','',0,'2024-10-12 16:13:22','2024-10-12 16:13:22'),
-(10,'LNT','070','',0,'2024-10-12 16:13:22','2024-10-12 16:13:22'),
-(11,'ATP','080','',0,'2024-10-12 16:13:22','2024-10-12 16:13:22'),
-(12,'VTC','090','',0,'2024-10-12 16:13:22','2024-10-12 16:13:22'),
-(13,'BOK','110','',0,'2024-10-12 16:13:22','2024-10-12 16:13:22'),
-(14,'XYB','120','',0,'2024-10-12 16:13:22','2024-10-12 16:13:22'),
-(15,'XKH','130','',0,'2024-10-12 16:13:22','2024-10-12 16:13:22'),
-(16,'VVB','140','',0,'2024-10-12 16:13:22','2024-10-12 16:13:22'),
-(17,'BLX','150','',0,'2024-10-12 16:13:22','2024-10-12 16:13:22'),
-(18,'DDB','160','',0,'2024-10-12 16:13:22','2024-10-12 16:13:22'),
-(19,'HPN','170','',0,'2024-10-12 16:13:22','2024-10-12 16:13:22'),
-(20,'PSL','180','',0,'2024-10-12 16:13:22','2024-10-12 16:13:22'),
-(21,'SKB','190','',0,'2024-10-12 16:13:22','2024-10-12 16:13:22'),
-(22,'SLV','200','',0,'2024-10-12 16:13:22','2024-10-12 16:13:22'),
-(23,'SST','220','',0,'2024-10-12 16:13:22','2024-10-12 16:13:22'),
-(24,'HQV CADD','010','',0,'2024-10-12 16:13:22','2024-10-12 16:13:22'),
-(25,'PHB','019','',0,'2024-10-12 16:15:36','2024-10-12 16:15:36');
-/*!40000 ALTER TABLE `loan_departments` ENABLE KEYS */;
-UNLOCK TABLES;
-
---
--- Table structure for table `loan_progress_type_roles`
---
-
-DROP TABLE IF EXISTS `loan_progress_type_roles`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8 */;
-CREATE TABLE `loan_progress_type_roles` (
-  `loan_progress_type_id` bigint(20) NOT NULL,
-  `role_id` bigint(20) NOT NULL,
-  PRIMARY KEY (`loan_progress_type_id`,`role_id`),
-  KEY `role_id` (`role_id`),
-  CONSTRAINT `loan_progress_type_roles_ibfk_1` FOREIGN KEY (`loan_progress_type_id`) REFERENCES `loan_progress_types` (`id`) ON DELETE CASCADE,
-  CONSTRAINT `loan_progress_type_roles_ibfk_2` FOREIGN KEY (`role_id`) REFERENCES `roles` (`id`) ON DELETE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
-/*!40101 SET character_set_client = @saved_cs_client */;
-
---
--- Dumping data for table `loan_progress_type_roles`
---
-
-LOCK TABLES `loan_progress_type_roles` WRITE;
-/*!40000 ALTER TABLE `loan_progress_type_roles` DISABLE KEYS */;
-INSERT INTO `loan_progress_type_roles` VALUES
-(1,3),
-(2,3),
-(3,3),
-(4,3),
-(5,3),
-(6,3),
-(7,3);
-/*!40000 ALTER TABLE `loan_progress_type_roles` ENABLE KEYS */;
-UNLOCK TABLES;
-
---
--- Table structure for table `loan_progress_types`
---
-
-DROP TABLE IF EXISTS `loan_progress_types`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8 */;
-CREATE TABLE `loan_progress_types` (
-  `id` bigint(20) NOT NULL AUTO_INCREMENT,
-  `name` varchar(70) NOT NULL,
-  `order_number` int(11) NOT NULL,
-  `description` text DEFAULT NULL,
-  `is_deleted` tinyint(1) NOT NULL DEFAULT 0,
-  `created_at` datetime NOT NULL,
-  `updated_at` datetime NOT NULL,
-  `is_result` tinyint(1) NOT NULL DEFAULT 0,
-  PRIMARY KEY (`id`),
-  UNIQUE KEY `name` (`name`),
-  UNIQUE KEY `order_number` (`order_number`)
-) ENGINE=InnoDB AUTO_INCREMENT=11 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
-/*!40101 SET character_set_client = @saved_cs_client */;
-
---
--- Dumping data for table `loan_progress_types`
---
-
-LOCK TABLES `loan_progress_types` WRITE;
-/*!40000 ALTER TABLE `loan_progress_types` DISABLE KEYS */;
-INSERT INTO `loan_progress_types` VALUES
-(1,'ກຳລັງທົບທວນ',0,'',0,'2024-10-13 05:07:16','2024-10-13 05:07:16',0),
-(2,'ກຳລັງຂໍຄຳເຫັນ ຂັ້ນຂະແໝງ-ພະແນກ',1,'',0,'2024-10-13 05:07:16','2024-11-04 15:03:51',0),
-(3,'ກຳລັງຂໍຄຳເຫັນ ຂັ້ນອຳນວຍການ',2,'',0,'2024-10-13 05:07:16','2024-11-04 15:03:56',0),
-(4,'ກຳລັງຮ່າງແຈ້ງຕອບ/CCM',3,'',0,'2024-10-13 05:07:16','2024-11-04 15:04:00',0),
-(5,'ລໍຖ້າເຊັນແຈ້ງຕອບ',4,'',0,'2024-10-13 05:07:16','2024-11-04 15:04:05',0),
-(6,'ແຈ້ງຕອບສຳເລັດ ແລະ ຍັງບໍ່ໄດ້ສະແກນເອກະສານ',5,'',0,'2024-10-13 05:07:16','2024-11-04 15:04:10',0),
-(7,'ແຈ້ງຕອບສຳເລັດ ແລະ ສະແກນເອກະສານສຳເລັດ',6,'',0,'2024-10-13 05:07:16','2024-11-04 15:04:16',0),
-(8,'ປະຕິເສດ',7,'',0,'2024-10-13 05:07:16','2024-11-04 15:04:28',1),
-(9,'ເອົາຂໍ້ມູນຄືນ',8,'',0,'2024-10-13 05:07:16','2024-11-04 15:04:45',1),
-(10,'ສຳເລັດທຸກຂັ້ນຕອບ',9,'',0,'2024-10-13 05:07:16','2024-11-04 15:06:44',1);
-/*!40000 ALTER TABLE `loan_progress_types` ENABLE KEYS */;
-UNLOCK TABLES;
-
---
--- Table structure for table `loan_types`
---
-
-DROP TABLE IF EXISTS `loan_types`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8 */;
-CREATE TABLE `loan_types` (
-  `id` bigint(20) NOT NULL AUTO_INCREMENT,
-  `name` varchar(70) NOT NULL,
-  `description` text DEFAULT NULL,
-  `is_deleted` tinyint(1) NOT NULL DEFAULT 0,
-  `created_at` datetime NOT NULL,
-  `updated_at` datetime NOT NULL,
-  PRIMARY KEY (`id`),
-  UNIQUE KEY `name` (`name`)
-) ENGINE=InnoDB AUTO_INCREMENT=31 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
-/*!40101 SET character_set_client = @saved_cs_client */;
-
---
--- Dumping data for table `loan_types`
---
-
-LOCK TABLES `loan_types` WRITE;
-/*!40000 ALTER TABLE `loan_types` DISABLE KEYS */;
-INSERT INTO `loan_types` VALUES
-(4,'RV','',0,'2024-10-13 05:58:20','2024-10-13 05:58:20'),
-(5,'FL','',0,'2024-10-13 05:58:20','2024-10-13 05:58:20'),
-(6,'RV ທົບທວນຊ້ວງ','',0,'2024-10-13 05:58:20','2024-10-13 05:58:20'),
-(7,'ລາຍງານ','',0,'2024-10-13 05:58:20','2024-10-13 05:58:20'),
-(8,'ປັບປຸງໂຄງສ້າງ','',0,'2024-10-13 05:58:20','2024-10-13 05:58:20'),
-(9,'HL','',0,'2024-10-13 05:58:20','2024-10-13 05:58:20'),
-(10,'ໝັງສືສະໜັບສະໝູນທຶນ','',0,'2024-10-13 05:58:20','2024-10-13 05:58:20'),
-(11,'ຖອນຫຼັກຊັບຄ້ຳປະກັນ','',0,'2024-10-13 05:58:20','2024-10-13 05:58:20'),
-(12,'ໃບສະເໜີ','',0,'2024-10-13 05:58:20','2024-10-13 05:58:20'),
-(13,'ລາຍງານຄືນ','',0,'2024-10-13 05:58:20','2024-10-13 05:58:20'),
-(14,'ເງິນຝາກຄ້ຳ','',0,'2024-10-13 05:58:20','2024-10-13 05:58:20'),
-(15,'ໜັງສືຄ້ຳປະກັນ','',0,'2024-10-13 05:58:20','2024-10-13 05:58:20'),
-(16,'VISA ບ່ໍມີຫຼັກຊັບຄ້ຳປະກັນ','',0,'2024-10-13 05:58:20','2024-10-13 05:58:20'),
-(17,'ໃບຢັ້ງຢືນໜີ້','',0,'2024-10-13 05:58:20','2024-10-13 05:58:20'),
-(18,'ປ່ຽນຫັຼກຊັບຄ້ຳປະກັນ','',0,'2024-10-13 05:58:20','2024-10-13 05:58:20'),
-(19,'ເງິນກູ້ລ່ວງໜ້າ','',0,'2024-10-13 05:58:20','2024-10-13 05:58:20'),
-(20,'ເພີ່ມເງິນກູ້ໃສ່ບ້ວງເກົ່າ','',0,'2024-10-13 05:58:20','2024-10-13 05:58:20'),
-(21,'FL CDB','',0,'2024-10-13 05:58:20','2024-10-13 05:58:20'),
-(22,'FL SME BOL','',0,'2024-10-13 05:58:20','2024-10-13 05:58:20'),
-(23,'ພັນທະບັດ','',0,'2024-10-13 05:58:20','2024-10-13 05:58:20'),
-(24,'ລາຍງານຄວາມສ່ຽງສູງ','',0,'2024-10-13 05:58:20','2024-10-13 05:58:20'),
-(25,'ທົນທວນປະຈຳປີ','',0,'2024-10-13 05:58:20','2024-10-13 05:58:20'),
-(26,'ຂໍອ່ວາຍໜີ້ສາມແຈ','',0,'2024-10-13 05:58:20','2024-10-13 05:58:20'),
-(27,'ຂໍຖອນນຳໃຊ້ເງິນກຸູ້','',0,'2024-10-13 05:58:20','2024-10-13 05:58:20'),
-(28,'ຢັ້ງຢືນໜີ້+ອ່ວາຍໜີ້','',0,'2024-10-13 05:58:20','2024-10-13 05:58:20'),
-(29,'ເງິນກູ້ SME 3%','',0,'2024-10-13 05:58:20','2024-10-13 05:58:20'),
-(30,'ດັດແກ້ສັນຍາ','',0,'2024-10-13 05:58:20','2024-10-13 05:58:20');
-/*!40000 ALTER TABLE `loan_types` ENABLE KEYS */;
-UNLOCK TABLES;
-
---
--- Table structure for table `loans`
---
-
-DROP TABLE IF EXISTS `loans`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8 */;
-CREATE TABLE `loans` (
-  `id` bigint(20) NOT NULL AUTO_INCREMENT,
-  `all_task_completed_date` datetime DEFAULT NULL,
-  `description` text DEFAULT NULL,
-  `document_number` varchar(255) NOT NULL,
-  `document_received_date` datetime DEFAULT NULL,
-  `else_offered_by` varchar(100) DEFAULT NULL,
-  `file_path` varchar(255) DEFAULT NULL,
-  `loan_amount` decimal(15,2) NOT NULL,
-  `loan_target` text NOT NULL,
-  `los_document_number` varchar(255) NOT NULL,
-  `offered_by` varchar(100) DEFAULT NULL,
-  `review_completed_date` datetime DEFAULT NULL,
-  `review_type` enum('PRINT','REVIEW') NOT NULL,
-  `currency_id` bigint(20) NOT NULL,
-  `loan_department_id` bigint(20) NOT NULL,
-  `loan_type_id` bigint(20) NOT NULL,
-  `reported_by_id` bigint(20) NOT NULL,
-  `responsible_by_id` bigint(20) NOT NULL,
-  `result_consideration` varchar(255) DEFAULT NULL,
-  `is_deleted` tinyint(1) NOT NULL DEFAULT 0,
-  `created_at` datetime NOT NULL,
-  `updated_at` datetime NOT NULL,
-  `original_file_name` varchar(255) DEFAULT NULL,
-  PRIMARY KEY (`id`),
-  UNIQUE KEY `document_number` (`document_number`),
-  UNIQUE KEY `los_document_number` (`los_document_number`),
-  UNIQUE KEY `file_path` (`file_path`),
-  KEY `currency_id` (`currency_id`),
-  KEY `loan_department_id` (`loan_department_id`),
-  KEY `loan_type_id` (`loan_type_id`),
-  KEY `reported_by_id` (`reported_by_id`),
-  KEY `responsible_by_id` (`responsible_by_id`),
-  KEY `result_consideration_id` (`result_consideration`),
-  CONSTRAINT `loans_ibfk_1` FOREIGN KEY (`currency_id`) REFERENCES `currencies` (`id`),
-  CONSTRAINT `loans_ibfk_2` FOREIGN KEY (`loan_department_id`) REFERENCES `loan_departments` (`id`),
-  CONSTRAINT `loans_ibfk_4` FOREIGN KEY (`loan_type_id`) REFERENCES `loan_types` (`id`),
-  CONSTRAINT `loans_ibfk_5` FOREIGN KEY (`reported_by_id`) REFERENCES `users` (`id`),
-  CONSTRAINT `loans_ibfk_6` FOREIGN KEY (`responsible_by_id`) REFERENCES `users` (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=7 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
-/*!40101 SET character_set_client = @saved_cs_client */;
-
---
--- Dumping data for table `loans`
---
-
-LOCK TABLES `loans` WRITE;
-/*!40000 ALTER TABLE `loans` DISABLE KEYS */;
-INSERT INTO `loans` VALUES
-(4,NULL,'test','001',NULL,NULL,NULL,250000000.00,'test','ld-2','Pasith',NULL,'REVIEW',1,3,4,1,1,'REJECTED',0,'2024-11-23 08:00:07','2024-11-30 10:17:01',NULL),
-(6,NULL,'test','002',NULL,NULL,NULL,25000000.00,'test','ld-3','Pasith',NULL,'REVIEW',1,3,4,1,1,NULL,0,'2024-11-30 18:13:49','2024-11-30 18:13:49',NULL);
-/*!40000 ALTER TABLE `loans` ENABLE KEYS */;
 UNLOCK TABLES;
 
 --
@@ -590,6 +262,32 @@ LOCK TABLES `shop_categories` WRITE;
 UNLOCK TABLES;
 
 --
+-- Table structure for table `shop_sizes`
+--
+
+DROP TABLE IF EXISTS `shop_sizes`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `shop_sizes` (
+  `size_id` bigint(20) NOT NULL,
+  `shop_id` bigint(20) NOT NULL,
+  PRIMARY KEY (`size_id`,`shop_id`),
+  KEY `shop_id` (`shop_id`),
+  CONSTRAINT `shop_sizes_ibfk_1` FOREIGN KEY (`size_id`) REFERENCES `sizes` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `shop_sizes_ibfk_2` FOREIGN KEY (`shop_id`) REFERENCES `shops` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `shop_sizes`
+--
+
+LOCK TABLES `shop_sizes` WRITE;
+/*!40000 ALTER TABLE `shop_sizes` DISABLE KEYS */;
+/*!40000 ALTER TABLE `shop_sizes` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
 -- Table structure for table `shop_types`
 --
 
@@ -649,6 +347,33 @@ CREATE TABLE `shops` (
 LOCK TABLES `shops` WRITE;
 /*!40000 ALTER TABLE `shops` DISABLE KEYS */;
 /*!40000 ALTER TABLE `shops` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `sizes`
+--
+
+DROP TABLE IF EXISTS `sizes`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `sizes` (
+  `id` bigint(20) NOT NULL AUTO_INCREMENT,
+  `name` varchar(255) NOT NULL,
+  `description` text DEFAULT NULL,
+  `is_deleted` tinyint(1) NOT NULL DEFAULT 0,
+  `created_at` datetime NOT NULL,
+  `updated_at` datetime NOT NULL,
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `sizes`
+--
+
+LOCK TABLES `sizes` WRITE;
+/*!40000 ALTER TABLE `sizes` DISABLE KEYS */;
+/*!40000 ALTER TABLE `sizes` ENABLE KEYS */;
 UNLOCK TABLES;
 
 --
@@ -960,7 +685,11 @@ INSERT INTO `wallets` VALUES
 UNLOCK TABLES;
 
 --
--- Dumping routines for database 'test'
+-- Dumping events for database 'v1'
+--
+
+--
+-- Dumping routines for database 'v1'
 --
 /*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
 /*!50003 SET sql_mode              = 'IGNORE_SPACE,STRICT_TRANS_TABLES,ERROR_FOR_DIVISION_BY_ZERO,NO_AUTO_CREATE_USER,NO_ENGINE_SUBSTITUTION' */ ;
@@ -1629,6 +1358,82 @@ BEGIN
     	VALUES (p_subscription_tracking_id , p_name , p_description , p_address , p_phone, p_email, p_website, p_logo_image_path, p_is_active, NOW(), NOW());
    
        SET new_subscription_tracking_id = LAST_INSERT_ID();    
+    
+    COMMIT;
+
+END ;;
+DELIMITER ;
+/*!50003 SET sql_mode              = @saved_sql_mode */ ;
+/*!50003 SET character_set_client  = @saved_cs_client */ ;
+/*!50003 SET character_set_results = @saved_cs_results */ ;
+/*!50003 SET collation_connection  = @saved_col_connection */ ;
+/*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
+/*!50003 SET sql_mode              = 'IGNORE_SPACE,STRICT_TRANS_TABLES,ERROR_FOR_DIVISION_BY_ZERO,NO_AUTO_CREATE_USER,NO_ENGINE_SUBSTITUTION' */ ;
+/*!50003 DROP PROCEDURE IF EXISTS `create_size` */;
+/*!50003 SET @saved_cs_client      = @@character_set_client */ ;
+/*!50003 SET @saved_cs_results     = @@character_set_results */ ;
+/*!50003 SET @saved_col_connection = @@collation_connection */ ;
+/*!50003 SET character_set_client  = utf8mb4 */ ;
+/*!50003 SET character_set_results = utf8mb4 */ ;
+/*!50003 SET collation_connection  = utf8mb4_uca1400_ai_ci */ ;
+DELIMITER ;;
+CREATE DEFINER=`pth`@`localhost` PROCEDURE `create_size`(
+    IN p_name VARCHAR(255),
+    IN p_description TEXT,
+    IN p_is_deleted TINYINT(1),
+    IN p_shop_ids VARCHAR(255),
+    out new_size_id bigint
+    
+)
+BEGIN
+    DECLARE shop_id bigint default NULL;
+    DECLARE shop_exists INT DEFAULT 0;
+    DECLARE shop_id_x INT DEFAULT 1;
+    DECLARE shop_id_exists INT DEFAULT 0;
+
+   	DECLARE error_code VARCHAR(255) default NULL;
+    DECLARE error_message VARCHAR(255) default NULL;
+   
+   	DECLARE EXIT HANDLER FOR SQLEXCEPTION, sqlwarning
+   	BEGIN
+	   	rollback;
+	   	GET DIAGNOSTICS CONDITION 1
+	   		error_message = MESSAGE_TEXT;
+	   	
+	   	SELECT error_message as error_message;
+   		
+	END;
+
+    START TRANSACTION;
+
+    	INSERT INTO categories (name, description, is_deleted, created_at, updated_at)
+    	VALUES (p_name, p_description, p_is_deleted, NOW(), NOW());
+   
+       SET new_size_id = LAST_INSERT_ID();
+   
+       IF p_shop_ids IS NOT NULL THEN
+       
+           	SET shop_id_exists = LENGTH(p_shop_ids) - LENGTH(REPLACE(p_shop_ids, ',', '')) + 1;
+       
+        	SELECT COUNT(*) INTO shop_exists
+        	FROM shops
+        	WHERE FIND_IN_SET(id, REGEXP_REPLACE(p_shop_ids, '\\s+', '')) > 0;
+    
+        	IF shop_exists = shop_id_exists THEN
+            	WHILE shop_id_x <= shop_exists DO
+                	SET shop_id = TRIM(SUBSTRING_INDEX(SUBSTRING_INDEX(p_shop_ids, ',', shop_id_x), ',', -1));
+        
+                	INSERT INTO shop_categories (size_id, shop_id) VALUES (new_size_id, shop_id);
+        
+                	SET shop_id_x = shop_id_x + 1;
+            	END WHILE;
+           ELSE
+               SET error_message = CONCAT('Some of your given shop_ids ', '[', REGEXP_REPLACE(p_shop_ids, '\\s+', ''), ']', ' not found');
+              
+               SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = error_message;
+           END IF;
+       
+       END IF;    
     
     COMMIT;
 
@@ -2994,6 +2799,100 @@ DELIMITER ;
 /*!50003 SET collation_connection  = @saved_col_connection */ ;
 /*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
 /*!50003 SET sql_mode              = 'IGNORE_SPACE,STRICT_TRANS_TABLES,ERROR_FOR_DIVISION_BY_ZERO,NO_AUTO_CREATE_USER,NO_ENGINE_SUBSTITUTION' */ ;
+/*!50003 DROP PROCEDURE IF EXISTS `update_size` */;
+/*!50003 SET @saved_cs_client      = @@character_set_client */ ;
+/*!50003 SET @saved_cs_results     = @@character_set_results */ ;
+/*!50003 SET @saved_col_connection = @@collation_connection */ ;
+/*!50003 SET character_set_client  = utf8mb4 */ ;
+/*!50003 SET character_set_results = utf8mb4 */ ;
+/*!50003 SET collation_connection  = utf8mb4_uca1400_ai_ci */ ;
+DELIMITER ;;
+CREATE DEFINER=`pth`@`localhost` PROCEDURE `update_size`(
+    IN p_size_id BIGINT,
+    IN p_name VARCHAR(255),
+    IN p_description TEXT,
+    IN p_is_deleted TINYINT(1),
+    IN p_shop_ids VARCHAR(255),
+    IN p_clear_shops TINYINT(1),
+    IN p_clear_description TINYINT(1),
+    out new_size_id bigint
+    
+)
+BEGIN
+	DECLARE shop_id bigint default NULL;
+    DECLARE shop_exists INT DEFAULT 0;
+    DECLARE shop_id_x INT DEFAULT 1;
+    DECLARE shop_id_exists INT DEFAULT 0;
+   	DECLARE shop_size_exists INT DEFAULT 0;
+   
+    DECLARE error_code VARCHAR(255) default NULL;
+    DECLARE error_message VARCHAR(255) default NULL;
+   
+   	DECLARE EXIT HANDLER FOR SQLEXCEPTION, sqlwarning
+   	BEGIN
+	   	ROLLBACK;
+	   	GET DIAGNOSTICS CONDITION 1
+	   		error_message = MESSAGE_TEXT;
+	   	
+	   	SELECT error_message as error_message;
+   		
+	END;
+
+   		UPDATE categories
+    	SET
+        name = COALESCE(p_name, name),
+        is_deleted = COALESCE(p_is_deleted, is_deleted),
+        description = CASE 
+	        WHEN p_clear_description IS TRUE THEN NULL ELSE COALESCE(p_description, description) END,
+        updated_at = NOW()
+    	WHERE id = p_size_id;
+    
+    	IF p_clear_shops IS TRUE THEN
+    		SELECT COUNT(*) INTO shop_size_exists
+        	FROM shop_categories WHERE size_id = p_size_id;
+        	IF shop_size_exists > 0 THEN
+        		DELETE FROM shop_categories WHERE size_id = p_size_id;
+        	END IF;
+    	ELSE
+    		IF p_shop_ids IS NOT NULL THEN
+    			SELECT COUNT(*) INTO shop_size_exists
+        		FROM shop_categories WHERE size_id = p_size_id;
+        		IF shop_size_exists > 0 THEN
+        			DELETE FROM shop_categories WHERE size_id = p_size_id;
+        		END IF;
+           		SET shop_id_exists = LENGTH(p_shop_ids) - LENGTH(REPLACE(p_shop_ids, ',', '')) + 1;
+       
+        		SELECT COUNT(*) INTO shop_exists
+        		FROM shops
+        		WHERE FIND_IN_SET(id, REGEXP_REPLACE(p_shop_ids, '\\s+', '')) > 0;
+    
+        		IF shop_exists = shop_id_exists THEN
+            		WHILE shop_id_x <= shop_exists DO
+                		SET shop_id = TRIM(SUBSTRING_INDEX(SUBSTRING_INDEX(p_shop_ids, ',', shop_id_x), ',', -1));
+        
+            			INSERT INTO shop_categories (size_id, shop_id) VALUES (p_size_id, shop_id);
+        
+                		SET shop_id_x = shop_id_x + 1;
+            		END WHILE;
+           		ELSE
+               		SET error_message = CONCAT('Some of your given shop_ids ', '[', REGEXP_REPLACE(p_shop_ids, '\\s+', ''), ']', ' not found');
+              
+               		SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = error_message;
+           		END IF;
+       
+       		END IF;   
+    	END IF;
+   
+   		SET new_size_id = p_size_id;
+  
+END ;;
+DELIMITER ;
+/*!50003 SET sql_mode              = @saved_sql_mode */ ;
+/*!50003 SET character_set_client  = @saved_cs_client */ ;
+/*!50003 SET character_set_results = @saved_cs_results */ ;
+/*!50003 SET collation_connection  = @saved_col_connection */ ;
+/*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
+/*!50003 SET sql_mode              = 'IGNORE_SPACE,STRICT_TRANS_TABLES,ERROR_FOR_DIVISION_BY_ZERO,NO_AUTO_CREATE_USER,NO_ENGINE_SUBSTITUTION' */ ;
 /*!50003 DROP PROCEDURE IF EXISTS `update_subscription_payment` */;
 /*!50003 SET @saved_cs_client      = @@character_set_client */ ;
 /*!50003 SET @saved_cs_results     = @@character_set_results */ ;
@@ -3529,6 +3428,6 @@ DELIMITER ;
 /*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
 /*!40101 SET CHARACTER_SET_RESULTS=@OLD_CHARACTER_SET_RESULTS */;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
-/*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
+/*M!100616 SET NOTE_VERBOSITY=@OLD_NOTE_VERBOSITY */;
 
--- Dump completed on 2024-12-12  0:54:10
+-- Dump completed on 2024-12-12 16:46:26

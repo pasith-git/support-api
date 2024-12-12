@@ -189,6 +189,23 @@ public class ScriptSql {
                         "    FOREIGN KEY (shop_id) REFERENCES shops(id) ON DELETE CASCADE\n" + //
                         ");";
 
+        public static String createSize = "CREATE TABLE sizes (\n" + //
+                        "    id BIGINT PRIMARY KEY AUTO_INCREMENT,\n" + //
+                        "    name VARCHAR(255) NOT NULL,\n" + //
+                        "    description TEXT,\n" + //
+                        "    is_deleted TINYINT(1) NOT NULL DEFAULT 0,\n" + //
+                        "    created_at DATETIME NOT NULL,\n" + //
+                        "    updated_at DATETIME NOT NULL\n" + //
+                        ");";
+
+        public static String createShopSize = "CREATE TABLE shop_sizes (\n" + //
+                        "    size_id BIGINT NOT NULL,\n" + //
+                        "    shop_id BIGINT NOT NULL,\n" + //
+                        "    PRIMARY KEY (size_id, shop_id),\n" + //
+                        "    FOREIGN KEY (size_id) REFERENCES sizes(id) ON DELETE CASCADE,\n" + //
+                        "    FOREIGN KEY (shop_id) REFERENCES shops(id) ON DELETE CASCADE\n" + //
+                        ");";
+
 }
 
 // CHECK (amount >= 0)

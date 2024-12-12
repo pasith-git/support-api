@@ -77,96 +77,96 @@ public class CategoryController {
 
                 if (filterGlobal.isPresent()) {
 
-                        dataFilters.add(new DataFilter("filter_global_like_by_name", "r.name",
+                        dataFilters.add(new DataFilter("filter_global_like_by_name", "c.name",
                                         DataTypeFilter.FILTER,
                                         DataOperatorTypeFilter.LIKE,
                                         DataFormatTypeFilter.STRING, SeperatorFilter.OR, filterGlobal));
-                        dataFilters.add(new DataFilter("filter_global_like_by_description", "r.description",
+                        dataFilters.add(new DataFilter("filter_global_like_by_description", "c.description",
                                         DataTypeFilter.FILTER,
                                         DataOperatorTypeFilter.LIKE,
                                         DataFormatTypeFilter.STRING, SeperatorFilter.OR, filterGlobal));
-                        dataFilters.add(new DataFilter("filter_global_like_by_created_at", "r.created_at",
+                        dataFilters.add(new DataFilter("filter_global_like_by_created_at", "c.created_at",
                                         DataTypeFilter.FILTER,
                                         DataOperatorTypeFilter.LIKE,
                                         DataFormatTypeFilter.STRING, SeperatorFilter.OR, filterGlobal));
-                        dataFilters.add(new DataFilter("filter_global_like_by_updated_at", "r.updated_at",
+                        dataFilters.add(new DataFilter("filter_global_like_by_updated_at", "c.updated_at",
                                         DataTypeFilter.FILTER,
                                         DataOperatorTypeFilter.LIKE,
                                         DataFormatTypeFilter.STRING, SeperatorFilter.OR, filterGlobal));
                 }
 
                 if (filterLikeByName.isPresent()) {
-                        dataFilters.add(new DataFilter("filter_like_by_name", "r.name", DataTypeFilter.FILTER,
+                        dataFilters.add(new DataFilter("filter_like_by_name", "c.name", DataTypeFilter.FILTER,
                                         DataOperatorTypeFilter.LIKE,
                                         DataFormatTypeFilter.STRING, filterLikeByName));
                 }
 
                 if (filterLikeByDescription.isPresent()) {
-                        dataFilters.add(new DataFilter("filter_like_by_description", "r.description",
+                        dataFilters.add(new DataFilter("filter_like_by_description", "c.description",
                                         DataTypeFilter.FILTER,
                                         DataOperatorTypeFilter.LIKE,
                                         DataFormatTypeFilter.STRING, filterLikeByDescription));
                 }
 
                 if (filterDateTimeBetweenByCreatedAt.isPresent()) {
-                        dataFilters.add(new DataFilter("filter_date_time_between_by_created_at", "r.created_at",
+                        dataFilters.add(new DataFilter("filter_date_time_between_by_created_at", "c.created_at",
                                         DataTypeFilter.FILTER,
                                         DataOperatorTypeFilter.BETWEEN,
                                         DataFormatTypeFilter.DATETIME, filterDateTimeBetweenByCreatedAt));
                 }
 
                 if (filterDateBetweenByCreatedAt.isPresent()) {
-                        dataFilters.add(new DataFilter("filter_date_between_by_created_at", "r.created_at",
+                        dataFilters.add(new DataFilter("filter_date_between_by_created_at", "c.created_at",
                                         DataTypeFilter.FILTER,
                                         DataOperatorTypeFilter.BETWEEN,
                                         DataFormatTypeFilter.DATE, filterDateBetweenByCreatedAt));
                 }
 
                 if (filterTimeBetweenByCreatedAt.isPresent()) {
-                        dataFilters.add(new DataFilter("filter_time_between_by_created_at", "r.created_at",
+                        dataFilters.add(new DataFilter("filter_time_between_by_created_at", "c.created_at",
                                         DataTypeFilter.FILTER,
                                         DataOperatorTypeFilter.BETWEEN,
                                         DataFormatTypeFilter.TIME, filterTimeBetweenByCreatedAt));
                 }
 
                 if (filterDateTimeBetweenByUpdatedAt.isPresent()) {
-                        dataFilters.add(new DataFilter("filter_date_time_between_by_updated_at", "r.updated_at",
+                        dataFilters.add(new DataFilter("filter_date_time_between_by_updated_at", "c.updated_at",
                                         DataTypeFilter.FILTER,
                                         DataOperatorTypeFilter.BETWEEN,
                                         DataFormatTypeFilter.DATETIME, filterDateTimeBetweenByUpdatedAt));
                 }
 
                 if (filterDateBetweenByUpdatedAt.isPresent()) {
-                        dataFilters.add(new DataFilter("filter_date_between_by_updated_at", "r.updated_at",
+                        dataFilters.add(new DataFilter("filter_date_between_by_updated_at", "c.updated_at",
                                         DataTypeFilter.FILTER,
                                         DataOperatorTypeFilter.BETWEEN,
                                         DataFormatTypeFilter.DATE, filterDateBetweenByUpdatedAt));
                 }
 
                 if (filterTimeBetweenByUpdatedAt.isPresent()) {
-                        dataFilters.add(new DataFilter("filter_time_between_by_updated_at", "r.updated_at",
+                        dataFilters.add(new DataFilter("filter_time_between_by_updated_at", "c.updated_at",
                                         DataTypeFilter.FILTER,
                                         DataOperatorTypeFilter.BETWEEN,
                                         DataFormatTypeFilter.TIME, filterTimeBetweenByUpdatedAt));
                 }
 
                 if (sortByName.isPresent()) {
-                        dataFilters.add(new DataFilter("sort_by_name", "r.name", DataTypeFilter.SORT,
+                        dataFilters.add(new DataFilter("sort_by_name", "c.name", DataTypeFilter.SORT,
                                         sortByName));
                 }
 
                 if (sortByDescription.isPresent()) {
-                        dataFilters.add(new DataFilter("sort_by_description", "r.description", DataTypeFilter.SORT,
+                        dataFilters.add(new DataFilter("sort_by_description", "c.description", DataTypeFilter.SORT,
                                         sortByDescription));
                 }
 
                 if (sortByCreatedAt.isPresent()) {
-                        dataFilters.add(new DataFilter("sort_by_created_at", "r.created_at", DataTypeFilter.SORT,
+                        dataFilters.add(new DataFilter("sort_by_created_at", "c.created_at", DataTypeFilter.SORT,
                                         sortByCreatedAt));
                 }
 
                 if (sortByUpdatedAt.isPresent()) {
-                        dataFilters.add(new DataFilter("sort_by_updated_at", "r.updated_at", DataTypeFilter.SORT,
+                        dataFilters.add(new DataFilter("sort_by_updated_at", "c.updated_at", DataTypeFilter.SORT,
                                         sortByUpdatedAt));
                 }
 
