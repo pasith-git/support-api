@@ -206,6 +206,73 @@ public class ScriptSql {
                         "    FOREIGN KEY (shop_id) REFERENCES shops(id) ON DELETE CASCADE\n" + //
                         ");";
 
+        public static String createProduct = "CREATE TABLE products (\n" + //
+                        "    id BIGINT PRIMARY KEY AUTO_INCREMENT,\n" + //
+                        "    name VARCHAR(255) NOT NULL,\n" + //
+                        "    original_main_image_file_name VARCHAR(255),\n" + //
+                        "    main_image_path VARCHAR(255) UNIQUE,\n" + //
+                        "    description TEXT,\n" + //
+                        "    category_id BIGINT NOT NULL,\n" + //
+                        "    FOREIGN KEY (category_id) REFERENCES categories(id),\n" + //
+                        "    type_id BIGINT NOT NULL,\n" + //
+                        "    FOREIGN KEY (type_id) REFERENCES types(id),\n" + //
+                        "    brand_id BIGINT,\n" + //
+                        "    FOREIGN KEY (brand_id) REFERENCES brands(id),\n" + //
+                        "    is_deleted TINYINT(1) NOT NULL DEFAULT 0,\n" + //
+                        "    created_at DATETIME NOT NULL,\n" + //
+                        "    updated_at DATETIME NOT NULL\n" + //
+                        ");";
+
+        public static String createShopProduct = "CREATE TABLE shop_products (\n" + //
+                        "    product_id BIGINT NOT NULL,\n" + //
+                        "    shop_id BIGINT NOT NULL,\n" + //
+                        "    PRIMARY KEY (product_id, shop_id),\n" + //
+                        "    FOREIGN KEY (product_id) REFERENCES products(id) ON DELETE CASCADE,\n" + //
+                        "    FOREIGN KEY (shop_id) REFERENCES shops(id) ON DELETE CASCADE\n" + //
+                        ");";
+
+        public static String createProductStock = "CREATE TABLE product_stocks (\n" + //
+                        "    id BIGINT PRIMARY KEY AUTO_INCREMENT,\n" + //
+                        "    price DECIMAL(15,2) NOT NULL DEFAULT 0.00,\n" + //
+                        "    quantity INT NOT NULL DEFAULT 0,\n" + //
+                        "    description TEXT,\n" + //
+                        "    product_id BIGINT NOT NULL,\n" + //
+                        "    FOREIGN KEY (product_id) REFERENCES products(id),\n" + //
+                        "    currency_id BIGINT NOT NULL,\n" + //
+                        "    FOREIGN KEY (currency_id) REFERENCES currencies(id),\n" + //
+                        "    size_id BIGINT NOT NULL,\n" + //
+                        "    FOREIGN KEY (size_id) REFERENCES sizes(id),\n" + //
+                        "    is_deleted TINYINT(1) NOT NULL DEFAULT 0,\n" + //
+                        "    created_at DATETIME NOT NULL,\n" + //
+                        "    updated_at DATETIME NOT NULL\n" + //
+                        ");";
+
+        public static String createOrder = "CREATE TABLE orders (\n" + //
+                        "    id BIGINT PRIMARY KEY AUTO_INCREMENT,\n" + //
+                        "    order_ref VARCHAR(255) NOT NULL UNIQUE,\n" + //
+                        "    total_price DECIMAL(15,2) NOT NULL DEFAULT 0.00,\n" + //
+                        "    description TEXT,\n" + //
+                        "    status ENUM('PENDING', 'SUCCESS', 'FAILED', 'DEFERRED') NOT NULL,\n" + //
+                        "    operated_at DATETIME,\n" + //
+                        "    is_deleted TINYINT(1) NOT NULL DEFAULT 0,\n" + //
+                        "    operated_id BIGINT,\n" + //
+                        "    FOREIGN KEY (operated_id) REFERENCES users(id),\n" + //
+                        "    customer_id BIGINT,\n" + //
+                        "    FOREIGN KEY (customer_id) REFERENCES users(id),\n" + //
+                        "    size_id BIGINT NOT NULL,\n" + //
+                        "    created_at DATETIME NOT NULL,\n" + //
+                        "    updated_at DATETIME NOT NULL\n" + //
+                        ");";
+
+        public static String createOrderDetails = "CREATE TABLE order_details (\n" + //
+                        "    order_id BIGINT NOT NULL,\n" + //
+                        "    product_stock_id BIGINT NOT NULL,\n" + //
+                        "    quantity INT NOT NULL DEFAULT 0,\n" + //
+                        "    latest_stock INT NOT NULL DEFAULT 0,\n" + //
+                        "    PRIMARY KEY (order_id, product_stock_id),\n" + //
+                        "    FOREIGN KEY (order_id) REFERENCES orders(id) ON DELETE CASCADE,\n" + //
+                        "    FOREIGN KEY (product_stock_id) REFERENCES product_stocks(id) ON DELETE CASCADE\n" + //
+                        ");";
 }
 
 // CHECK (amount >= 0)
