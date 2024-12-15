@@ -17,6 +17,33 @@
 /*!40111 SET @OLD_SQL_NOTES=@@SQL_NOTES, SQL_NOTES=0 */;
 
 --
+-- Table structure for table `brands`
+--
+
+DROP TABLE IF EXISTS `brands`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `brands` (
+  `id` bigint(20) NOT NULL AUTO_INCREMENT,
+  `name` varchar(255) NOT NULL,
+  `description` text DEFAULT NULL,
+  `is_deleted` tinyint(1) NOT NULL DEFAULT 0,
+  `created_at` datetime NOT NULL,
+  `updated_at` datetime NOT NULL,
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `brands`
+--
+
+LOCK TABLES `brands` WRITE;
+/*!40000 ALTER TABLE `brands` DISABLE KEYS */;
+/*!40000 ALTER TABLE `brands` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
 -- Table structure for table `categories`
 --
 
@@ -31,7 +58,7 @@ CREATE TABLE `categories` (
   `created_at` datetime NOT NULL,
   `updated_at` datetime NOT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=6 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -40,6 +67,8 @@ CREATE TABLE `categories` (
 
 LOCK TABLES `categories` WRITE;
 /*!40000 ALTER TABLE `categories` DISABLE KEYS */;
+INSERT INTO `categories` VALUES
+(5,'test',NULL,0,'2024-12-15 17:34:32','2024-12-15 17:34:32');
 /*!40000 ALTER TABLE `categories` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -162,6 +191,153 @@ INSERT INTO `menus` VALUES
 UNLOCK TABLES;
 
 --
+-- Table structure for table `order_details`
+--
+
+DROP TABLE IF EXISTS `order_details`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `order_details` (
+  `order_id` bigint(20) NOT NULL,
+  `product_stock_id` bigint(20) NOT NULL,
+  `quantity` int(11) NOT NULL,
+  `latest_stock` int(11) NOT NULL,
+  `price` decimal(15,2) NOT NULL,
+  PRIMARY KEY (`order_id`,`product_stock_id`),
+  KEY `product_stock_id` (`product_stock_id`),
+  CONSTRAINT `order_details_ibfk_1` FOREIGN KEY (`order_id`) REFERENCES `orders` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `order_details_ibfk_2` FOREIGN KEY (`product_stock_id`) REFERENCES `product_stocks` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `order_details`
+--
+
+LOCK TABLES `order_details` WRITE;
+/*!40000 ALTER TABLE `order_details` DISABLE KEYS */;
+/*!40000 ALTER TABLE `order_details` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `orders`
+--
+
+DROP TABLE IF EXISTS `orders`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `orders` (
+  `id` bigint(20) NOT NULL AUTO_INCREMENT,
+  `order_ref` varchar(255) NOT NULL,
+  `total_price` decimal(15,2) NOT NULL,
+  `description` text DEFAULT NULL,
+  `status` enum('PENDING','SUCCESS','FAILED','DEFERRED') NOT NULL,
+  `payment_type` enum('CASH','CREDIT_CARD','BANK_TRANSFER') DEFAULT NULL,
+  `received_amount` decimal(15,2) DEFAULT NULL,
+  `operated_at` datetime DEFAULT NULL,
+  `is_deleted` tinyint(1) NOT NULL DEFAULT 0,
+  `operated_id` bigint(20) DEFAULT NULL,
+  `customer_id` bigint(20) DEFAULT NULL,
+  `vat_id` bigint(20) DEFAULT NULL,
+  `created_at` datetime NOT NULL,
+  `updated_at` datetime NOT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `order_ref` (`order_ref`),
+  KEY `operated_id` (`operated_id`),
+  KEY `customer_id` (`customer_id`),
+  KEY `vat_id` (`vat_id`),
+  CONSTRAINT `orders_ibfk_1` FOREIGN KEY (`operated_id`) REFERENCES `users` (`id`),
+  CONSTRAINT `orders_ibfk_2` FOREIGN KEY (`customer_id`) REFERENCES `users` (`id`),
+  CONSTRAINT `orders_ibfk_3` FOREIGN KEY (`vat_id`) REFERENCES `vats` (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `orders`
+--
+
+LOCK TABLES `orders` WRITE;
+/*!40000 ALTER TABLE `orders` DISABLE KEYS */;
+/*!40000 ALTER TABLE `orders` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `product_stocks`
+--
+
+DROP TABLE IF EXISTS `product_stocks`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `product_stocks` (
+  `id` bigint(20) NOT NULL AUTO_INCREMENT,
+  `price` decimal(15,2) NOT NULL DEFAULT 0.00,
+  `quantity` int(11) NOT NULL DEFAULT 0,
+  `description` text DEFAULT NULL,
+  `product_id` bigint(20) NOT NULL,
+  `currency_id` bigint(20) NOT NULL,
+  `size_id` bigint(20) NOT NULL,
+  `is_deleted` tinyint(1) NOT NULL DEFAULT 0,
+  `created_at` datetime NOT NULL,
+  `updated_at` datetime NOT NULL,
+  PRIMARY KEY (`id`),
+  KEY `product_id` (`product_id`),
+  KEY `currency_id` (`currency_id`),
+  KEY `size_id` (`size_id`),
+  CONSTRAINT `product_stocks_ibfk_1` FOREIGN KEY (`product_id`) REFERENCES `products` (`id`),
+  CONSTRAINT `product_stocks_ibfk_2` FOREIGN KEY (`currency_id`) REFERENCES `currencies` (`id`),
+  CONSTRAINT `product_stocks_ibfk_3` FOREIGN KEY (`size_id`) REFERENCES `sizes` (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `product_stocks`
+--
+
+LOCK TABLES `product_stocks` WRITE;
+/*!40000 ALTER TABLE `product_stocks` DISABLE KEYS */;
+/*!40000 ALTER TABLE `product_stocks` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `products`
+--
+
+DROP TABLE IF EXISTS `products`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `products` (
+  `id` bigint(20) NOT NULL AUTO_INCREMENT,
+  `name` varchar(255) NOT NULL,
+  `original_main_image_file_name` varchar(255) DEFAULT NULL,
+  `main_image_path` varchar(255) DEFAULT NULL,
+  `description` text DEFAULT NULL,
+  `category_id` bigint(20) NOT NULL,
+  `type_id` bigint(20) NOT NULL,
+  `brand_id` bigint(20) DEFAULT NULL,
+  `is_deleted` tinyint(1) NOT NULL DEFAULT 0,
+  `created_at` datetime NOT NULL,
+  `updated_at` datetime NOT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `main_image_path` (`main_image_path`),
+  KEY `category_id` (`category_id`),
+  KEY `type_id` (`type_id`),
+  KEY `brand_id` (`brand_id`),
+  CONSTRAINT `products_ibfk_1` FOREIGN KEY (`category_id`) REFERENCES `categories` (`id`),
+  CONSTRAINT `products_ibfk_2` FOREIGN KEY (`type_id`) REFERENCES `types` (`id`),
+  CONSTRAINT `products_ibfk_3` FOREIGN KEY (`brand_id`) REFERENCES `brands` (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `products`
+--
+
+LOCK TABLES `products` WRITE;
+/*!40000 ALTER TABLE `products` DISABLE KEYS */;
+/*!40000 ALTER TABLE `products` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
 -- Table structure for table `roles`
 --
 
@@ -219,7 +395,7 @@ CREATE TABLE `sessions` (
   UNIQUE KEY `ip_address` (`ip_address`,`user_agent`,`user_id`),
   KEY `user_id` (`user_id`),
   CONSTRAINT `sessions_ibfk_1` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE
-) ENGINE=InnoDB AUTO_INCREMENT=6 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=10 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -231,8 +407,36 @@ LOCK TABLES `sessions` WRITE;
 INSERT INTO `sessions` VALUES
 (2,'Pinpype_EWp0Y-R8lipoQWHopWpcFAz9XBEt6xtbhd-6B_qBUhs','2024-12-11 16:09:00','Pinpype_Je0hf8DWy6Rbx9pwZ-aq9pNjoWFVypdVqb6DJSSO-kk','2025-01-09 16:09:00',0,'PostmanRuntime/7.42.0','0:0:0:0:0:0:0:1',1,'2024-11-17 15:02:05','2024-12-10 16:09:40'),
 (4,'Pinpype_d9vHJzKXx6eHxeqQIroycwVrTjSgyDcQd_kIKqrds7g','2024-11-24 09:15:00','Pinpype_fWuHgbMH40sti8udgAS-b8QQwCDanJGyXyUILZagqcg','2024-12-23 09:15:00',0,'PostmanRuntime/7.42.0','0:0:0:0:0:0:0:1',3,'2024-11-19 15:44:05','2024-11-23 09:15:37'),
-(5,'Pinpype_VmEl1k3zg_uUBFZgyGqLb24lLOJ6W7_mS_DKkxuYJHU','2024-12-03 09:14:00','Pinpype_GEfSJ4Sl5zyyMcjtjH6Yk5VVUVshoezf2qgUKQjxN9Y','2025-01-01 09:14:00',0,'Mozilla/5.0 (X11; Ubuntu; Linux x86_64; rv:133.0) Gecko/20100101 Firefox/133.0','127.0.0.1',1,'2024-12-02 09:14:13','2024-12-02 09:14:13');
+(5,'Pinpype_VmEl1k3zg_uUBFZgyGqLb24lLOJ6W7_mS_DKkxuYJHU','2024-12-03 09:14:00','Pinpype_GEfSJ4Sl5zyyMcjtjH6Yk5VVUVshoezf2qgUKQjxN9Y','2025-01-01 09:14:00',0,'Mozilla/5.0 (X11; Ubuntu; Linux x86_64; rv:133.0) Gecko/20100101 Firefox/133.0','127.0.0.1',1,'2024-12-02 09:14:13','2024-12-02 09:14:13'),
+(6,'Pinpype_L2VbX8jNcw8ofeVRQIk7cyg7e6qdXxTy4abs-bOfBVQ','2024-12-14 17:11:00','Pinpype_V0x8DtqCKMGt65Fqa-9zd8wMIBF_7hh1puGiV_3vF1k','2025-01-12 17:11:00',0,'0:0:0:0:0:0:0:1','PostmanRuntime/7.43.0',1,'2024-12-13 17:11:10','2024-12-13 17:11:10'),
+(9,'Pinpype_C-X1SANH5_srox4XTMKbPM-oBzOtWmHg00A6Z3ne_uQ','2024-12-15 18:18:00','Pinpype_6eojo1waUFb8ogfu_eoZKLrZmqLcTqhfSQ9wyzod_o8','2025-01-13 18:18:00',0,'PostmanRuntime/7.43.0','0:0:0:0:0:0:0:1',1,'2024-12-14 18:18:23','2024-12-14 18:18:23');
 /*!40000 ALTER TABLE `sessions` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `shop_brands`
+--
+
+DROP TABLE IF EXISTS `shop_brands`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `shop_brands` (
+  `brand_id` bigint(20) NOT NULL,
+  `shop_id` bigint(20) NOT NULL,
+  PRIMARY KEY (`brand_id`,`shop_id`),
+  KEY `shop_id` (`shop_id`),
+  CONSTRAINT `shop_brands_ibfk_1` FOREIGN KEY (`brand_id`) REFERENCES `brands` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `shop_brands_ibfk_2` FOREIGN KEY (`shop_id`) REFERENCES `shops` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `shop_brands`
+--
+
+LOCK TABLES `shop_brands` WRITE;
+/*!40000 ALTER TABLE `shop_brands` DISABLE KEYS */;
+/*!40000 ALTER TABLE `shop_brands` ENABLE KEYS */;
 UNLOCK TABLES;
 
 --
@@ -258,7 +462,35 @@ CREATE TABLE `shop_categories` (
 
 LOCK TABLES `shop_categories` WRITE;
 /*!40000 ALTER TABLE `shop_categories` DISABLE KEYS */;
+INSERT INTO `shop_categories` VALUES
+(5,6);
 /*!40000 ALTER TABLE `shop_categories` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `shop_products`
+--
+
+DROP TABLE IF EXISTS `shop_products`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `shop_products` (
+  `product_id` bigint(20) NOT NULL,
+  `shop_id` bigint(20) NOT NULL,
+  PRIMARY KEY (`product_id`,`shop_id`),
+  KEY `shop_id` (`shop_id`),
+  CONSTRAINT `shop_products_ibfk_1` FOREIGN KEY (`product_id`) REFERENCES `products` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `shop_products_ibfk_2` FOREIGN KEY (`shop_id`) REFERENCES `shops` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `shop_products`
+--
+
+LOCK TABLES `shop_products` WRITE;
+/*!40000 ALTER TABLE `shop_products` DISABLE KEYS */;
+/*!40000 ALTER TABLE `shop_products` ENABLE KEYS */;
 UNLOCK TABLES;
 
 --
@@ -337,7 +569,7 @@ CREATE TABLE `shops` (
   UNIQUE KEY `logo_image_path` (`logo_image_path`),
   KEY `subscription_tracking_id` (`subscription_tracking_id`),
   CONSTRAINT `shops_ibfk_1` FOREIGN KEY (`subscription_tracking_id`) REFERENCES `subscription_trackings` (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=7 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -346,6 +578,8 @@ CREATE TABLE `shops` (
 
 LOCK TABLES `shops` WRITE;
 /*!40000 ALTER TABLE `shops` DISABLE KEYS */;
+INSERT INTO `shops` VALUES
+(6,1,'Pinpype-shop',NULL,NULL,NULL,NULL,NULL,NULL,1,'2024-12-15 17:06:38','2024-12-15 17:06:38');
 /*!40000 ALTER TABLE `shops` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -487,7 +721,7 @@ CREATE TABLE `subscription_trackings` (
 LOCK TABLES `subscription_trackings` WRITE;
 /*!40000 ALTER TABLE `subscription_trackings` DISABLE KEYS */;
 INSERT INTO `subscription_trackings` VALUES
-(1,61,2,300.00,NULL,'ACTIVE',0,'2024-11-12 17:45:27',3,'2024-12-13 17:45:27','2024-11-12 17:45:27','2024-11-12 17:45:27',0,20,0);
+(1,1,2,300.00,NULL,'ACTIVE',0,'2024-11-12 17:45:27',3,'2024-12-29 17:45:27','2024-11-12 17:45:27','2024-12-15 17:06:38',1,20,0);
 /*!40000 ALTER TABLE `subscription_trackings` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -542,7 +776,6 @@ CREATE TABLE `user_roles` (
 LOCK TABLES `user_roles` WRITE;
 /*!40000 ALTER TABLE `user_roles` DISABLE KEYS */;
 INSERT INTO `user_roles` VALUES
-(1,1),
 (1,6);
 /*!40000 ALTER TABLE `user_roles` ENABLE KEYS */;
 UNLOCK TABLES;
@@ -580,9 +813,38 @@ CREATE TABLE `users` (
 LOCK TABLES `users` WRITE;
 /*!40000 ALTER TABLE `users` DISABLE KEYS */;
 INSERT INTO `users` VALUES
-(1,'pth',NULL,'pvongnorkeo@gmail.com','$argon2id$v=19$m=8,t=2,p=4$nDSczAKWkCzM3iEsvd1rrQ$Rn1TbZR1JoNILTxjpiLsffoPWbWT+JACmKCWmvR9AYU',1,0,'2024-12-10 16:09:00','2024-11-16 16:16:14','2024-12-10 16:09:40',NULL),
+(1,'pth',NULL,'pvongnorkeo@gmail.com','$argon2id$v=19$m=8,t=2,p=4$nDSczAKWkCzM3iEsvd1rrQ$Rn1TbZR1JoNILTxjpiLsffoPWbWT+JACmKCWmvR9AYU',1,0,'2024-12-14 18:18:00','2024-11-16 16:16:14','2024-12-14 18:18:23',NULL),
 (3,'02541','ທ.  ປະສິດ ວົງໜໍ່ແກ້ວ',NULL,'$argon2id$v=19$m=8,t=2,p=4$j76xFU4yFQfksR2yX7ciZg$Aht4kPSKJMNbbe8t2dsgIT+E/UrS7G7hCo7orFyHCRM',1,0,'2024-11-23 09:15:00','2024-11-19 15:44:05','2024-11-23 09:15:37',NULL);
 /*!40000 ALTER TABLE `users` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `vats`
+--
+
+DROP TABLE IF EXISTS `vats`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `vats` (
+  `id` bigint(20) NOT NULL AUTO_INCREMENT,
+  `name` varchar(255) NOT NULL,
+  `rate` decimal(5,2) NOT NULL,
+  `description` text DEFAULT NULL,
+  `is_deleted` tinyint(1) NOT NULL DEFAULT 0,
+  `created_at` datetime NOT NULL,
+  `updated_at` datetime NOT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `name` (`name`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `vats`
+--
+
+LOCK TABLES `vats` WRITE;
+/*!40000 ALTER TABLE `vats` DISABLE KEYS */;
+/*!40000 ALTER TABLE `vats` ENABLE KEYS */;
 UNLOCK TABLES;
 
 --
@@ -716,15 +978,12 @@ BEGIN
    
    	DECLARE EXIT HANDLER FOR SQLEXCEPTION, sqlwarning
    	BEGIN
-	   	rollback;
 	   	GET DIAGNOSTICS CONDITION 1
 	   		error_message = MESSAGE_TEXT;
 	   	
 	   	SELECT error_message as error_message;
    		
 	END;
-
-    START TRANSACTION;
 
     	INSERT INTO categories (name, description, is_deleted, created_at, updated_at)
     	VALUES (p_name, p_description, p_is_deleted, NOW(), NOW());
@@ -754,8 +1013,6 @@ BEGIN
            END IF;
        
        END IF;    
-    
-    COMMIT;
 
 END ;;
 DELIMITER ;
@@ -792,15 +1049,12 @@ BEGIN
    
    	DECLARE EXIT HANDLER FOR SQLEXCEPTION, sqlwarning
    	BEGIN
-	   	rollback;
 	   	GET DIAGNOSTICS CONDITION 1
 	   		error_message = MESSAGE_TEXT;
 	   	
 	   	SELECT error_message as error_message;
    		
 	END;
-
-    START TRANSACTION;
 
     	INSERT INTO categories (name, description, is_deleted, created_at, updated_at)
     	VALUES (p_name, p_description, p_is_deleted, NOW(), NOW());
@@ -830,8 +1084,6 @@ BEGIN
            END IF;
        
        END IF;    
-    
-    COMMIT;
 
 END ;;
 DELIMITER ;
@@ -864,7 +1116,6 @@ BEGIN
    
    	DECLARE EXIT HANDLER FOR SQLEXCEPTION, sqlwarning
    	BEGIN
-	   	rollback;
 	   	GET DIAGNOSTICS CONDITION 1
 	   		error_message = MESSAGE_TEXT;
 	   	
@@ -906,342 +1157,17 @@ BEGIN
 	
    	DECLARE EXIT HANDLER FOR SQLEXCEPTION, sqlwarning
    	BEGIN
-	   	rollback;
 	   	GET DIAGNOSTICS CONDITION 1
 	   		error_message = MESSAGE_TEXT;
 	   	
 	   	SELECT error_message as error_message;
    		
 	END;
-
-    START TRANSACTION;
 
     	INSERT INTO roles (related_id, title, description, image_path, created_at, updated_at)
     	VALUES (p_related_id, p_title, p_description, p_image_path , NOW(), NOW());
    
        SET new_gallery_id = LAST_INSERT_ID();    
-    
-    COMMIT;
-
-END ;;
-DELIMITER ;
-/*!50003 SET sql_mode              = @saved_sql_mode */ ;
-/*!50003 SET character_set_client  = @saved_cs_client */ ;
-/*!50003 SET character_set_results = @saved_cs_results */ ;
-/*!50003 SET collation_connection  = @saved_col_connection */ ;
-/*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
-/*!50003 SET sql_mode              = 'IGNORE_SPACE,STRICT_TRANS_TABLES,ERROR_FOR_DIVISION_BY_ZERO,NO_AUTO_CREATE_USER,NO_ENGINE_SUBSTITUTION' */ ;
-/*!50003 DROP PROCEDURE IF EXISTS `create_loan` */;
-/*!50003 SET @saved_cs_client      = @@character_set_client */ ;
-/*!50003 SET @saved_cs_results     = @@character_set_results */ ;
-/*!50003 SET @saved_col_connection = @@collation_connection */ ;
-/*!50003 SET character_set_client  = utf8mb4 */ ;
-/*!50003 SET character_set_results = utf8mb4 */ ;
-/*!50003 SET collation_connection  = utf8mb4_general_ci */ ;
-DELIMITER ;;
-CREATE DEFINER=`pth`@`localhost` PROCEDURE `create_loan`(
-    IN p_all_task_completed_date DATETIME,
-    IN p_document_number VARCHAR(255),
-    IN p_document_received_date DATETIME,
-    IN p_else_offered_by VARCHAR(100),
-    IN p_file_path VARCHAR(255),
-    IN p_loan_amount DECIMAL(15,2),
-    IN p_loan_target TEXT,
-    IN p_offered_by VARCHAR(100),
-    IN p_los_document_number VARCHAR(255),
-    IN p_review_completed_date DATETIME,
-    IN p_review_type ENUM('PRINT', 'REVIEW'),
-    IN p_currency_id BIGINT,
-    IN p_loan_department_id BIGINT,
-    IN p_loan_type_id BIGINT,
-    IN p_reported_by_id BIGINT,
-    IN p_responsible_by_id BIGINT,
-    IN p_result_consideration VARCHAR(255),
-    IN p_description TEXT,
-    IN p_is_deleted TINYINT(1),
-    IN p_original_file_name VARCHAR(255),
-    out new_loan_id bigint
-    
-)
-BEGIN
-
-   	DECLARE error_code VARCHAR(255) default NULL;
-    DECLARE error_message VARCHAR(255) default NULL;
-   
-   	DECLARE EXIT HANDLER FOR SQLEXCEPTION, sqlwarning
-   	BEGIN
-	   	rollback;
-	   	GET DIAGNOSTICS CONDITION 1
-	   		error_message = MESSAGE_TEXT;
-	   	
-	   	SELECT error_message as error_message;
-   		
-	END;
-
-    	INSERT INTO loans (all_task_completed_date, description, document_number, document_received_date, else_offered_by, file_path, loan_amount, loan_target, offered_by, los_document_number, review_completed_date, review_type, currency_id, loan_department_id,
-    	loan_type_id, reported_by_id, responsible_by_id, result_consideration, is_deleted, original_file_name, created_at, updated_at)
-    	VALUES (p_all_task_completed_date, p_description, p_document_number, p_document_received_date, p_else_offered_by, p_file_path, p_loan_amount, p_loan_target, p_offered_by, p_los_document_number, p_review_completed_date, p_review_type, p_currency_id, p_loan_department_id,
-    p_loan_type_id, p_reported_by_id, p_responsible_by_id, p_result_consideration, p_is_deleted, p_original_file_name, NOW(), NOW());
-   
-       SET new_loan_id = LAST_INSERT_ID();  
-
-END ;;
-DELIMITER ;
-/*!50003 SET sql_mode              = @saved_sql_mode */ ;
-/*!50003 SET character_set_client  = @saved_cs_client */ ;
-/*!50003 SET character_set_results = @saved_cs_results */ ;
-/*!50003 SET collation_connection  = @saved_col_connection */ ;
-/*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
-/*!50003 SET sql_mode              = 'IGNORE_SPACE,STRICT_TRANS_TABLES,ERROR_FOR_DIVISION_BY_ZERO,NO_AUTO_CREATE_USER,NO_ENGINE_SUBSTITUTION' */ ;
-/*!50003 DROP PROCEDURE IF EXISTS `create_loan_approval` */;
-/*!50003 SET @saved_cs_client      = @@character_set_client */ ;
-/*!50003 SET @saved_cs_results     = @@character_set_results */ ;
-/*!50003 SET @saved_col_connection = @@collation_connection */ ;
-/*!50003 SET character_set_client  = utf8mb4 */ ;
-/*!50003 SET character_set_results = utf8mb4 */ ;
-/*!50003 SET collation_connection  = utf8mb4_general_ci */ ;
-DELIMITER ;;
-CREATE DEFINER=`pth`@`localhost` PROCEDURE `create_loan_approval`(
-    IN p_approve_completed_date DATETIME,
-    In p_comment VARCHAR(255),
-    IN p_file_path VARCHAR(255),
-    IN p_status ENUM('APPROVED', 'PENDING', 'REJECTED'),
-    IN p_loan_id BIGINT,
-    IN p_loan_progress_type_id BIGINT,
-    IN p_approved_by_id BIGINT,
-    IN p_sent_by_id BIGINT,
-    IN p_is_deleted TINYINT(1),
-    IN p_original_file_name VARCHAR(255),
-    out new_loan_approval_id bigint
-    
-)
-BEGIN
-
-   	DECLARE error_code VARCHAR(255) default NULL;
-    DECLARE error_message VARCHAR(255) default NULL;
-   
-   	DECLARE EXIT HANDLER FOR SQLEXCEPTION, sqlwarning
-   	BEGIN
-	   	rollback;
-	   	GET DIAGNOSTICS CONDITION 1
-	   		error_message = MESSAGE_TEXT;
-	   	
-	   	SELECT error_message as error_message;
-   		
-	END;
-
-    	INSERT INTO loan_approvals (approve_completed_date, comment, file_path, status, loan_id, loan_progress_type_id, approved_by_id,
-    	sent_by_id, is_deleted, original_file_name, created_at, updated_at)
-    	VALUES (p_approve_completed_date, p_comment, p_file_path, p_status, p_loan_id, p_loan_progress_type_id, p_approved_by_id,
-    p_sent_by_id, p_is_deleted, p_original_file_name, NOW(), NOW());
-   
-       SET new_loan_approval_id = LAST_INSERT_ID();  
-
-END ;;
-DELIMITER ;
-/*!50003 SET sql_mode              = @saved_sql_mode */ ;
-/*!50003 SET character_set_client  = @saved_cs_client */ ;
-/*!50003 SET character_set_results = @saved_cs_results */ ;
-/*!50003 SET collation_connection  = @saved_col_connection */ ;
-/*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
-/*!50003 SET sql_mode              = 'IGNORE_SPACE,STRICT_TRANS_TABLES,ERROR_FOR_DIVISION_BY_ZERO,NO_AUTO_CREATE_USER,NO_ENGINE_SUBSTITUTION' */ ;
-/*!50003 DROP PROCEDURE IF EXISTS `create_loan_consideration` */;
-/*!50003 SET @saved_cs_client      = @@character_set_client */ ;
-/*!50003 SET @saved_cs_results     = @@character_set_results */ ;
-/*!50003 SET @saved_col_connection = @@collation_connection */ ;
-/*!50003 SET character_set_client  = utf8mb4 */ ;
-/*!50003 SET character_set_results = utf8mb4 */ ;
-/*!50003 SET collation_connection  = utf8mb4_general_ci */ ;
-DELIMITER ;;
-CREATE DEFINER=`pth`@`localhost` PROCEDURE `create_loan_consideration`(
-    IN p_comment VARCHAR(255),
-    IN p_status VARCHAR(255),
-    IN p_operated_id BIGINT,
-    IN p_loan_approval_id BIGINT,
-    out new_loan_consideration_id bigint
-    
-)
-BEGIN
-
-   	DECLARE error_code VARCHAR(255) default NULL;
-    DECLARE error_message VARCHAR(255) default NULL;
-   
-   	DECLARE EXIT HANDLER FOR SQLEXCEPTION, sqlwarning
-   	BEGIN
-	   	rollback;
-	   	GET DIAGNOSTICS CONDITION 1
-	   		error_message = MESSAGE_TEXT;
-	   	
-	   	SELECT error_message as error_message;
-   		
-	END;
-
-    	INSERT INTO loan_considerations (comment, status, operated_id, loan_approval_id, created_at, updated_at)
-    	VALUES (p_comment, p_status, p_operated_id, p_loan_approval_id, NOW(), NOW());
-   
-       SET new_loan_consideration_id = LAST_INSERT_ID();  
-
-END ;;
-DELIMITER ;
-/*!50003 SET sql_mode              = @saved_sql_mode */ ;
-/*!50003 SET character_set_client  = @saved_cs_client */ ;
-/*!50003 SET character_set_results = @saved_cs_results */ ;
-/*!50003 SET collation_connection  = @saved_col_connection */ ;
-/*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
-/*!50003 SET sql_mode              = 'IGNORE_SPACE,STRICT_TRANS_TABLES,ERROR_FOR_DIVISION_BY_ZERO,NO_AUTO_CREATE_USER,NO_ENGINE_SUBSTITUTION' */ ;
-/*!50003 DROP PROCEDURE IF EXISTS `create_loan_department` */;
-/*!50003 SET @saved_cs_client      = @@character_set_client */ ;
-/*!50003 SET @saved_cs_results     = @@character_set_results */ ;
-/*!50003 SET @saved_col_connection = @@collation_connection */ ;
-/*!50003 SET character_set_client  = utf8mb4 */ ;
-/*!50003 SET character_set_results = utf8mb4 */ ;
-/*!50003 SET collation_connection  = utf8mb4_general_ci */ ;
-DELIMITER ;;
-CREATE DEFINER=`pth`@`localhost` PROCEDURE `create_loan_department`(
-    IN p_name VARCHAR(70),
-    IN p_code VARCHAR(10),
-    IN p_description TEXT,
-    IN p_is_deleted TINYINT(1),
-    out new_loan_department_id bigint
-    
-)
-BEGIN
-
-   	DECLARE error_code VARCHAR(255) default NULL;
-    DECLARE error_message VARCHAR(255) default NULL;
-   
-   	DECLARE EXIT HANDLER FOR SQLEXCEPTION, sqlwarning
-   	BEGIN
-	   	rollback;
-	   	GET DIAGNOSTICS CONDITION 1
-	   		error_message = MESSAGE_TEXT;
-	   	
-	   	SELECT error_message as error_message;
-   		
-	END;
-
-    	INSERT INTO loan_departments (name, code, description, is_deleted, created_at, updated_at)
-    	VALUES (p_name, p_code, p_description, p_is_deleted, NOW(), NOW());
-   
-       SET new_loan_department_id = LAST_INSERT_ID();  
-
-END ;;
-DELIMITER ;
-/*!50003 SET sql_mode              = @saved_sql_mode */ ;
-/*!50003 SET character_set_client  = @saved_cs_client */ ;
-/*!50003 SET character_set_results = @saved_cs_results */ ;
-/*!50003 SET collation_connection  = @saved_col_connection */ ;
-/*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
-/*!50003 SET sql_mode              = 'IGNORE_SPACE,STRICT_TRANS_TABLES,ERROR_FOR_DIVISION_BY_ZERO,NO_AUTO_CREATE_USER,NO_ENGINE_SUBSTITUTION' */ ;
-/*!50003 DROP PROCEDURE IF EXISTS `create_loan_progress_type` */;
-/*!50003 SET @saved_cs_client      = @@character_set_client */ ;
-/*!50003 SET @saved_cs_results     = @@character_set_results */ ;
-/*!50003 SET @saved_col_connection = @@collation_connection */ ;
-/*!50003 SET character_set_client  = utf8mb4 */ ;
-/*!50003 SET character_set_results = utf8mb4 */ ;
-/*!50003 SET collation_connection  = utf8mb4_general_ci */ ;
-DELIMITER ;;
-CREATE DEFINER=`pth`@`localhost` PROCEDURE `create_loan_progress_type`(
-    IN p_name VARCHAR(70),
-    In p_order_number INT,
-    IN p_description TEXT,
-    IN p_is_deleted TINYINT(1),
-    IN p_is_result TINYINT(1),
-    IN p_role_ids VARCHAR(255),
-    out new_loan_progress_type_id bigint
-    
-)
-BEGIN
-	
-	DECLARE role_id bigint default NULL;
-    DECLARE role_exists INT DEFAULT 0;
-    DECLARE role_id_x INT DEFAULT 1;
-    DECLARE role_id_exists INT DEFAULT 0;
-
-   	DECLARE error_code VARCHAR(255) default NULL;
-    DECLARE error_message VARCHAR(255) default NULL;
-   
-   	DECLARE EXIT HANDLER FOR SQLEXCEPTION, sqlwarning
-   	BEGIN
-	   	rollback;
-	   	GET DIAGNOSTICS CONDITION 1
-	   		error_message = MESSAGE_TEXT;
-	   	
-	   	SELECT error_message as error_message;
-   		
-	END;
-
-    	INSERT INTO loan_progress_types (name, order_number, description, is_deleted, is_result, created_at, updated_at)
-    	VALUES (p_name, p_order_number, p_description, p_is_deleted, p_is_result, NOW(), NOW());
-   
-       SET new_loan_progress_type_id = LAST_INSERT_ID();  
-      
-             IF p_role_ids IS NOT NULL THEN
-       
-           	SET role_id_exists = LENGTH(p_role_ids) - LENGTH(REPLACE(p_role_ids, ',', '')) + 1;
-       
-        	SELECT COUNT(*) INTO role_exists
-        	FROM roles
-        	WHERE FIND_IN_SET(id, REGEXP_REPLACE(p_role_ids, '\\s+', '')) > 0;
-    
-        	IF role_exists = role_id_exists THEN
-            	WHILE role_id_x <= role_exists DO
-                	SET role_id = TRIM(SUBSTRING_INDEX(SUBSTRING_INDEX(p_role_ids, ',', role_id_x), ',', -1));
-        
-                	INSERT INTO loan_progress_type_roles (loan_progress_type_id, role_id) VALUES (new_loan_progress_type_id, role_id);
-        
-                	SET role_id_x = role_id_x + 1;
-            	END WHILE;
-           ELSE
-               SET error_message = CONCAT('Some of your given role_ids ', '[', REGEXP_REPLACE(p_role_ids, '\\s+', ''), ']', ' not found');
-              
-               SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = error_message;
-           END IF;
-       
-       END IF;   
-
-END ;;
-DELIMITER ;
-/*!50003 SET sql_mode              = @saved_sql_mode */ ;
-/*!50003 SET character_set_client  = @saved_cs_client */ ;
-/*!50003 SET character_set_results = @saved_cs_results */ ;
-/*!50003 SET collation_connection  = @saved_col_connection */ ;
-/*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
-/*!50003 SET sql_mode              = 'IGNORE_SPACE,STRICT_TRANS_TABLES,ERROR_FOR_DIVISION_BY_ZERO,NO_AUTO_CREATE_USER,NO_ENGINE_SUBSTITUTION' */ ;
-/*!50003 DROP PROCEDURE IF EXISTS `create_loan_type` */;
-/*!50003 SET @saved_cs_client      = @@character_set_client */ ;
-/*!50003 SET @saved_cs_results     = @@character_set_results */ ;
-/*!50003 SET @saved_col_connection = @@collation_connection */ ;
-/*!50003 SET character_set_client  = utf8mb4 */ ;
-/*!50003 SET character_set_results = utf8mb4 */ ;
-/*!50003 SET collation_connection  = utf8mb4_general_ci */ ;
-DELIMITER ;;
-CREATE DEFINER=`pth`@`localhost` PROCEDURE `create_loan_type`(
-    IN p_name VARCHAR(70),
-    IN p_description TEXT,
-    IN p_is_deleted TINYINT(1),
-    out new_loan_type_id bigint
-    
-)
-BEGIN
-
-   	DECLARE error_code VARCHAR(255) default NULL;
-    DECLARE error_message VARCHAR(255) default NULL;
-   
-   	DECLARE EXIT HANDLER FOR SQLEXCEPTION, sqlwarning
-   	BEGIN
-	   	rollback;
-	   	GET DIAGNOSTICS CONDITION 1
-	   		error_message = MESSAGE_TEXT;
-	   	
-	   	SELECT error_message as error_message;
-   		
-	END;
-
-    	INSERT INTO loan_types (name, description, is_deleted, created_at, updated_at)
-    	VALUES (p_name, p_description, p_is_deleted, NOW(), NOW());
-   
-       SET new_loan_type_id = LAST_INSERT_ID();  
 
 END ;;
 DELIMITER ;
@@ -1278,7 +1204,6 @@ BEGIN
    
    	DECLARE EXIT HANDLER FOR SQLEXCEPTION, sqlwarning
    	BEGIN
-	   	rollback;
 	   	GET DIAGNOSTICS CONDITION 1
 	   		error_message = MESSAGE_TEXT;
 	   	
@@ -1290,6 +1215,201 @@ BEGIN
     	VALUES (p_title, p_icon, p_url, p_order_number, p_parent_id, p_role_id, p_is_deleted, NOW(), NOW());
    
        SET new_menu_id = LAST_INSERT_ID();  
+
+END ;;
+DELIMITER ;
+/*!50003 SET sql_mode              = @saved_sql_mode */ ;
+/*!50003 SET character_set_client  = @saved_cs_client */ ;
+/*!50003 SET character_set_results = @saved_cs_results */ ;
+/*!50003 SET collation_connection  = @saved_col_connection */ ;
+/*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
+/*!50003 SET sql_mode              = 'IGNORE_SPACE,STRICT_TRANS_TABLES,ERROR_FOR_DIVISION_BY_ZERO,NO_AUTO_CREATE_USER,NO_ENGINE_SUBSTITUTION' */ ;
+/*!50003 DROP PROCEDURE IF EXISTS `create_order` */;
+/*!50003 SET @saved_cs_client      = @@character_set_client */ ;
+/*!50003 SET @saved_cs_results     = @@character_set_results */ ;
+/*!50003 SET @saved_col_connection = @@collation_connection */ ;
+/*!50003 SET character_set_client  = utf8mb4 */ ;
+/*!50003 SET character_set_results = utf8mb4 */ ;
+/*!50003 SET collation_connection  = utf8mb4_general_ci */ ;
+DELIMITER ;;
+CREATE DEFINER=`pth`@`localhost` PROCEDURE `create_order`(
+    IN p_order_ref VARCHAR(255),
+    IN p_total_price DECIMAL(15,2),
+    IN p_description TEXT,
+    IN p_status ENUM('PENDING', 'SUCCESS', 'FAILED', 'DEFERRED'),
+    IN p_payment_type ENUM('CASH', 'CREDIT_CARD', 'BANK_TRANSFER'),
+    IN p_received_amount DECIMAL(15,2),
+    IN p_operated_at DATETIME,
+    IN p_operated_id BIGINT,
+    IN p_customer_id BIGINT,
+    IN p_vat_id BIGINT,
+    IN p_is_deleted TINYINT(1),
+    IN p_order_details JSON,
+    out new_order_id bigint
+    
+)
+BEGIN
+
+   	DECLARE error_code VARCHAR(255) default NULL;
+    DECLARE error_message VARCHAR(255) default NULL;
+   
+    DECLARE cur_index INT DEFAULT 0;
+    DECLARE details_count INT DEFAULT JSON_LENGTH(p_order_details);
+	DECLARE product_id INT;
+	DECLARE quantity INT;
+	DECLARE latest_stock INT;
+	DECLARE price DECIMAL(15, 2);
+   
+   	DECLARE EXIT HANDLER FOR SQLEXCEPTION, sqlwarning
+   	BEGIN
+	   	GET DIAGNOSTICS CONDITION 1
+	   		error_message = MESSAGE_TEXT;
+	   	
+	   	SELECT error_message as error_message;
+   		
+	END;
+
+    	INSERT INTO orders (order_ref, total_price, description, status, payment_type, received_amount, operated_at,
+    	operated_id, customer_id, vat_id, is_deleted, created_at, updated_at)
+    	VALUES (p_order_ref, p_total_price, p_description, p_status, p_payment_type, p_received_amount, p_operated_at,
+    	p_operated_id, p_customer_id, p_vat_id, p_is_deleted, NOW(), NOW());
+   
+       SET new_order_id = LAST_INSERT_ID();  
+      
+    WHILE cur_index < details_count DO
+        SET product_id = JSON_EXTRACT(p_order_details, CONCAT('$[', cur_index, '].product_id'));
+        SET quantity = JSON_EXTRACT(p_order_details, CONCAT('$[', cur_index, '].quantity'));
+        SET latest_stock = JSON_EXTRACT(p_order_details, CONCAT('$[', cur_index, '].latest_stock'));
+        SET price = JSON_EXTRACT(p_order_details, CONCAT('$[', cur_index, '].price'));
+
+        INSERT INTO order_details (order_id, product_stock_id, quantity, latest_stock, price)
+        VALUES (new_order_id, product_id, quantity, latest_stock, price);
+
+        SET cur_index = cur_index + 1;
+       
+    END WHILE;      
+
+END ;;
+DELIMITER ;
+/*!50003 SET sql_mode              = @saved_sql_mode */ ;
+/*!50003 SET character_set_client  = @saved_cs_client */ ;
+/*!50003 SET character_set_results = @saved_cs_results */ ;
+/*!50003 SET collation_connection  = @saved_col_connection */ ;
+/*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
+/*!50003 SET sql_mode              = 'IGNORE_SPACE,STRICT_TRANS_TABLES,ERROR_FOR_DIVISION_BY_ZERO,NO_AUTO_CREATE_USER,NO_ENGINE_SUBSTITUTION' */ ;
+/*!50003 DROP PROCEDURE IF EXISTS `create_product` */;
+/*!50003 SET @saved_cs_client      = @@character_set_client */ ;
+/*!50003 SET @saved_cs_results     = @@character_set_results */ ;
+/*!50003 SET @saved_col_connection = @@collation_connection */ ;
+/*!50003 SET character_set_client  = utf8mb4 */ ;
+/*!50003 SET character_set_results = utf8mb4 */ ;
+/*!50003 SET collation_connection  = utf8mb4_general_ci */ ;
+DELIMITER ;;
+CREATE DEFINER=`pth`@`localhost` PROCEDURE `create_product`(
+    IN p_name VARCHAR(255),
+    IN p_original_main_image_file_name VARCHAR(255),
+    IN p_main_image_path VARCHAR(255),
+    IN p_category_id BIGINT,
+    IN p_type_id BIGINT,
+	IN p_brand_id BIGINT,
+    IN p_description TEXT,
+    IN p_is_deleted TINYINT(1),
+    IN p_shop_ids VARCHAR(255),
+    out new_product_id bigint
+    
+)
+BEGIN
+    DECLARE shop_id bigint default NULL;
+    DECLARE shop_exists INT DEFAULT 0;
+    DECLARE shop_id_x INT DEFAULT 1;
+    DECLARE shop_id_exists INT DEFAULT 0;
+
+   	DECLARE error_code VARCHAR(255) default NULL;
+    DECLARE error_message VARCHAR(255) default NULL;
+   
+   	DECLARE EXIT HANDLER FOR SQLEXCEPTION, sqlwarning
+   	BEGIN
+	   	GET DIAGNOSTICS CONDITION 1
+	   		error_message = MESSAGE_TEXT;
+	   	
+	   	SELECT error_message as error_message;
+   		
+	END;
+
+    	INSERT INTO categories (name, original_main_image_file_name, main_image_path, category_id, type_id, brand_id, description, is_deleted, created_at, updated_at)
+    	VALUES (p_name, p_original_main_image_file_name, p_main_image_path, p_category_id, p_type_id, p_brand_id, p_description, p_is_deleted, NOW(), NOW());
+   
+       SET new_product_id = LAST_INSERT_ID();
+   
+       IF p_shop_ids IS NOT NULL THEN
+       
+           	SET shop_id_exists = LENGTH(p_shop_ids) - LENGTH(REPLACE(p_shop_ids, ',', '')) + 1;
+       
+        	SELECT COUNT(*) INTO shop_exists
+        	FROM shops
+        	WHERE FIND_IN_SET(id, REGEXP_REPLACE(p_shop_ids, '\\s+', '')) > 0;
+    
+        	IF shop_exists = shop_id_exists THEN
+            	WHILE shop_id_x <= shop_exists DO
+                	SET shop_id = TRIM(SUBSTRING_INDEX(SUBSTRING_INDEX(p_shop_ids, ',', shop_id_x), ',', -1));
+        
+                	INSERT INTO shop_categories (product_id, shop_id) VALUES (new_product_id, shop_id);
+        
+                	SET shop_id_x = shop_id_x + 1;
+            	END WHILE;
+           ELSE
+               SET error_message = CONCAT('Some of your given shop_ids ', '[', REGEXP_REPLACE(p_shop_ids, '\\s+', ''), ']', ' not found');
+              
+               SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = error_message;
+           END IF;
+       
+       END IF;    
+
+END ;;
+DELIMITER ;
+/*!50003 SET sql_mode              = @saved_sql_mode */ ;
+/*!50003 SET character_set_client  = @saved_cs_client */ ;
+/*!50003 SET character_set_results = @saved_cs_results */ ;
+/*!50003 SET collation_connection  = @saved_col_connection */ ;
+/*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
+/*!50003 SET sql_mode              = 'IGNORE_SPACE,STRICT_TRANS_TABLES,ERROR_FOR_DIVISION_BY_ZERO,NO_AUTO_CREATE_USER,NO_ENGINE_SUBSTITUTION' */ ;
+/*!50003 DROP PROCEDURE IF EXISTS `create_product_stock` */;
+/*!50003 SET @saved_cs_client      = @@character_set_client */ ;
+/*!50003 SET @saved_cs_results     = @@character_set_results */ ;
+/*!50003 SET @saved_col_connection = @@collation_connection */ ;
+/*!50003 SET character_set_client  = utf8mb4 */ ;
+/*!50003 SET character_set_results = utf8mb4 */ ;
+/*!50003 SET collation_connection  = utf8mb4_general_ci */ ;
+DELIMITER ;;
+CREATE DEFINER=`pth`@`localhost` PROCEDURE `create_product_stock`(
+    IN p_price DECIMAL(15,2),
+    IN p_quantity INT(11),
+    IN p_product_id BIGINT,
+    IN p_size_id BIGINT,
+    IN p_currency_id BIGINT,
+    IN p_description TEXT,
+    IN p_is_deleted TINYINT(1),
+    out new_product_stock_id bigint
+    
+)
+BEGIN
+
+   	DECLARE error_code VARCHAR(255) default NULL;
+    DECLARE error_message VARCHAR(255) default NULL;
+   
+   	DECLARE EXIT HANDLER FOR SQLEXCEPTION, sqlwarning
+   	BEGIN
+	   	GET DIAGNOSTICS CONDITION 1
+	   		error_message = MESSAGE_TEXT;
+	   	
+	   	SELECT error_message as error_message;
+   		
+	END;
+
+    	INSERT INTO product_stocks (price, quantity, product_id, size_id, currency_id, description, is_deleted, created_at, updated_at)
+    	VALUES (p_price, p_quantity, p_product_id, p_size_id, p_currency_id, p_description, p_is_deleted, NOW(), NOW());
+   
+       SET new_product_stock_id = LAST_INSERT_ID();  
 
 END ;;
 DELIMITER ;
@@ -1321,7 +1441,6 @@ BEGIN
    
    	DECLARE EXIT HANDLER FOR SQLEXCEPTION, sqlwarning
    	BEGIN
-	   	rollback;
 	   	GET DIAGNOSTICS CONDITION 1
 	   		error_message = MESSAGE_TEXT;
 	   	
@@ -1369,7 +1488,6 @@ BEGIN
    
    	DECLARE EXIT HANDLER FOR SQLEXCEPTION, sqlwarning
    	BEGIN
-	   	rollback;
 	   	GET DIAGNOSTICS CONDITION 1
 	   		error_message = MESSAGE_TEXT;
 	   	
@@ -1416,7 +1534,6 @@ BEGIN
 	
    	DECLARE EXIT HANDLER FOR SQLEXCEPTION, sqlwarning
    	BEGIN
-	   	rollback;
 	   	GET DIAGNOSTICS CONDITION 1
 	   		error_message = MESSAGE_TEXT;
 	   	
@@ -1424,14 +1541,10 @@ BEGIN
    		
 	END;
 
-    START TRANSACTION;
-
     	INSERT INTO shops (subscription_tracking_id , name , description , address , phone, email, website, logo_image_path, is_active, created_at, updated_at)
     	VALUES (p_subscription_tracking_id , p_name , p_description , p_address , p_phone, p_email, p_website, p_logo_image_path, p_is_active, NOW(), NOW());
    
        SET new_subscription_tracking_id = LAST_INSERT_ID();    
-    
-    COMMIT;
 
 END ;;
 DELIMITER ;
@@ -1447,7 +1560,7 @@ DELIMITER ;
 /*!50003 SET @saved_col_connection = @@collation_connection */ ;
 /*!50003 SET character_set_client  = utf8mb4 */ ;
 /*!50003 SET character_set_results = utf8mb4 */ ;
-/*!50003 SET collation_connection  = utf8mb4_uca1400_ai_ci */ ;
+/*!50003 SET collation_connection  = utf8mb4_general_ci */ ;
 DELIMITER ;;
 CREATE DEFINER=`pth`@`localhost` PROCEDURE `create_size`(
     IN p_name VARCHAR(255),
@@ -1468,15 +1581,12 @@ BEGIN
    
    	DECLARE EXIT HANDLER FOR SQLEXCEPTION, sqlwarning
    	BEGIN
-	   	rollback;
 	   	GET DIAGNOSTICS CONDITION 1
 	   		error_message = MESSAGE_TEXT;
 	   	
 	   	SELECT error_message as error_message;
    		
 	END;
-
-    START TRANSACTION;
 
     	INSERT INTO categories (name, description, is_deleted, created_at, updated_at)
     	VALUES (p_name, p_description, p_is_deleted, NOW(), NOW());
@@ -1506,8 +1616,6 @@ BEGIN
            END IF;
        
        END IF;    
-    
-    COMMIT;
 
 END ;;
 DELIMITER ;
@@ -1539,7 +1647,6 @@ BEGIN
 	
    	DECLARE EXIT HANDLER FOR SQLEXCEPTION, sqlwarning
    	BEGIN
-	   	rollback;
 	   	GET DIAGNOSTICS CONDITION 1
 	   		error_message = MESSAGE_TEXT;
 	   	
@@ -1547,14 +1654,11 @@ BEGIN
    		
 	END;
 
-    START TRANSACTION;
-
     	INSERT INTO subscription_payments (user_id, subscription_plan_id , amount_paid, status, description, created_at, updated_at)
     	VALUES (p_user_id, p_subscription_plan_id , p_amount_paid, p_status, p_description , NOW(), NOW());
    
        SET new_subscription_payment_id = LAST_INSERT_ID();    
     
-    COMMIT;
 
 END ;;
 DELIMITER ;
@@ -1587,7 +1691,6 @@ BEGIN
 	
    	DECLARE EXIT HANDLER FOR SQLEXCEPTION, sqlwarning
    	BEGIN
-	   	rollback;
 	   	GET DIAGNOSTICS CONDITION 1
 	   		error_message = MESSAGE_TEXT;
 	   	
@@ -1595,14 +1698,11 @@ BEGIN
    		
 	END;
 
-    START TRANSACTION;
 
     	INSERT INTO subscription_plans (name, price , description, duration_in_days, shop_limit, user_limit, created_at, updated_at)
     	VALUES (p_name, p_price, p_description , p_duration_in_days, p_shop_limit, p_user_limit, NOW(), NOW());
    
        SET new_subscription_plan_id = LAST_INSERT_ID();    
-    
-    COMMIT;
 
 END ;;
 DELIMITER ;
@@ -1641,7 +1741,6 @@ BEGIN
 	
    	DECLARE EXIT HANDLER FOR SQLEXCEPTION, sqlwarning
    	BEGIN
-	   	rollback;
 	   	GET DIAGNOSTICS CONDITION 1
 	   		error_message = MESSAGE_TEXT;
 	   	
@@ -1649,14 +1748,11 @@ BEGIN
    		
 	END;
 
-    START TRANSACTION;
-
     	INSERT INTO subscription_trackings (user_id, subscription_payment_id , amount_paid, description, status, auto_renew, start_date, end_date, shop_limit, user_limit, current_shop_limit, current_user_limit, created_at, updated_at)
     	VALUES (p_user_id, p_subscription_payment_id , p_amount_paid, p_description, p_status, p_auto_renew, p_start_date, p_end_date , p_shop_limit, p_user_limit, p_current_shop_limit, p_current_user_limit, NOW(), NOW());
    
        SET new_subscription_tracking_id = LAST_INSERT_ID();    
     
-    COMMIT;
 
 END ;;
 DELIMITER ;
@@ -1691,7 +1787,6 @@ BEGIN
    
    	DECLARE EXIT HANDLER FOR SQLEXCEPTION, sqlwarning
    	BEGIN
-	   	rollback;
 	   	GET DIAGNOSTICS CONDITION 1
 	   		error_message = MESSAGE_TEXT;
 	   	
@@ -1763,15 +1858,12 @@ BEGIN
    
    	DECLARE EXIT HANDLER FOR SQLEXCEPTION, sqlwarning
    	BEGIN
-	   	rollback;
 	   	GET DIAGNOSTICS CONDITION 1
 	   		error_message = MESSAGE_TEXT;
 	   	
 	   	SELECT error_message as error_message;
    		
 	END;
-
-    START TRANSACTION;
 
     	INSERT INTO categories (name, description, is_deleted, created_at, updated_at)
     	VALUES (p_name, p_description, p_is_deleted, NOW(), NOW());
@@ -1801,9 +1893,6 @@ BEGIN
            END IF;
        
        END IF;    
-    
-    COMMIT;
-
 END ;;
 DELIMITER ;
 /*!50003 SET sql_mode              = @saved_sql_mode */ ;
@@ -1844,15 +1933,12 @@ BEGIN
    
    	DECLARE EXIT HANDLER FOR SQLEXCEPTION, sqlwarning
    	BEGIN
-	   	rollback;
 	   	GET DIAGNOSTICS CONDITION 1
 	   		error_message = MESSAGE_TEXT;
 	   	
 	   	SELECT error_message as error_message;
    		
 	END;
-
-    START TRANSACTION;
 
     	INSERT INTO users (fullname, profile_image_path, last_login, username, email, password, is_active, is_deleted, created_at, updated_at)
     	VALUES (p_fullname, p_profile_image_path, p_last_login, p_username, p_email, p_password, p_is_active, p_is_deleted, NOW(), NOW());
@@ -1882,8 +1968,49 @@ BEGIN
            END IF;
        
        END IF;    
+
+END ;;
+DELIMITER ;
+/*!50003 SET sql_mode              = @saved_sql_mode */ ;
+/*!50003 SET character_set_client  = @saved_cs_client */ ;
+/*!50003 SET character_set_results = @saved_cs_results */ ;
+/*!50003 SET collation_connection  = @saved_col_connection */ ;
+/*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
+/*!50003 SET sql_mode              = 'IGNORE_SPACE,STRICT_TRANS_TABLES,ERROR_FOR_DIVISION_BY_ZERO,NO_AUTO_CREATE_USER,NO_ENGINE_SUBSTITUTION' */ ;
+/*!50003 DROP PROCEDURE IF EXISTS `create_vat` */;
+/*!50003 SET @saved_cs_client      = @@character_set_client */ ;
+/*!50003 SET @saved_cs_results     = @@character_set_results */ ;
+/*!50003 SET @saved_col_connection = @@collation_connection */ ;
+/*!50003 SET character_set_client  = utf8mb4 */ ;
+/*!50003 SET character_set_results = utf8mb4 */ ;
+/*!50003 SET collation_connection  = utf8mb4_general_ci */ ;
+DELIMITER ;;
+CREATE DEFINER=`pth`@`localhost` PROCEDURE `create_vat`(
+    IN p_name VARCHAR(50),
+    IN p_rate DECIMAL(5,2),
+    IN p_description TEXT,
+    IN p_is_deleted TINYINT(1),
+    out new_vat_id bigint
     
-    COMMIT;
+)
+BEGIN
+
+   	DECLARE error_code VARCHAR(255) default NULL;
+    DECLARE error_message VARCHAR(255) default NULL;
+   
+   	DECLARE EXIT HANDLER FOR SQLEXCEPTION, sqlwarning
+   	BEGIN
+	   	GET DIAGNOSTICS CONDITION 1
+	   		error_message = MESSAGE_TEXT;
+	   	
+	   	SELECT error_message as error_message;
+   		
+	END;
+
+    	INSERT INTO vats (name, rate, description, is_deleted, created_at, updated_at)
+    	VALUES (p_name, p_rate, p_description, p_is_deleted, NOW(), NOW());
+   
+       SET new_vat_id = LAST_INSERT_ID();  
 
 END ;;
 DELIMITER ;
@@ -1916,7 +2043,6 @@ BEGIN
 	
    	DECLARE EXIT HANDLER FOR SQLEXCEPTION, sqlwarning
    	BEGIN
-	   	rollback;
 	   	GET DIAGNOSTICS CONDITION 1
 	   		error_message = MESSAGE_TEXT;
 	   	
@@ -1924,14 +2050,10 @@ BEGIN
    		
 	END;
 
-    START TRANSACTION;
-
     	INSERT INTO wallets (name, ref_number , amount, is_active, is_deleted, user_id, created_at, updated_at)
     	VALUES (p_name, p_ref_number , p_amount, p_is_active, p_is_deleted, p_user_id, NOW(), NOW());
    
        SET new_wallet_id = LAST_INSERT_ID();    
-    
-    COMMIT;
 
 END ;;
 DELIMITER ;
@@ -1962,7 +2084,6 @@ BEGIN
 	
    	DECLARE EXIT HANDLER FOR SQLEXCEPTION, sqlwarning
    	BEGIN
-	   	rollback;
 	   	GET DIAGNOSTICS CONDITION 1
 	   		error_message = MESSAGE_TEXT;
 	   	
@@ -1970,14 +2091,10 @@ BEGIN
    		
 	END;
 
-    START TRANSACTION;
-
     	INSERT INTO wallet_transactions (wallet_id, transaction_type, amount, description, created_at, updated_at)
     	VALUES (p_wallet_id, p_transaction_type , p_amount, p_description, NOW(), NOW());
    
        SET new_wallet_transaction_id = LAST_INSERT_ID();    
-    
-    COMMIT;
 
 END ;;
 DELIMITER ;
@@ -2018,7 +2135,6 @@ BEGIN
    
    	DECLARE EXIT HANDLER FOR SQLEXCEPTION, sqlwarning
    	BEGIN
-	   	ROLLBACK;
 	   	GET DIAGNOSTICS CONDITION 1
 	   		error_message = MESSAGE_TEXT;
 	   	
@@ -2112,7 +2228,6 @@ BEGIN
    
    	DECLARE EXIT HANDLER FOR SQLEXCEPTION, sqlwarning
    	BEGIN
-	   	ROLLBACK;
 	   	GET DIAGNOSTICS CONDITION 1
 	   		error_message = MESSAGE_TEXT;
 	   	
@@ -2199,7 +2314,6 @@ BEGIN
    
    	DECLARE EXIT HANDLER FOR SQLEXCEPTION, sqlwarning
    	BEGIN
-	   	ROLLBACK;
 	   	GET DIAGNOSTICS CONDITION 1
 	   		error_message = MESSAGE_TEXT;
 	   	
@@ -2249,7 +2363,6 @@ BEGIN
 	
    	DECLARE EXIT HANDLER FOR SQLEXCEPTION, sqlwarning
    	BEGIN
-	   	rollback;
 	   	GET DIAGNOSTICS CONDITION 1
 	   		error_message = MESSAGE_TEXT;
 	   	
@@ -2274,437 +2387,6 @@ BEGIN
   
    COMMIT;
 
-END ;;
-DELIMITER ;
-/*!50003 SET sql_mode              = @saved_sql_mode */ ;
-/*!50003 SET character_set_client  = @saved_cs_client */ ;
-/*!50003 SET character_set_results = @saved_cs_results */ ;
-/*!50003 SET collation_connection  = @saved_col_connection */ ;
-/*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
-/*!50003 SET sql_mode              = 'IGNORE_SPACE,STRICT_TRANS_TABLES,ERROR_FOR_DIVISION_BY_ZERO,NO_AUTO_CREATE_USER,NO_ENGINE_SUBSTITUTION' */ ;
-/*!50003 DROP PROCEDURE IF EXISTS `update_loan` */;
-/*!50003 SET @saved_cs_client      = @@character_set_client */ ;
-/*!50003 SET @saved_cs_results     = @@character_set_results */ ;
-/*!50003 SET @saved_col_connection = @@collation_connection */ ;
-/*!50003 SET character_set_client  = utf8mb4 */ ;
-/*!50003 SET character_set_results = utf8mb4 */ ;
-/*!50003 SET collation_connection  = utf8mb4_general_ci */ ;
-DELIMITER ;;
-CREATE DEFINER=`pth`@`localhost` PROCEDURE `update_loan`(
-    IN p_loan_id BIGINT,
-    IN p_all_task_completed_date DATETIME,
-    IN p_document_number VARCHAR(255),
-    IN p_document_received_date DATETIME,
-    IN p_else_offered_by VARCHAR(100),
-    IN p_file_path VARCHAR(255),
-    IN p_loan_amount DECIMAL(15,2),
-    IN p_loan_target TEXT,
-    IN p_offered_by VARCHAR(100),
-    IN p_los_document_number VARCHAR(255),
-    IN p_review_completed_date DATETIME,
-    IN p_review_type ENUM('PRINT', 'REVIEW'),
-    IN p_currency_id BIGINT,
-    IN p_loan_department_id BIGINT,
-    IN p_loan_type_id BIGINT,
-    IN p_reported_by_id BIGINT,
-    IN p_responsible_by_id BIGINT,
-    IN p_result_consideration VARCHAR(255),
-    IN p_description TEXT,
-    IN p_is_deleted TINYINT(1),
-    IN p_clear_offered_by TINYINT(1),
-    IN p_clear_else_offered_by TINYINT(1),
-    IN p_clear_review_completed_date TINYINT(1),
-    IN p_clear_all_task_completed_date TINYINT(1),
-    IN p_clear_document_received_date TINYINT(1),
-    IN p_clear_description TINYINT(1),
-    IN p_clear_file_path TINYINT(1),
-    IN p_original_file_name VARCHAR(255),
-    IN p_clear_original_file_name TINYINT(1),
-    IN p_clear_result_consideration TINYINT(1),
-    out new_loan_id bigint
-    
-)
-BEGIN
-   
-    DECLARE error_code VARCHAR(255) default NULL;
-    DECLARE error_message VARCHAR(255) default NULL;
-   
-   	DECLARE EXIT HANDLER FOR SQLEXCEPTION, sqlwarning
-   	BEGIN
-	   	ROLLBACK;
-	   	GET DIAGNOSTICS CONDITION 1
-	   		error_message = MESSAGE_TEXT;
-	   	
-	   	SELECT error_message as error_message;
-   		
-	END;
-
-   		UPDATE loans
-    	SET
-        all_task_completed_date = CASE 
-	        WHEN p_clear_all_task_completed_date IS TRUE THEN NULL ELSE COALESCE(p_all_task_completed_date, all_task_completed_date) END,
-        offered_by = CASE 
-	        WHEN p_clear_offered_by IS TRUE THEN NULL ELSE COALESCE(p_offered_by, offered_by) END,
-        else_offered_by = CASE 
-	        WHEN p_clear_else_offered_by IS TRUE THEN NULL ELSE COALESCE(p_else_offered_by, else_offered_by) END,
-        file_path = CASE 
-	        WHEN p_clear_file_path IS TRUE THEN NULL ELSE COALESCE(p_file_path, file_path) END,
-        loan_amount = COALESCE(p_loan_amount, loan_amount),
-        loan_target = COALESCE(p_loan_target, loan_target),
-        document_number = COALESCE(p_document_number, document_number),
-        los_document_number = COALESCE(p_los_document_number, los_document_number),
-        review_completed_date = CASE 
-	        WHEN p_clear_review_completed_date IS TRUE THEN NULL ELSE COALESCE(p_review_completed_date, review_completed_date) END,
-	    review_type = COALESCE(p_review_type, review_type),
-        document_received_date = CASE 
-	        WHEN p_clear_document_received_date IS TRUE THEN NULL ELSE COALESCE(p_document_received_date, document_received_date) END,
-        currency_id = COALESCE(p_currency_id, currency_id),
-        loan_department_id = COALESCE(p_loan_department_id, loan_department_id),
-        reported_by_id = COALESCE(p_reported_by_id, reported_by_id),
-        responsible_by_id = COALESCE(p_responsible_by_id, responsible_by_id),
-        result_consideration = CASE 
-	        WHEN p_clear_result_consideration IS TRUE THEN NULL ELSE COALESCE(p_result_consideration, result_consideration) END,
-        is_deleted = COALESCE(p_is_deleted, is_deleted),
-        description = CASE 
-	        WHEN p_clear_description IS TRUE THEN NULL ELSE COALESCE(p_description, description) END,
-	    original_file_name = CASE 
-	        WHEN p_clear_original_file_name IS TRUE THEN NULL ELSE COALESCE(p_original_file_name, original_file_name) END,
-        updated_at = NOW()
-    	WHERE id = p_loan_id;
-   
-   		SET new_loan_id = p_loan_id;
-  
-END ;;
-DELIMITER ;
-/*!50003 SET sql_mode              = @saved_sql_mode */ ;
-/*!50003 SET character_set_client  = @saved_cs_client */ ;
-/*!50003 SET character_set_results = @saved_cs_results */ ;
-/*!50003 SET collation_connection  = @saved_col_connection */ ;
-/*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
-/*!50003 SET sql_mode              = 'IGNORE_SPACE,STRICT_TRANS_TABLES,ERROR_FOR_DIVISION_BY_ZERO,NO_AUTO_CREATE_USER,NO_ENGINE_SUBSTITUTION' */ ;
-/*!50003 DROP PROCEDURE IF EXISTS `update_loan_approval` */;
-/*!50003 SET @saved_cs_client      = @@character_set_client */ ;
-/*!50003 SET @saved_cs_results     = @@character_set_results */ ;
-/*!50003 SET @saved_col_connection = @@collation_connection */ ;
-/*!50003 SET character_set_client  = utf8mb4 */ ;
-/*!50003 SET character_set_results = utf8mb4 */ ;
-/*!50003 SET collation_connection  = utf8mb4_general_ci */ ;
-DELIMITER ;;
-CREATE DEFINER=`pth`@`localhost` PROCEDURE `update_loan_approval`(
-    IN p_loan_approval_id BIGINT,
-    IN p_approve_completed_date DATETIME,
-    In p_comment VARCHAR(255),
-    IN p_file_path VARCHAR(255),
-    IN p_status ENUM('APPROVED', 'PENDING', 'REJECTED'),
-    IN p_loan_id BIGINT,
-    IN p_loan_progress_type_id BIGINT,
-    IN p_approved_by_id BIGINT,
-    IN p_sent_by_id BIGINT,
-    IN p_is_deleted TINYINT(1),
-    IN p_clear_approve_completed_date TINYINT(1),
-    IN p_clear_comment TINYINT(1),
-    IN p_clear_file_path TINYINT(1),
-    IN p_original_file_name VARCHAR(255),
-    IN p_clear_original_file_name TINYINT(1),
-    IN p_clear_approved_by TINYINT(1),
-    IN p_clear_sent_by TINYINT(1),
-    out new_loan_approval_id bigint
-    
-)
-BEGIN
-   
-    DECLARE error_code VARCHAR(255) default NULL;
-    DECLARE error_message VARCHAR(255) default NULL;
-   
-   	DECLARE EXIT HANDLER FOR SQLEXCEPTION, sqlwarning
-   	BEGIN
-	   	ROLLBACK;
-	   	GET DIAGNOSTICS CONDITION 1
-	   		error_message = MESSAGE_TEXT;
-	   	
-	   	SELECT error_message as error_message;
-   		
-	END;
-
-   		UPDATE loan_approvals
-    	SET
-        status = COALESCE(p_status, status),
-        loan_id = COALESCE(p_loan_id, loan_id),
-        loan_progress_type_id = COALESCE(p_loan_progress_type_id, loan_progress_type_id),
-        approved_by_id = CASE 
-	        WHEN p_clear_approved_by IS TRUE THEN NULL ELSE COALESCE(p_approved_by_id, approved_by_id) END,
-        sent_by_id = CASE 
-	        WHEN p_clear_sent_by IS TRUE THEN NULL ELSE COALESCE(p_sent_by_id, sent_by_id) END,
-        is_deleted = COALESCE(p_is_deleted, is_deleted),
-        approve_completed_date = CASE 
-	        WHEN p_clear_approve_completed_date IS TRUE THEN NULL ELSE COALESCE(p_approve_completed_date, approve_completed_date) END,
-        comment = CASE 
-	        WHEN p_clear_comment IS TRUE THEN NULL ELSE COALESCE(p_comment, comment) END,
-        file_path = CASE 
-	        WHEN p_clear_file_path IS TRUE THEN NULL ELSE COALESCE(p_file_path, file_path) END,
-	    original_file_name = CASE 
-	        WHEN p_clear_original_file_name IS TRUE THEN NULL ELSE COALESCE(p_original_file_name, original_file_name) END,
-        updated_at = NOW()
-    	WHERE id = p_loan_approval_id;
-   
-   		SET new_loan_approval_id = p_loan_approval_id;
-  
-END ;;
-DELIMITER ;
-/*!50003 SET sql_mode              = @saved_sql_mode */ ;
-/*!50003 SET character_set_client  = @saved_cs_client */ ;
-/*!50003 SET character_set_results = @saved_cs_results */ ;
-/*!50003 SET collation_connection  = @saved_col_connection */ ;
-/*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
-/*!50003 SET sql_mode              = 'IGNORE_SPACE,STRICT_TRANS_TABLES,ERROR_FOR_DIVISION_BY_ZERO,NO_AUTO_CREATE_USER,NO_ENGINE_SUBSTITUTION' */ ;
-/*!50003 DROP PROCEDURE IF EXISTS `update_loan_consideration` */;
-/*!50003 SET @saved_cs_client      = @@character_set_client */ ;
-/*!50003 SET @saved_cs_results     = @@character_set_results */ ;
-/*!50003 SET @saved_col_connection = @@collation_connection */ ;
-/*!50003 SET character_set_client  = utf8mb4 */ ;
-/*!50003 SET character_set_results = utf8mb4 */ ;
-/*!50003 SET collation_connection  = utf8mb4_general_ci */ ;
-DELIMITER ;;
-CREATE DEFINER=`pth`@`localhost` PROCEDURE `update_loan_consideration`(
-    IN p_loan_consideration_id BIGINT,
-    IN p_comment VARCHAR(255),
-    IN p_status VARCHAR(255),
-    IN p_operated_id BIGINT,
-    IN p_loan_approval_id BIGINT,
-    IN p_clear_comment TINYINT(1),
-    IN p_clear_operated TINYINT(1),
-    IN p_clear_loan_approval TINYINT(1),
-    out new_loan_consideration_id bigint
-    
-)
-BEGIN
-   
-    DECLARE error_code VARCHAR(255) default NULL;
-    DECLARE error_message VARCHAR(255) default NULL;
-   
-   	DECLARE EXIT HANDLER FOR SQLEXCEPTION, sqlwarning
-   	BEGIN
-	   	ROLLBACK;
-	   	GET DIAGNOSTICS CONDITION 1
-	   		error_message = MESSAGE_TEXT;
-	   	
-	   	SELECT error_message as error_message;
-   		
-	END;
-
-   		UPDATE loan_considerations
-    	SET
-        status = COALESCE(p_status, status),
-        comment = CASE 
-	        WHEN p_clear_comment IS TRUE THEN NULL ELSE COALESCE(p_comment, comment) END,
-	    operated_id = CASE 
-	        WHEN p_clear_operated_id IS TRUE THEN NULL ELSE COALESCE(p_operated_id, operated_id) END,
-        loan_approval_id = CASE 
-	        WHEN p_clear_loan_approval IS TRUE THEN NULL ELSE COALESCE(p_loan_approval_id, loan_approval_id) END,
-        updated_at = NOW()
-    	WHERE id = p_loan_consideration_id;
-   
-   		SET new_loan_consideration_id = p_loan_consideration_id;
-  
-END ;;
-DELIMITER ;
-/*!50003 SET sql_mode              = @saved_sql_mode */ ;
-/*!50003 SET character_set_client  = @saved_cs_client */ ;
-/*!50003 SET character_set_results = @saved_cs_results */ ;
-/*!50003 SET collation_connection  = @saved_col_connection */ ;
-/*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
-/*!50003 SET sql_mode              = 'IGNORE_SPACE,STRICT_TRANS_TABLES,ERROR_FOR_DIVISION_BY_ZERO,NO_AUTO_CREATE_USER,NO_ENGINE_SUBSTITUTION' */ ;
-/*!50003 DROP PROCEDURE IF EXISTS `update_loan_department` */;
-/*!50003 SET @saved_cs_client      = @@character_set_client */ ;
-/*!50003 SET @saved_cs_results     = @@character_set_results */ ;
-/*!50003 SET @saved_col_connection = @@collation_connection */ ;
-/*!50003 SET character_set_client  = utf8mb4 */ ;
-/*!50003 SET character_set_results = utf8mb4 */ ;
-/*!50003 SET collation_connection  = utf8mb4_general_ci */ ;
-DELIMITER ;;
-CREATE DEFINER=`pth`@`localhost` PROCEDURE `update_loan_department`(
-    IN p_loan_department_id BIGINT,
-    IN p_name VARCHAR(70),
-    In p_code INT,
-    IN p_is_deleted TINYINT(1),
-    out new_loan_department_id bigint
-    
-)
-BEGIN
-   
-    DECLARE error_code VARCHAR(255) default NULL;
-    DECLARE error_message VARCHAR(255) default NULL;
-   
-   	DECLARE EXIT HANDLER FOR SQLEXCEPTION, sqlwarning
-   	BEGIN
-	   	ROLLBACK;
-	   	GET DIAGNOSTICS CONDITION 1
-	   		error_message = MESSAGE_TEXT;
-	   	
-	   	SELECT error_message as error_message;
-   		
-	END;
-
-   		UPDATE loan_departments
-    	SET
-        name = COALESCE(p_name, name),
-        order_number = COALESCE(p_order_number, order_number),
-        is_deleted = COALESCE(p_is_deleted, is_deleted),
-        code = COALESCE(p_code, code),
-        updated_at = NOW()
-    	WHERE id = p_loan_department_id;
-   
-   		SET new_loan_department_id = p_loan_department_id;
-  
-END ;;
-DELIMITER ;
-/*!50003 SET sql_mode              = @saved_sql_mode */ ;
-/*!50003 SET character_set_client  = @saved_cs_client */ ;
-/*!50003 SET character_set_results = @saved_cs_results */ ;
-/*!50003 SET collation_connection  = @saved_col_connection */ ;
-/*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
-/*!50003 SET sql_mode              = 'IGNORE_SPACE,STRICT_TRANS_TABLES,ERROR_FOR_DIVISION_BY_ZERO,NO_AUTO_CREATE_USER,NO_ENGINE_SUBSTITUTION' */ ;
-/*!50003 DROP PROCEDURE IF EXISTS `update_loan_progress_type` */;
-/*!50003 SET @saved_cs_client      = @@character_set_client */ ;
-/*!50003 SET @saved_cs_results     = @@character_set_results */ ;
-/*!50003 SET @saved_col_connection = @@collation_connection */ ;
-/*!50003 SET character_set_client  = utf8mb4 */ ;
-/*!50003 SET character_set_results = utf8mb4 */ ;
-/*!50003 SET collation_connection  = utf8mb4_general_ci */ ;
-DELIMITER ;;
-CREATE DEFINER=`pth`@`localhost` PROCEDURE `update_loan_progress_type`(
-    IN p_loan_progress_type_id BIGINT,
-    IN p_name VARCHAR(70),
-    In p_order_number INT,
-    IN p_description TEXT,
-    IN p_is_deleted TINYINT(1),
-    IN p_clear_description TINYINT(1),
-    IN p_is_result TINYINT(1),
-    IN p_role_ids VARCHAR(255),
-    IN p_clear_roles TINYINT(1),
-    out new_loan_progress_type_id bigint
-    
-)
-BEGIN
-	DECLARE role_id bigint default NULL;
-    DECLARE role_exists INT DEFAULT 0;
-    DECLARE role_id_x INT DEFAULT 1;
-    DECLARE role_id_exists INT DEFAULT 0;
-   	DECLARE loan_progress_type_role_exists INT DEFAULT 0;
-   
-    DECLARE error_code VARCHAR(255) default NULL;
-    DECLARE error_message VARCHAR(255) default NULL;
-   
-   	DECLARE EXIT HANDLER FOR SQLEXCEPTION, sqlwarning
-   	BEGIN
-	   	ROLLBACK;
-	   	GET DIAGNOSTICS CONDITION 1
-	   		error_message = MESSAGE_TEXT;
-	   	
-	   	SELECT error_message as error_message;
-   		
-	END;
-
-   		UPDATE loan_progress_types
-    	SET
-        name = COALESCE(p_name, name),
-        order_number = COALESCE(p_order_number, order_number),
-        is_deleted = COALESCE(p_is_deleted, is_deleted),
-        is_result = COALESCE(p_is_result, is_result),
-        description = CASE 
-	        WHEN p_clear_description IS TRUE THEN NULL ELSE COALESCE(p_description, description) END,
-        updated_at = NOW()
-    	WHERE id = p_loan_progress_type_id;
-    
-        	IF p_clear_roles IS TRUE THEN
-    		SELECT COUNT(*) INTO loan_progress_type_role_exists
-        	FROM loan_progress_type_roles WHERE loan_progress_type_id = p_loan_progress_type_id;
-        	IF loan_progress_type_role_exists > 0 THEN
-        		DELETE FROM loan_progress_type_roles WHERE loan_progress_type_id = p_loan_progress_type_id;
-        	END IF;
-    	ELSE
-    		IF p_role_ids IS NOT NULL THEN
-    			SELECT COUNT(*) INTO loan_progress_type_role_exists
-        		FROM loan_progress_type_roles WHERE loan_progress_type_id = p_loan_progress_type_id;
-        		IF loan_progress_type_role_exists > 0 THEN
-        			DELETE FROM loan_progress_type_roles WHERE loan_progress_type_id = p_loan_progress_type_id;
-        		END IF;
-           		SET role_id_exists = LENGTH(p_role_ids) - LENGTH(REPLACE(p_role_ids, ',', '')) + 1;
-       
-        		SELECT COUNT(*) INTO role_exists
-        		FROM roles
-        		WHERE FIND_IN_SET(id, REGEXP_REPLACE(p_role_ids, '\\s+', '')) > 0;
-    
-        		IF role_exists = role_id_exists THEN
-            		WHILE role_id_x <= role_exists DO
-                		SET role_id = TRIM(SUBSTRING_INDEX(SUBSTRING_INDEX(p_role_ids, ',', role_id_x), ',', -1));
-        
-            			INSERT INTO loan_progress_type_roles (loan_progress_type_id, role_id) VALUES (p_loan_progress_type_id, role_id);
-        
-                		SET role_id_x = role_id_x + 1;
-            		END WHILE;
-           		ELSE
-               		SET error_message = CONCAT('Some of your given role_ids ', '[', REGEXP_REPLACE(p_role_ids, '\\s+', ''), ']', ' not found');
-              
-               		SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = error_message;
-           		END IF;
-       
-       		END IF;   
-    	END IF;
-   
-   		SET new_loan_progress_type_id = p_loan_progress_type_id;
-  
-END ;;
-DELIMITER ;
-/*!50003 SET sql_mode              = @saved_sql_mode */ ;
-/*!50003 SET character_set_client  = @saved_cs_client */ ;
-/*!50003 SET character_set_results = @saved_cs_results */ ;
-/*!50003 SET collation_connection  = @saved_col_connection */ ;
-/*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
-/*!50003 SET sql_mode              = 'IGNORE_SPACE,STRICT_TRANS_TABLES,ERROR_FOR_DIVISION_BY_ZERO,NO_AUTO_CREATE_USER,NO_ENGINE_SUBSTITUTION' */ ;
-/*!50003 DROP PROCEDURE IF EXISTS `update_loan_type` */;
-/*!50003 SET @saved_cs_client      = @@character_set_client */ ;
-/*!50003 SET @saved_cs_results     = @@character_set_results */ ;
-/*!50003 SET @saved_col_connection = @@collation_connection */ ;
-/*!50003 SET character_set_client  = utf8mb4 */ ;
-/*!50003 SET character_set_results = utf8mb4 */ ;
-/*!50003 SET collation_connection  = utf8mb4_general_ci */ ;
-DELIMITER ;;
-CREATE DEFINER=`pth`@`localhost` PROCEDURE `update_loan_type`(
-    IN p_loan_type_id BIGINT,
-    IN p_name VARCHAR(70),
-    IN p_description TEXT,
-    IN p_is_deleted TINYINT(1),
-    IN p_clear_description TINYINT(1),
-    out new_loan_type_id bigint
-    
-)
-BEGIN
-   
-    DECLARE error_code VARCHAR(255) default NULL;
-    DECLARE error_message VARCHAR(255) default NULL;
-   
-   	DECLARE EXIT HANDLER FOR SQLEXCEPTION, sqlwarning
-   	BEGIN
-	   	ROLLBACK;
-	   	GET DIAGNOSTICS CONDITION 1
-	   		error_message = MESSAGE_TEXT;
-	   	
-	   	SELECT error_message as error_message;
-   		
-	END;
-
-   		UPDATE loan_types
-    	SET
-        name = COALESCE(p_name, name),
-        is_deleted = COALESCE(p_is_deleted, is_deleted),
-        description = CASE 
-	        WHEN p_clear_description IS TRUE THEN NULL ELSE COALESCE(p_description, description) END,
-        updated_at = NOW()
-    	WHERE id = p_loan_type_id;
-   
-   		SET new_loan_type_id = p_loan_type_id;
-  
 END ;;
 DELIMITER ;
 /*!50003 SET sql_mode              = @saved_sql_mode */ ;
@@ -2744,7 +2426,6 @@ BEGIN
    
    	DECLARE EXIT HANDLER FOR SQLEXCEPTION, sqlwarning
    	BEGIN
-	   	ROLLBACK;
 	   	GET DIAGNOSTICS CONDITION 1
 	   		error_message = MESSAGE_TEXT;
 	   	
@@ -2778,6 +2459,258 @@ DELIMITER ;
 /*!50003 SET collation_connection  = @saved_col_connection */ ;
 /*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
 /*!50003 SET sql_mode              = 'IGNORE_SPACE,STRICT_TRANS_TABLES,ERROR_FOR_DIVISION_BY_ZERO,NO_AUTO_CREATE_USER,NO_ENGINE_SUBSTITUTION' */ ;
+/*!50003 DROP PROCEDURE IF EXISTS `update_order` */;
+/*!50003 SET @saved_cs_client      = @@character_set_client */ ;
+/*!50003 SET @saved_cs_results     = @@character_set_results */ ;
+/*!50003 SET @saved_col_connection = @@collation_connection */ ;
+/*!50003 SET character_set_client  = utf8mb4 */ ;
+/*!50003 SET character_set_results = utf8mb4 */ ;
+/*!50003 SET collation_connection  = utf8mb4_general_ci */ ;
+DELIMITER ;;
+CREATE DEFINER=`pth`@`localhost` PROCEDURE `update_order`(
+    IN p_order_id BIGINT,
+    IN p_name VARCHAR(50),
+    IN p_order_ref VARCHAR(255),
+    IN p_total_price DECIMAL(15,2),
+    IN p_description TEXT,
+    IN p_status ENUM('PENDING', 'SUCCESS', 'FAILED', 'DEFERRED'),
+    IN p_payment_type ENUM('CASH', 'CREDIT_CARD', 'BANK_TRANSFER'),
+    IN p_received_amount DECIMAL(15,2),
+    IN p_operated_at DATETIME,
+    IN p_operated_id BIGINT,
+    IN p_customer_id BIGINT,
+    IN p_vat_id BIGINT,
+    IN p_is_deleted TINYINT(1),
+    IN p_clear_description TINYINT(1),
+    IN p_clear_payment_type TINYINT(1),
+    IN p_clear_received_amount TINYINT(1),
+    IN p_clear_operated_at TINYINT(1),
+    IN p_clear_operated TINYINT(1),
+    IN p_clear_customer TINYINT(1),
+    IN p_clear_vat TINYINT(1),
+    out new_order_id bigint
+    
+)
+BEGIN
+   
+    DECLARE error_code VARCHAR(255) default NULL;
+    DECLARE error_message VARCHAR(255) default NULL;
+   
+   	DECLARE EXIT HANDLER FOR SQLEXCEPTION, sqlwarning
+   	BEGIN
+	   	GET DIAGNOSTICS CONDITION 1
+	   		error_message = MESSAGE_TEXT;
+	   	
+	   	SELECT error_message as error_message;
+   		
+	END;
+
+   		UPDATE orders
+    	SET
+        name = COALESCE(p_name, name),
+        order_ref = COALESCE(p_order_ref, order_ref),
+        total_price = COALESCE(p_total_price, total_price),
+        status = COALESCE(p_status, status),
+        payment_type = CASE 
+	        WHEN p_clear_payment_type IS TRUE THEN NULL ELSE COALESCE(p_payment_type, payment_type) END,
+        received_amount = CASE 
+	        WHEN p_clear_received_amount IS TRUE THEN NULL ELSE COALESCE(p_received_amount, received_amount) END,
+        operated_at = CASE 
+	        WHEN p_clear_operated_at IS TRUE THEN NULL ELSE COALESCE(p_operated_at, operated_at) END,
+        operated_id = CASE 
+	        WHEN p_clear_operated IS TRUE THEN NULL ELSE COALESCE(p_operated_id, operated_id) END,
+        customer_id = CASE 
+	        WHEN p_clear_customer IS TRUE THEN NULL ELSE COALESCE(p_customer_id, customer_id) END,
+        vat_id = CASE 
+	        WHEN p_clear_vat IS TRUE THEN NULL ELSE COALESCE(p_vat_id, vat_id) END,
+        is_deleted = COALESCE(p_is_deleted, is_deleted),
+        description = CASE 
+	        WHEN p_clear_description IS TRUE THEN NULL ELSE COALESCE(p_description, description) END,
+        updated_at = NOW()
+    	WHERE id = p_order_id;
+   
+   		SET new_order_id = p_order_id;
+  
+END ;;
+DELIMITER ;
+/*!50003 SET sql_mode              = @saved_sql_mode */ ;
+/*!50003 SET character_set_client  = @saved_cs_client */ ;
+/*!50003 SET character_set_results = @saved_cs_results */ ;
+/*!50003 SET collation_connection  = @saved_col_connection */ ;
+/*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
+/*!50003 SET sql_mode              = 'IGNORE_SPACE,STRICT_TRANS_TABLES,ERROR_FOR_DIVISION_BY_ZERO,NO_AUTO_CREATE_USER,NO_ENGINE_SUBSTITUTION' */ ;
+/*!50003 DROP PROCEDURE IF EXISTS `update_product` */;
+/*!50003 SET @saved_cs_client      = @@character_set_client */ ;
+/*!50003 SET @saved_cs_results     = @@character_set_results */ ;
+/*!50003 SET @saved_col_connection = @@collation_connection */ ;
+/*!50003 SET character_set_client  = utf8mb4 */ ;
+/*!50003 SET character_set_results = utf8mb4 */ ;
+/*!50003 SET collation_connection  = utf8mb4_general_ci */ ;
+DELIMITER ;;
+CREATE DEFINER=`pth`@`localhost` PROCEDURE `update_product`(
+    IN p_product_id BIGINT,
+    IN p_name VARCHAR(255),
+    IN p_original_main_image_file_name VARCHAR(255),
+    IN p_main_image_path VARCHAR(255),
+    IN p_category_id BIGINT,
+    IN p_type_id BIGINT,
+	IN p_brand_id BIGINT,
+    IN p_description TEXT,
+    IN p_is_deleted TINYINT(1),
+    IN p_shop_ids VARCHAR(255),
+    IN p_clear_shops TINYINT(1),
+    IN p_clear_description TINYINT(1),
+	IN p_clear_original_main_image_file_name TINYINT(1),
+	IN p_clear_main_image_path TINYINT(1),
+	IN p_clear_brand TINYINT(1),
+    out new_product_id bigint
+    
+)
+BEGIN
+	DECLARE shop_id bigint default NULL;
+    DECLARE shop_exists INT DEFAULT 0;
+    DECLARE shop_id_x INT DEFAULT 1;
+    DECLARE shop_id_exists INT DEFAULT 0;
+   	DECLARE shop_product_exists INT DEFAULT 0;
+   
+    DECLARE error_code VARCHAR(255) default NULL;
+    DECLARE error_message VARCHAR(255) default NULL;
+   
+   	DECLARE EXIT HANDLER FOR SQLEXCEPTION, sqlwarning
+   	BEGIN
+	   	GET DIAGNOSTICS CONDITION 1
+	   		error_message = MESSAGE_TEXT;
+	   	
+	   	SELECT error_message as error_message;
+   		
+	END;
+
+   		UPDATE categories
+    	SET
+        name = COALESCE(p_name, name),
+        original_main_image_file_name = CASE 
+	        WHEN p_clear_original_main_image_file_name IS TRUE THEN NULL ELSE COALESCE(p_original_main_image_file_name, original_main_image_file_name) END,
+        main_image_path = CASE 
+	        WHEN p_clear_main_image_path IS TRUE THEN NULL ELSE COALESCE(p_main_image_path, main_image_path) END,
+		category_id = COALESCE(p_category_id, category_id),
+		type_id = COALESCE(p_type_id, type_id),
+        brand_id = CASE 
+	        WHEN p_clear_brand IS TRUE THEN NULL ELSE COALESCE(p_brand_id, brand_id) END,
+        is_deleted = COALESCE(p_is_deleted, is_deleted),
+        description = CASE 
+	        WHEN p_clear_description IS TRUE THEN NULL ELSE COALESCE(p_description, description) END,
+        updated_at = NOW()
+    	WHERE id = p_product_id;
+    
+    	IF p_clear_shops IS TRUE THEN
+    		SELECT COUNT(*) INTO shop_product_exists
+        	FROM shop_categories WHERE product_id = p_product_id;
+        	IF shop_product_exists > 0 THEN
+        		DELETE FROM shop_categories WHERE product_id = p_product_id;
+        	END IF;
+    	ELSE
+    		IF p_shop_ids IS NOT NULL THEN
+    			SELECT COUNT(*) INTO shop_product_exists
+        		FROM shop_categories WHERE product_id = p_product_id;
+        		IF shop_product_exists > 0 THEN
+        			DELETE FROM shop_categories WHERE product_id = p_product_id;
+        		END IF;
+           		SET shop_id_exists = LENGTH(p_shop_ids) - LENGTH(REPLACE(p_shop_ids, ',', '')) + 1;
+       
+        		SELECT COUNT(*) INTO shop_exists
+        		FROM shops
+        		WHERE FIND_IN_SET(id, REGEXP_REPLACE(p_shop_ids, '\\s+', '')) > 0;
+    
+        		IF shop_exists = shop_id_exists THEN
+            		WHILE shop_id_x <= shop_exists DO
+                		SET shop_id = TRIM(SUBSTRING_INDEX(SUBSTRING_INDEX(p_shop_ids, ',', shop_id_x), ',', -1));
+        
+            			INSERT INTO shop_categories (product_id, shop_id) VALUES (p_product_id, shop_id);
+        
+                		SET shop_id_x = shop_id_x + 1;
+            		END WHILE;
+           		ELSE
+               		SET error_message = CONCAT('Some of your given shop_ids ', '[', REGEXP_REPLACE(p_shop_ids, '\\s+', ''), ']', ' not found');
+              
+               		SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = error_message;
+           		END IF;
+       
+       		END IF;   
+    	END IF;
+   
+   		SET new_product_id = p_product_id;
+  
+END ;;
+DELIMITER ;
+/*!50003 SET sql_mode              = @saved_sql_mode */ ;
+/*!50003 SET character_set_client  = @saved_cs_client */ ;
+/*!50003 SET character_set_results = @saved_cs_results */ ;
+/*!50003 SET collation_connection  = @saved_col_connection */ ;
+/*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
+/*!50003 SET sql_mode              = 'IGNORE_SPACE,STRICT_TRANS_TABLES,ERROR_FOR_DIVISION_BY_ZERO,NO_AUTO_CREATE_USER,NO_ENGINE_SUBSTITUTION' */ ;
+/*!50003 DROP PROCEDURE IF EXISTS `update_product_stock` */;
+/*!50003 SET @saved_cs_client      = @@character_set_client */ ;
+/*!50003 SET @saved_cs_results     = @@character_set_results */ ;
+/*!50003 SET @saved_col_connection = @@collation_connection */ ;
+/*!50003 SET character_set_client  = utf8mb4 */ ;
+/*!50003 SET character_set_results = utf8mb4 */ ;
+/*!50003 SET collation_connection  = utf8mb4_general_ci */ ;
+DELIMITER ;;
+CREATE DEFINER=`pth`@`localhost` PROCEDURE `update_product_stock`(
+    IN p_product_stock_id BIGINT,
+    IN p_price DECIMAL(15,2),
+    IN p_quantity INT(11),
+    IN p_product_id BIGINT,
+    IN p_size_id BIGINT,
+    IN p_currency_id BIGINT,
+    IN p_description TEXT,
+    IN p_is_deleted TINYINT(1),
+    IN p_clear_description TINYINT(1),
+    IN p_action VARCHAR(50),
+    out new_product_stock_id bigint
+    
+)
+BEGIN
+   
+    DECLARE error_code VARCHAR(255) default NULL;
+    DECLARE error_message VARCHAR(255) default NULL;
+   
+   	DECLARE EXIT HANDLER FOR SQLEXCEPTION, sqlwarning
+   	BEGIN
+	   	GET DIAGNOSTICS CONDITION 1
+	   		error_message = MESSAGE_TEXT;
+	   	
+	   	SELECT error_message as error_message;
+   		
+	END;
+
+   		UPDATE product_stocks
+    	SET
+        price = COALESCE(p_price, price),
+        quantity = CASE
+            WHEN p_action = 'INCREASE' THEN quantity + p_quantity
+            WHEN p_action = 'DECREASE' THEN quantity - p_quantity
+            ELSE COALESCE(p_quantity, quantity)
+        END,
+        product_id = COALESCE(p_product_id, product_id),
+        category_id = COALESCE(p_category_id, category_id),
+        size_id = COALESCE(p_size_id, size_id),
+        is_deleted = COALESCE(p_is_deleted, is_deleted),
+        description = CASE 
+	        WHEN p_clear_description IS TRUE THEN NULL ELSE COALESCE(p_description, description) END,
+        updated_at = NOW()
+    	WHERE id = p_product_stock_id;
+   
+   		SET new_product_stock_id = p_product_stock_id;
+  
+END ;;
+DELIMITER ;
+/*!50003 SET sql_mode              = @saved_sql_mode */ ;
+/*!50003 SET character_set_client  = @saved_cs_client */ ;
+/*!50003 SET character_set_results = @saved_cs_results */ ;
+/*!50003 SET collation_connection  = @saved_col_connection */ ;
+/*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
+/*!50003 SET sql_mode              = 'IGNORE_SPACE,STRICT_TRANS_TABLES,ERROR_FOR_DIVISION_BY_ZERO,NO_AUTO_CREATE_USER,NO_ENGINE_SUBSTITUTION' */ ;
 /*!50003 DROP PROCEDURE IF EXISTS `update_role` */;
 /*!50003 SET @saved_cs_client      = @@character_set_client */ ;
 /*!50003 SET @saved_cs_results     = @@character_set_results */ ;
@@ -2802,7 +2735,6 @@ BEGIN
    
    	DECLARE EXIT HANDLER FOR SQLEXCEPTION, sqlwarning
    	BEGIN
-	   	ROLLBACK;
 	   	GET DIAGNOSTICS CONDITION 1
 	   		error_message = MESSAGE_TEXT;
 	   	
@@ -2857,7 +2789,6 @@ BEGIN
    
    	DECLARE EXIT HANDLER FOR SQLEXCEPTION, sqlwarning
    	BEGIN
-	   	ROLLBACK;
 	   	GET DIAGNOSTICS CONDITION 1
 	   		error_message = MESSAGE_TEXT;
 	   	
@@ -2922,7 +2853,6 @@ BEGIN
 	
    	DECLARE EXIT HANDLER FOR SQLEXCEPTION, sqlwarning
    	BEGIN
-	   	rollback;
 	   	GET DIAGNOSTICS CONDITION 1
 	   		error_message = MESSAGE_TEXT;
 	   	
@@ -2971,7 +2901,7 @@ DELIMITER ;
 /*!50003 SET @saved_col_connection = @@collation_connection */ ;
 /*!50003 SET character_set_client  = utf8mb4 */ ;
 /*!50003 SET character_set_results = utf8mb4 */ ;
-/*!50003 SET collation_connection  = utf8mb4_uca1400_ai_ci */ ;
+/*!50003 SET collation_connection  = utf8mb4_general_ci */ ;
 DELIMITER ;;
 CREATE DEFINER=`pth`@`localhost` PROCEDURE `update_size`(
     IN p_size_id BIGINT,
@@ -2996,7 +2926,6 @@ BEGIN
    
    	DECLARE EXIT HANDLER FOR SQLEXCEPTION, sqlwarning
    	BEGIN
-	   	ROLLBACK;
 	   	GET DIAGNOSTICS CONDITION 1
 	   		error_message = MESSAGE_TEXT;
 	   	
@@ -3083,15 +3012,12 @@ BEGIN
 	
    	DECLARE EXIT HANDLER FOR SQLEXCEPTION, sqlwarning
    	BEGIN
-	   	rollback;
 	   	GET DIAGNOSTICS CONDITION 1
 	   		error_message = MESSAGE_TEXT;
 	   	
 	   	SELECT error_message as error_message;
    		
 	END;
-
-    START TRANSACTION;
        
    		UPDATE subscription_payments
     	SET
@@ -3105,8 +3031,6 @@ BEGIN
     	WHERE id = p_subscription_payment_id;
    
    		SET new_subscription_payment_id = p_subscription_payment_id;
-  
-   COMMIT;
 
 END ;;
 DELIMITER ;
@@ -3141,15 +3065,12 @@ BEGIN
 	
    	DECLARE EXIT HANDLER FOR SQLEXCEPTION, sqlwarning
    	BEGIN
-	   	rollback;
 	   	GET DIAGNOSTICS CONDITION 1
 	   		error_message = MESSAGE_TEXT;
 	   	
 	   	SELECT error_message as error_message;
    		
 	END;
-
-    START TRANSACTION;
        
    		UPDATE subscription_plans
     	SET
@@ -3164,8 +3085,6 @@ BEGIN
     	WHERE id = p_subscription_plan_id;
    
    		SET new_subscription_plan_id = p_subscription_plan_id;
-  
-   COMMIT;
 
 END ;;
 DELIMITER ;
@@ -3210,15 +3129,12 @@ BEGIN
 	
    	DECLARE EXIT HANDLER FOR SQLEXCEPTION, sqlwarning
    	BEGIN
-	   	rollback;
 	   	GET DIAGNOSTICS CONDITION 1
 	   		error_message = MESSAGE_TEXT;
 	   	
 	   	SELECT error_message as error_message;
    		
 	END;
-
-    START TRANSACTION;
        
    		UPDATE subscription_trackings
     	SET
@@ -3244,21 +3160,19 @@ BEGIN
             ELSE COALESCE(p_user_limit, user_limit)
         END,
         current_shop_count = CASE
-            WHEN p_current_shop_count = 'INCREASE' THEN current_shop_count + p_current_shop_count
-            WHEN p_current_shop_count = 'DECREASE' THEN current_shop_count - p_current_shop_count
+            WHEN p_current_shop_count_action = 'INCREASE' THEN current_shop_count + p_current_shop_count
+            WHEN p_current_shop_count_action = 'DECREASE' THEN current_shop_count - p_current_shop_count
             ELSE COALESCE(p_current_shop_count, current_shop_count)
         END,
         current_user_count = CASE
-            WHEN p_current_user_count = 'INCREASE' THEN current_user_count + p_current_user_count
-            WHEN p_current_user_count = 'DECREASE' THEN current_user_count - p_current_user_count
+            WHEN p_current_user_count_action = 'INCREASE' THEN current_user_count + p_current_user_count
+            WHEN p_current_user_count_action = 'DECREASE' THEN current_user_count - p_current_user_count
             ELSE COALESCE(p_current_user_count, current_user_count)
         END,
         updated_at = NOW()
     	WHERE id = p_subscription_tracking_id;
    
    		SET new_subscription_tracking_id = p_subscription_tracking_id;
-  
-   COMMIT;
 
 END ;;
 DELIMITER ;
@@ -3299,7 +3213,6 @@ BEGIN
    
    	DECLARE EXIT HANDLER FOR SQLEXCEPTION, sqlwarning
    	BEGIN
-	   	ROLLBACK;
 	   	GET DIAGNOSTICS CONDITION 1
 	   		error_message = MESSAGE_TEXT;
 	   	
@@ -3401,7 +3314,6 @@ BEGIN
    
    	DECLARE EXIT HANDLER FOR SQLEXCEPTION, sqlwarning
    	BEGIN
-	   	ROLLBACK;
 	   	GET DIAGNOSTICS CONDITION 1
 	   		error_message = MESSAGE_TEXT;
 	   	
@@ -3472,6 +3384,58 @@ DELIMITER ;
 /*!50003 SET collation_connection  = @saved_col_connection */ ;
 /*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
 /*!50003 SET sql_mode              = 'IGNORE_SPACE,STRICT_TRANS_TABLES,ERROR_FOR_DIVISION_BY_ZERO,NO_AUTO_CREATE_USER,NO_ENGINE_SUBSTITUTION' */ ;
+/*!50003 DROP PROCEDURE IF EXISTS `update_vat` */;
+/*!50003 SET @saved_cs_client      = @@character_set_client */ ;
+/*!50003 SET @saved_cs_results     = @@character_set_results */ ;
+/*!50003 SET @saved_col_connection = @@collation_connection */ ;
+/*!50003 SET character_set_client  = utf8mb4 */ ;
+/*!50003 SET character_set_results = utf8mb4 */ ;
+/*!50003 SET collation_connection  = utf8mb4_general_ci */ ;
+DELIMITER ;;
+CREATE DEFINER=`pth`@`localhost` PROCEDURE `update_vat`(
+    IN p_vat_id BIGINT,
+    IN p_name VARCHAR(50),
+    IN p_rate DECIMAL(5,2),
+    IN p_description TEXT,
+    IN p_is_deleted TINYINT(1),
+    IN p_clear_description TINYINT(1),
+    out new_vat_id bigint
+    
+)
+BEGIN
+   
+    DECLARE error_code VARCHAR(255) default NULL;
+    DECLARE error_message VARCHAR(255) default NULL;
+   
+   	DECLARE EXIT HANDLER FOR SQLEXCEPTION, sqlwarning
+   	BEGIN
+	   	GET DIAGNOSTICS CONDITION 1
+	   		error_message = MESSAGE_TEXT;
+	   	
+	   	SELECT error_message as error_message;
+   		
+	END;
+
+   		UPDATE vats
+    	SET
+        name = COALESCE(p_name, name),
+        rate = COALESCE(p_rate, rate),
+        is_deleted = COALESCE(p_is_deleted, is_deleted),
+        description = CASE 
+	        WHEN p_clear_description IS TRUE THEN NULL ELSE COALESCE(p_description, description) END,
+        updated_at = NOW()
+    	WHERE id = p_vat_id;
+   
+   		SET new_vat_id = p_vat_id;
+  
+END ;;
+DELIMITER ;
+/*!50003 SET sql_mode              = @saved_sql_mode */ ;
+/*!50003 SET character_set_client  = @saved_cs_client */ ;
+/*!50003 SET character_set_results = @saved_cs_results */ ;
+/*!50003 SET collation_connection  = @saved_col_connection */ ;
+/*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
+/*!50003 SET sql_mode              = 'IGNORE_SPACE,STRICT_TRANS_TABLES,ERROR_FOR_DIVISION_BY_ZERO,NO_AUTO_CREATE_USER,NO_ENGINE_SUBSTITUTION' */ ;
 /*!50003 DROP PROCEDURE IF EXISTS `update_wallet` */;
 /*!50003 SET @saved_cs_client      = @@character_set_client */ ;
 /*!50003 SET @saved_cs_results     = @@character_set_results */ ;
@@ -3497,15 +3461,12 @@ BEGIN
 	
    	DECLARE EXIT HANDLER FOR SQLEXCEPTION, sqlwarning
    	BEGIN
-	   	rollback;
 	   	GET DIAGNOSTICS CONDITION 1
 	   		error_message = MESSAGE_TEXT;
 	   	
 	   	SELECT error_message as error_message;
    		
 	END;
-
-    START TRANSACTION;
        
    		UPDATE wallets
     	SET
@@ -3524,8 +3485,6 @@ BEGIN
     	WHERE id = p_wallet_id;
    
    		SET new_wallet_id = p_wallet_id;
-  
-   COMMIT;
 
 END ;;
 DELIMITER ;
@@ -3557,15 +3516,12 @@ BEGIN
 	
    	DECLARE EXIT HANDLER FOR SQLEXCEPTION, sqlwarning
    	BEGIN
-	   	rollback;
 	   	GET DIAGNOSTICS CONDITION 1
 	   		error_message = MESSAGE_TEXT;
 	   	
 	   	SELECT error_message as error_message;
    		
 	END;
-
-    START TRANSACTION;
        
    		UPDATE wallet_transactions
     	SET
@@ -3577,8 +3533,6 @@ BEGIN
     	WHERE id = p_wallet_transaction_id;
    
    		SET new_wallet_transaction_id = p_wallet_transaction_id;
-  
-   COMMIT;
 
 END ;;
 DELIMITER ;
@@ -3596,4 +3550,4 @@ DELIMITER ;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
--- Dump completed on 2024-12-13  0:57:42
+-- Dump completed on 2024-12-16  0:49:17
