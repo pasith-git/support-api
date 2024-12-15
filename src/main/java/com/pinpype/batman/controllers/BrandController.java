@@ -233,6 +233,8 @@ public class BrandController {
             connection = dataSource.getConnection();
             Map<String, Object> createdBrand = this.roleService.createOne(connection, createDto);
 
+            connection.commit();
+
             return ResponseEntity.status(HttpStatus.OK).body(new ResponseBuilder()
                     .setTimestamp()
                     .setMethod(request.getMethod())
@@ -276,6 +278,8 @@ public class BrandController {
             connection = dataSource.getConnection();
 
             Map<String, Object> updatedBrand = roleService.updateOne(connection, id, updateDto);
+
+            connection.commit();
             return ResponseEntity.status(HttpStatus.OK).body(new ResponseBuilder()
                     .setMethod(request.getMethod())
                     .setPath(request.getRequestURI())

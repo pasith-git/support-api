@@ -58,7 +58,7 @@ public class ShopService {
                 })
                 .toArray(String[]::new);
 
-        String queryMainColumns = new QueryStringBuilder().setPrefix("r").setColumn(mainColumns)
+        String queryMainColumns = new QueryStringBuilder().setPrefix("s").setColumn(mainColumns)
                 .getQueryColumns();
 
         QueryBuilder queryBuilder = new QueryBuilder();
@@ -71,7 +71,7 @@ public class ShopService {
                                 .select(String.format(
                         "JSON_OBJECT(%s)",
                         resultColumns))
-                .from("shops r");
+                .from("shops s");
 
         DataQueryFilter dataQueryFilter = new DataQueryFilter();
 
@@ -114,9 +114,8 @@ public class ShopService {
 
         queryBuilder
                 .select(String.format(
-                        "COUNT(*)"))
-                .groupBy("r.id")
-                .from("shops r");
+                        "COUNT(DISTINCT s.id)"))
+                .from("shops s");
 
         DataQueryFilter dataQueryFilter = new DataQueryFilter();
 
@@ -188,7 +187,7 @@ public class ShopService {
 
         List<DataFilter> dataFilters = new ArrayList<DataFilter>();
 
-        dataFilters.add(new DataFilter("feid", "r.id",
+        dataFilters.add(new DataFilter("feid", "s.id",
                 DataTypeFilter.FILTER,
                 DataOperatorTypeFilter.EQUAL,
                 DataFormatTypeFilter.STRING, Optional.of(activeId)));
@@ -249,7 +248,7 @@ public class ShopService {
 
         List<DataFilter> dataFilters = new ArrayList<DataFilter>();
 
-        dataFilters.add(new DataFilter("feid", "r.id",
+        dataFilters.add(new DataFilter("feid", "s.id",
                 DataTypeFilter.FILTER,
                 DataOperatorTypeFilter.EQUAL,
                 DataFormatTypeFilter.STRING, Optional.of(activeId)));

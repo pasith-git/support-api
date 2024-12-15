@@ -163,7 +163,7 @@ public class SubscriptionTrackingService {
             cs.setObject(2, inputDto.getSubscriptionPaymentId());
             cs.setObject(3, inputDto.getAmountPaid());
             cs.setObject(4, inputDto.getDescription());
-            cs.setObject(5, inputDto.getStatus().toString());
+            cs.setObject(5, inputDto.getStatus() != null ? inputDto.getStatus().toString() : null);
             cs.setObject(6, inputDto.getAutoRenew());
             cs.setObject(7, inputDto.getStartDate() != null
                     ? Timestamp.valueOf(DateHelper
@@ -228,7 +228,7 @@ public class SubscriptionTrackingService {
             cs.setObject(3, inputDto.getSubscriptionPaymentId());
             cs.setObject(4, inputDto.getAmountPaid());
             cs.setObject(5, inputDto.getDescription());
-            cs.setObject(6, inputDto.getStatus().toString());
+            cs.setObject(6, inputDto.getStatus() != null ? inputDto.getStatus().toString() : null);
             cs.setObject(7, inputDto.getAutoRenew());
             cs.setObject(8, inputDto.getStartDate() != null
                     ? Timestamp.valueOf(DateHelper

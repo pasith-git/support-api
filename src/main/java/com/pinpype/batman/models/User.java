@@ -34,5 +34,6 @@ public class User {
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private LocalDateTime updatedAt;
     private Set<Role> roles = new HashSet<>();
+    private Set<SubscriptionTracking> subscriptionTrackings = new HashSet<>();
     private List<String> roleNames = new ArrayList<>();
 }

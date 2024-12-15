@@ -28,18 +28,15 @@ import com.pinpype.batman.builders.ResponseBuilder;
 import com.pinpype.batman.connectors.HikariConnector;
 import com.pinpype.batman.dto.CreateWalletDto;
 import com.pinpype.batman.dto.CreateWalletTransactionDto;
-import com.pinpype.batman.dto.UpdateWalletAmountDto;
 import com.pinpype.batman.dto.UpdateWalletDto;
 import com.pinpype.batman.helpers.MessageHelper;
-import com.pinpype.batman.helpers.generator.WalletGenerator;
 import com.pinpype.batman.helpers.query.DataFilter;
 import com.pinpype.batman.helpers.query.DataFormatTypeFilter;
 import com.pinpype.batman.helpers.query.DataOperatorTypeFilter;
 import com.pinpype.batman.helpers.query.DataTypeFilter;
 import com.pinpype.batman.helpers.query.SeperatorFilter;
-import com.pinpype.batman.models.Wallet;
 import com.pinpype.batman.models.RoleAccessor;
-import com.pinpype.batman.models.Session;
+import com.pinpype.batman.models.Wallet;
 import com.pinpype.batman.models.WalletProcessType;
 import com.pinpype.batman.services.WalletService;
 import com.pinpype.batman.services.WalletTransactionService;
@@ -281,6 +278,8 @@ public class WalletController {
                         connection = dataSource.getConnection();
                         Map<String, Object> createdWallet = this.walletService.createOne(connection, createDto);
 
+                        connection.commit();
+
                         Wallet activeWallet = objectMapper.convertValue(createdWallet, new TypeReference<Wallet>() {
 
                         });
@@ -327,6 +326,8 @@ public class WalletController {
                         connection = dataSource.getConnection();
 
                         Map<String, Object> data = walletService.updateOne(connection, id, updateDto);
+
+                        connection.commit();
 
                         Wallet activeWallet = objectMapper.convertValue(data, new TypeReference<Wallet>() {
 

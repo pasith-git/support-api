@@ -71,6 +71,8 @@ public class CategoryService {
                 .select(String.format(
                         "JSON_OBJECT(%s)",
                         resultColumns))
+                .join("LEFT JOIN shop_categories sc ON sc.category_id = c.id")
+                .join("LEFT JOIN shops sh ON sc.shop_id = sh.id")
                 .from("categories c");
 
         DataQueryFilter dataQueryFilter = new DataQueryFilter();
@@ -115,6 +117,8 @@ public class CategoryService {
         queryBuilder
                 .select(String.format(
                         "COUNT(DISTINCT c.id)"))
+                .join("LEFT JOIN shop_categories sc ON sc.category_id = c.id")
+                .join("LEFT JOIN shops sh ON sc.shop_id = sh.id")
                 .from("categories c");
 
         DataQueryFilter dataQueryFilter = new DataQueryFilter();
@@ -157,9 +161,9 @@ public class CategoryService {
             cs.setObject(2, inputDto.getDescription());
             cs.setObject(3, inputDto.getIsDeleted());
             cs.setObject(4,
-            inputDto.getShopIds().size() > 0
-                    ? String.join(", ", inputDto.getShopIds().stream().map(v -> v.toString()).toList())
-                    : null);
+                    inputDto.getShopIds().size() > 0
+                            ? String.join(", ", inputDto.getShopIds().stream().map(v -> v.toString()).toList())
+                            : null);
             cs.registerOutParameter(5, Types.BIGINT);
 
             Boolean hasRS = cs.execute();
@@ -195,11 +199,12 @@ public class CategoryService {
         return data.size() > 0 ? data.get(0) : null;
     }
 
-    public Map<String, Object> updateOne(Connection connection, Long inputId, UpdateCategoryDto inputDto) throws Exception {
+    public Map<String, Object> updateOne(Connection connection, Long inputId, UpdateCategoryDto inputDto)
+            throws Exception {
 
         Long activeId = null;
 
-        String sql = String.format("{CALL update_category(%s)}", IntStream.range(0, 7)
+        String sql = String.format("{CALL update_category(%s)}", IntStream.range(0, 8)
                 .mapToObj(i -> "?").collect(Collectors.joining(",")));
         try (CallableStatement cs = connection.prepareCall(sql)) {
             connection.setAutoCommit(false);
@@ -208,13 +213,17 @@ public class CategoryService {
             cs.setObject(2, inputDto.getName());
             cs.setObject(3, inputDto.getDescription());
             cs.setObject(4, inputDto.getIsDeleted());
-            cs.setObject(5, inputDto.getClearShops());
-            cs.setObject(6, inputDto.getClearDescription());
-            cs.registerOutParameter(7, Types.BIGINT);
+            cs.setObject(5,
+                    inputDto.getShopIds().size() > 0
+                            ? String.join(", ", inputDto.getShopIds().stream().map(v -> v.toString()).toList())
+                            : null);
+            cs.setObject(6, inputDto.getClearShops());
+            cs.setObject(7, inputDto.getClearDescription());
+            cs.registerOutParameter(8, Types.BIGINT);
 
             Boolean hasRS = cs.execute();
 
-            activeId = cs.getLong(7);
+            activeId = cs.getLong(8);
 
             try (ResultSet rs = cs.getResultSet()) {
                 if (hasRS) {

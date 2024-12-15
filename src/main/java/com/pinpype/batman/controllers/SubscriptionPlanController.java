@@ -273,6 +273,8 @@ public class SubscriptionPlanController {
                         Map<String, Object> createdSubscriptionPlan = this.subscriptionPlanService.createOne(connection,
                                         createDto);
 
+                        connection.commit();
+
                         return ResponseEntity.status(HttpStatus.OK).body(new ResponseBuilder()
                                         .setTimestamp()
                                         .setMethod(request.getMethod())
@@ -316,6 +318,9 @@ public class SubscriptionPlanController {
                         connection = dataSource.getConnection();
                         Map<String, Object> data = subscriptionPlanService.updateOne(connection, id,
                                         updateDto);
+
+                        connection.commit();
+
                         return ResponseEntity.status(HttpStatus.OK).body(new ResponseBuilder()
                                         .setMethod(request.getMethod())
                                         .setPath(request.getRequestURI())

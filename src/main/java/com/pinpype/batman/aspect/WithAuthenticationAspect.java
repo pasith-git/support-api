@@ -4,11 +4,8 @@ import java.sql.Connection;
 import java.sql.SQLException;
 import java.time.LocalDateTime;
 import java.time.ZoneOffset;
-import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.Collection;
-import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -28,7 +25,6 @@ import com.pinpype.batman.helpers.query.DataFilter;
 import com.pinpype.batman.helpers.query.DataFormatTypeFilter;
 import com.pinpype.batman.helpers.query.DataOperatorTypeFilter;
 import com.pinpype.batman.helpers.query.DataTypeFilter;
-import com.pinpype.batman.helpers.query.SeperatorFilter;
 import com.pinpype.batman.models.Session;
 import com.pinpype.batman.models.SubscriptionTracking;
 import com.pinpype.batman.services.SessionService;
@@ -151,7 +147,7 @@ public class WithAuthenticationAspect {
                                 Optional.of(List.of()));
 
                         if (activeSubscriptionTrackings.size() == 0) {
-                            throw new HttpException("You have to subscribe our plans!", HttpStatus.PAYMENT_REQUIRED);
+                            throw new HttpException("You have to subscribe our plans", HttpStatus.PAYMENT_REQUIRED);
                         }
 
                         SubscriptionTracking activeSubscriptionTracking = objectMapper.convertValue(
@@ -163,7 +159,7 @@ public class WithAuthenticationAspect {
 
                         if (!(now.isAfter(activeSubscriptionTracking.getStartDate())
                                 && now.isBefore(activeSubscriptionTracking.getEndDate()))) {
-                            throw new HttpException("Your plan has expired!", HttpStatus.PAYMENT_REQUIRED);
+                            throw new HttpException("Your plan has expired", HttpStatus.PAYMENT_REQUIRED);
                         }
 
                     }

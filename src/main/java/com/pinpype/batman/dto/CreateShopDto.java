@@ -14,7 +14,6 @@ import lombok.ToString;
 @NoArgsConstructor
 @ToString
 public class CreateShopDto {
-    @NotNull
     private Long subscriptionTrackingId;
 
     @NotBlank
@@ -32,7 +31,6 @@ public class CreateShopDto {
 
     private String logoImagePath;
 
-    @NotNull
     private Boolean isActive;
 
 }

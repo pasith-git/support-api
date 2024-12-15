@@ -33,7 +33,6 @@ import com.pinpype.batman.helpers.query.DataOperatorTypeFilter;
 import com.pinpype.batman.helpers.query.DataTypeFilter;
 import com.pinpype.batman.helpers.query.SeperatorFilter;
 import com.pinpype.batman.models.RoleAccessor;
-import com.pinpype.batman.models.SubscriptionPayment;
 import com.pinpype.batman.services.SubscriptionPaymentService;
 import com.zaxxer.hikari.HikariDataSource;
 
@@ -256,6 +255,8 @@ public class SubscriptionPaymentController {
                         Map<String, Object> createdSubscriptionPayment = this.subscriptionPaymentService
                                         .createOne(connection, createDto);
 
+                        connection.commit();
+
                         return ResponseEntity.status(HttpStatus.OK).body(new ResponseBuilder()
                                         .setTimestamp()
                                         .setMethod(request.getMethod())
@@ -300,6 +301,9 @@ public class SubscriptionPaymentController {
 
                         Map<String, Object> data = subscriptionPaymentService.updateOne(connection, id,
                                         updatetDto);
+
+                        connection.commit();
+
                         return ResponseEntity.status(HttpStatus.OK).body(new ResponseBuilder()
                                         .setMethod(request.getMethod())
                                         .setPath(request.getRequestURI())

@@ -32,7 +32,6 @@ import com.pinpype.batman.helpers.query.DataFormatTypeFilter;
 import com.pinpype.batman.helpers.query.DataOperatorTypeFilter;
 import com.pinpype.batman.helpers.query.DataTypeFilter;
 import com.pinpype.batman.helpers.query.SeperatorFilter;
-import com.pinpype.batman.models.Gallery;
 import com.pinpype.batman.models.RoleAccessor;
 import com.pinpype.batman.services.GalleryService;
 import com.zaxxer.hikari.HikariDataSource;
@@ -50,7 +49,7 @@ public class GalleryController {
         private HikariConnector hikariConnector;
 
         @Autowired
-        private GalleryService roleService;
+        private GalleryService galleryService;
 
         @GetMapping
         @WithAuthentication(roles = { RoleAccessor.SUPERADMIN })
@@ -192,10 +191,10 @@ public class GalleryController {
                 Connection connection = null;
                 try {
                         connection = dataSource.getConnection();
-                        List<Map<String, Object>> data = this.roleService.getAll(connection, dataFilters, includeFields,
+                        List<Map<String, Object>> data = this.galleryService.getAll(connection, dataFilters, includeFields,
                                         excludeFields);
 
-                        Long totalCount = roleService.getCount(connection, dataFilters);
+                        Long totalCount = galleryService.getCount(connection, dataFilters);
 
                         response.addHeader("X-total-length", totalCount.toString());
 
@@ -239,7 +238,9 @@ public class GalleryController {
                 Connection connection = null;
                 try {
                         connection = dataSource.getConnection();
-                        Map<String, Object> createdGallery = this.roleService.createOne(connection, createDto);
+                        Map<String, Object> createdGallery = this.galleryService.createOne(connection, createDto);
+
+                        connection.commit();
 
                         return ResponseEntity.status(HttpStatus.OK).body(new ResponseBuilder()
                                         .setTimestamp()
@@ -283,7 +284,10 @@ public class GalleryController {
                 try {
                         connection = dataSource.getConnection();
 
-                        Map<String, Object> updatedGallery = roleService.updateOne(connection, id, updateDto);
+                        Map<String, Object> updatedGallery = galleryService.updateOne(connection, id, updateDto);
+
+                        connection.commit();
+
                         return ResponseEntity.status(HttpStatus.OK).body(new ResponseBuilder()
                                         .setMethod(request.getMethod())
                                         .setPath(request.getRequestURI())
@@ -323,7 +327,7 @@ public class GalleryController {
                 Connection connection = null;
                 try {
                         connection = dataSource.getConnection();
-                        roleService.deleteManyForever(connection, ids);
+                        galleryService.deleteManyForever(connection, ids);
                         return ResponseEntity.status(HttpStatus.OK).body(new ResponseBuilder()
                                         .setMethod(request.getMethod())
                                         .setPath(request.getRequestURI())

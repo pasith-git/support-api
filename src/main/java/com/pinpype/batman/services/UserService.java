@@ -82,10 +82,53 @@ public class UserService {
                 + new QueryStringBuilder().setPrefix("r").setColumn(roleFields).getQueryJoinColumnSafetyAsJsonArray()
                 : "";
 
+        String[] subscriptionTrackingFields = ModelField.subscriptionTrackingFields;
+
+        Boolean subscriptionTrackingColumns = excludeFields.isPresent()
+                ? !excludeFields.get().contains("subscription_trackings")
+                : includeFields.isPresent() ? includeFields.get().contains("subscription_trackings") : true;
+
+        String[] shopFields = ModelField.shopFields;
+
+        Boolean shopColumns = excludeFields.isPresent() ? !excludeFields.get().contains("shops")
+                : includeFields.isPresent() ? includeFields.get().contains("shops") : true;
+
+        String queryShopColumns = shopColumns ? "'shops', "
+                + new QueryStringBuilder().setPrefix("s").setColumn(shopFields).getQueryJoinColumnSafetyAsJsonArray()
+                : "";
+
+        QueryStringBuilder querySubscriptionTrackingColumnsStringBuilder = new QueryStringBuilder()
+                .setPrefix("st2")
+                .setColumn(subscriptionTrackingFields);
+
+        String resultSubscriptionTrackingColumns = String.join(", ",
+                List.of(querySubscriptionTrackingColumnsStringBuilder.getQueryColumns(), queryShopColumns)
+                        .stream()
+                        .filter(value -> !value.isEmpty()).collect(Collectors.toList()));
+
+        QueryBuilder querySubscriptionTrackingBuilder = new QueryBuilder();
+
+        querySubscriptionTrackingBuilder
+                .select(String.format(
+                        "JSON_ARRAYAGG(JSON_OBJECT(%s))",
+                        resultSubscriptionTrackingColumns))
+                .join("LEFT JOIN shops s2 ON s2.subscription_tracking_id = st2.id")
+                .where("st2.id = st.id")
+                .from("subscription_trackings st2");
+
+      String querySubscriptionTrackingColumns = subscriptionTrackingColumns ? "'subscription_trackings', "
+                + (queryShopColumns != ""
+                        ? new QueryStringBuilder().setPrefix("st").setColumn(subscriptionTrackingFields)
+                                .getQueryJoinColumnSafetyAsNestedJson(querySubscriptionTrackingBuilder.build())
+                        : new QueryStringBuilder().setPrefix("st").setColumn(subscriptionTrackingFields)
+                                .getQueryJoinColumnSafetyAsJsonArray())
+
+                : "";
+
         QueryBuilder queryBuilder = new QueryBuilder();
 
         String resultColumns = String.join(", ",
-                List.of(queryMainColumns, queryRoleColumns).stream()
+                List.of(queryMainColumns, queryRoleColumns, querySubscriptionTrackingColumns).stream()
                         .filter(value -> !value.isEmpty()).collect(Collectors.toList()));
 
         queryBuilder
@@ -94,6 +137,8 @@ public class UserService {
                         resultColumns))
                 .join("LEFT JOIN user_roles ur ON ur.user_id = u.id")
                 .join("LEFT JOIN roles r ON ur.role_id = r.id")
+                .join("LEFT JOIN subscription_trackings st ON st.user_id = u.id")
+                .join("LEFT JOIN shops s ON s.subscription_tracking_id = st.id")
                 .groupBy("u.id")
                 .from("users u");
 
@@ -143,6 +188,8 @@ public class UserService {
                         "COUNT(DISTINCT u.id)"))
                 .join("LEFT JOIN user_roles ur ON ur.user_id = u.id")
                 .join("LEFT JOIN roles r ON ur.role_id = r.id")
+                .join("LEFT JOIN subscription_trackings st ON st.user_id = u.id")
+                .join("LEFT JOIN shops s ON s.subscription_tracking_id = st.id")
                 .from("users u");
 
         DataQueryFilter dataQueryFilter = new DataQueryFilter();

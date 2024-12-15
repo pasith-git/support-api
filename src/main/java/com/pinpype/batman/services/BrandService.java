@@ -199,7 +199,7 @@ public class BrandService {
 
         Long activeId = null;
 
-        String sql = String.format("{CALL update_brand(%s)}", IntStream.range(0, 7)
+        String sql = String.format("{CALL update_brand(%s)}", IntStream.range(0, 8)
                 .mapToObj(i -> "?").collect(Collectors.joining(",")));
         try (CallableStatement cs = connection.prepareCall(sql)) {
             connection.setAutoCommit(false);
@@ -208,13 +208,17 @@ public class BrandService {
             cs.setObject(2, inputDto.getName());
             cs.setObject(3, inputDto.getDescription());
             cs.setObject(4, inputDto.getIsDeleted());
-            cs.setObject(5, inputDto.getClearShops());
-            cs.setObject(6, inputDto.getClearDescription());
-            cs.registerOutParameter(7, Types.BIGINT);
+            cs.setObject(5,
+                    inputDto.getShopIds().size() > 0
+                            ? String.join(", ", inputDto.getShopIds().stream().map(v -> v.toString()).toList())
+                            : null);
+            cs.setObject(6, inputDto.getClearShops());
+            cs.setObject(7, inputDto.getClearDescription());
+            cs.registerOutParameter(8, Types.BIGINT);
 
             Boolean hasRS = cs.execute();
 
-            activeId = cs.getLong(7);
+            activeId = cs.getLong(8);
 
             try (ResultSet rs = cs.getResultSet()) {
                 if (hasRS) {

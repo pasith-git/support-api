@@ -4,7 +4,6 @@ import java.sql.Connection;
 import java.sql.SQLException;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
-import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -49,7 +48,6 @@ import com.pinpype.batman.models.SubscriptionTracking;
 import com.pinpype.batman.models.SubscriptionTrackingStatus;
 import com.pinpype.batman.models.Wallet;
 import com.pinpype.batman.models.WalletProcessType;
-import com.pinpype.batman.models.WalletTransaction;
 import com.pinpype.batman.models.projectors.CheckPointProjector;
 import com.pinpype.batman.models.projectors.MyPlanProjector;
 import com.pinpype.batman.models.projectors.MyWalletProjector;
@@ -248,6 +246,8 @@ public class FeatureController {
 
         }
 
+        
+
         @PostMapping("/connect-wallet")
         @WithAuthentication
         public ResponseEntity<Map<String, Object>> connectWalletToUser(HttpServletRequest request,
@@ -274,6 +274,8 @@ public class FeatureController {
                         createWalletDto.setIsActive(true);
 
                         Map<String, Object> createdWallet = this.walletService.createOne(connection, createWalletDto);
+
+                        connection.commit();
 
                         Wallet activeWallet = objectMapper.convertValue(createdWallet, new TypeReference<Wallet>() {
 

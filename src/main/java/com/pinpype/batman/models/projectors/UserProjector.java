@@ -29,4 +29,5 @@ public class UserProjector {
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private LocalDateTime updatedAt;
     private Set<RoleProjector> roles = new LinkedHashSet<>();
+    private Set<SubscriptionTrackingProjector> subscriptionTrackings = new LinkedHashSet<>();
 }

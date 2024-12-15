@@ -6,7 +6,6 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.Timestamp;
 import java.sql.Types;
-import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -67,10 +66,11 @@ public class SessionService {
                 })
                 .toArray(String[]::new);
 
-        String[] userColums = ModelField.userFields;
-        List<String> list = new ArrayList<>(Arrays.asList(userColums));
+        String[] userFields = ModelField.userFields;
+
+        List<String> list = new ArrayList<>(Arrays.asList(userFields));
         list.removeIf(s -> s.equals("password"));
-        userColums = list.toArray(new String[0]);
+        userFields = list.toArray(new String[0]);
 
         String[] roleColums = ModelField.roleFields;
 
@@ -90,11 +90,58 @@ public class SessionService {
                         .getQueryJoinColumnSafetyAsJsonArray()
                 : "";
 
+        String[] subscriptionTrackingFields = ModelField.subscriptionTrackingFields;
+
+        Boolean subscriptionTrackingColumns = excludeFields.isPresent()
+                ? !excludeFields.get().contains("subscription_trackings")
+                : includeFields.isPresent() ? includeFields.get().contains("subscription_trackings") : true;
+
+        String[] shopFields = ModelField.shopFields;
+
+        Boolean shopColumns = excludeFields.isPresent() ? !excludeFields.get().contains("shops")
+                : includeFields.isPresent() ? includeFields.get().contains("shops") : true;
+
+        String queryShopColumns = shopColumns ? "'shops', "
+                + new QueryStringBuilder().setPrefix("sh").setColumn(shopFields).getQueryJoinColumnSafetyAsJsonArray()
+                : "";
+
+        QueryStringBuilder querySubscriptionTrackingColumnsStringBuilder = new QueryStringBuilder()
+                .setPrefix("st2")
+                .setColumn(subscriptionTrackingFields);
+
+        String resultSubscriptionTrackingColumns = String.join(", ",
+                List.of(querySubscriptionTrackingColumnsStringBuilder.getQueryColumns(), queryShopColumns)
+                        .stream()
+                        .filter(value -> !value.isEmpty()).collect(Collectors.toList()));
+
+        QueryBuilder querySubscriptionTrackingBuilder = new QueryBuilder();
+
+        querySubscriptionTrackingBuilder
+                .select(String.format(
+                        "JSON_ARRAYAGG(JSON_OBJECT(%s))",
+                        resultSubscriptionTrackingColumns))
+                .join("LEFT JOIN shops sh2 ON sh2.subscription_tracking_id = st2.id")
+                .where("st2.id = st.id")
+                .from("subscription_trackings st2");
+
+        String querySubscriptionTrackingColumns = subscriptionTrackingColumns ? "'subscription_trackings', "
+                + (queryShopColumns != ""
+                        ? new QueryStringBuilder().setPrefix("st").setColumn(subscriptionTrackingFields)
+                                .getQueryJoinColumnSafetyAsNestedJson(querySubscriptionTrackingBuilder.build())
+                        : new QueryStringBuilder().setPrefix("st").setColumn(subscriptionTrackingFields)
+                                .getQueryJoinColumnSafetyAsJsonArray())
+
+                : "";
+
+        String resultNestedUserColumns = String.join(", ",
+                List.of(queryRoleColumns, querySubscriptionTrackingColumns)
+                        .stream()
+                        .filter(value -> !value.isEmpty()).collect(Collectors.toList()));
+
         String queryUserColumns = userFieldExists ? "'user', "
-                + (roleFieldExists ? new QueryStringBuilder().setPrefix("u").setColumn(userColums)
-                        .getQueryJoinColumnSafetyAsJson(queryRoleColumns)
-                        : new QueryStringBuilder().setPrefix("u").setColumn(userColums)
-                                .getQueryJoinColumnSafetyAsJson())
+                + new QueryStringBuilder().setPrefix("u").setColumn(userFields)
+                        .getQueryJoinColumnSafetyAsJson(resultNestedUserColumns)
+
                 : "";
 
         QueryBuilder queryBuilder = new QueryBuilder();
@@ -110,6 +157,8 @@ public class SessionService {
                 .join("LEFT JOIN users u ON u.id = s.user_id")
                 .join("LEFT JOIN user_roles ur ON ur.user_id = u.id")
                 .join("LEFT JOIN roles r ON ur.role_id = r.id")
+                .join("LEFT JOIN subscription_trackings st ON st.user_id = u.id")
+                .join("LEFT JOIN shops sh ON sh.subscription_tracking_id = st.id")
                 .groupBy("s.id")
                 .from("sessions s");
 
@@ -158,6 +207,8 @@ public class SessionService {
                 .join("LEFT JOIN users u ON u.id = s.user_id")
                 .join("LEFT JOIN user_roles ur ON ur.user_id = u.id")
                 .join("LEFT JOIN roles r ON ur.role_id = r.id")
+                .join("LEFT JOIN subscription_trackings st ON st.user_id = u.id")
+                .join("LEFT JOIN shops sh ON sh.subscription_tracking_id = st.id")
                 .groupBy("s.id")
                 .from("sessions s");
 
@@ -209,8 +260,8 @@ public class SessionService {
                                     .convertStringToLocalDateTime(inputDto.getRefreshTokenExpiry(),
                                             DateHelper.DATE_TIME))
                             : null);
-            cs.setObject(5, inputDto.getIpAddress());
-            cs.setObject(6, inputDto.getUserAgent());
+            cs.setObject(5, inputDto.getUserAgent());
+            cs.setObject(6, inputDto.getIpAddress());
             cs.setObject(7, inputDto.getUserId());
             cs.setObject(8, inputDto.getIsDeleted());
             cs.registerOutParameter(9, Types.BIGINT);

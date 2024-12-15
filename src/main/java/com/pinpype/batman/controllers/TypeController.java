@@ -233,6 +233,8 @@ public class TypeController {
                         connection = dataSource.getConnection();
                         Map<String, Object> createdType = this.roleService.createOne(connection, createDto);
 
+                        connection.commit();
+
                         return ResponseEntity.status(HttpStatus.OK).body(new ResponseBuilder()
                                         .setTimestamp()
                                         .setMethod(request.getMethod())
@@ -276,6 +278,9 @@ public class TypeController {
                         connection = dataSource.getConnection();
 
                         Map<String, Object> updatedType = roleService.updateOne(connection, id, updateDto);
+
+                        connection.commit();
+
                         return ResponseEntity.status(HttpStatus.OK).body(new ResponseBuilder()
                                         .setMethod(request.getMethod())
                                         .setPath(request.getRequestURI())

@@ -2,11 +2,17 @@ package com.pinpype.batman.models.projectors;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Optional;
+import java.util.Set;
 import java.util.stream.Collectors;
+
+import org.springframework.http.HttpStatus;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.pinpype.batman.exceptions.HttpException;
 import com.pinpype.batman.models.RoleAccessor;
+import com.pinpype.batman.models.SubscriptionTrackingStatus;
 
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -59,6 +65,55 @@ public class CheckPointProjector {
 
     public Boolean getIsSuperadmin() {
         return this.getRoleNames().contains(RoleAccessor.SUPERADMIN);
+    }
+
+    public SubscriptionTrackingProjector getIsActiveSubscriptionTracking(Long activeSubscriptionTrackingId)
+            throws Exception {
+        try {
+            LocalDateTime now = LocalDateTime.now();
+
+            Optional<SubscriptionTrackingProjector> activeSubscriptionTrackingOptional = this.user
+                    .getSubscriptionTrackings().stream().filter(v -> v.getId().equals(activeSubscriptionTrackingId))
+                    .findFirst();
+
+            if(!activeSubscriptionTrackingOptional.isPresent()){
+                throw new HttpException("Payment required", HttpStatus.PAYMENT_REQUIRED);
+            }
+
+            SubscriptionTrackingProjector activeSubscriptionTracking = activeSubscriptionTrackingOptional.get();
+
+            if (!(activeSubscriptionTracking.getStatus() == SubscriptionTrackingStatus.ACTIVE
+                    && now.isAfter(activeSubscriptionTracking.getStartDate())
+                    && now.isBefore(activeSubscriptionTracking.getEndDate()))) {
+                throw new HttpException("Your subscription has expired", HttpStatus.PAYMENT_REQUIRED);
+            }
+
+            return activeSubscriptionTracking;
+
+        } catch (Exception e) {
+            throw e;
+        }
+    }
+
+    public Set<ShopProjector> getIsActiveShops(Long activeSubscriptionTrackingId, Set<Long> activeShopIds)
+            throws Exception {
+        try {
+
+            Set<ShopProjector> activeShops = this.getIsActiveSubscriptionTracking(activeSubscriptionTrackingId)
+                    .getShops().stream()
+                    .filter(v -> activeShopIds.contains(v.getId()))
+                    .collect(Collectors.toSet());
+            ;
+
+            if (activeShopIds != null && activeShops.size() == 0) {
+                throw new HttpException("Your Shop doesn't exist", HttpStatus.NOT_FOUND);
+            }
+
+            return activeShops;
+
+        } catch (Exception e) {
+            throw e;
+        }
     }
 
 }

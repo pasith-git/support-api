@@ -1,7 +1,5 @@
 package com.pinpype.batman.dto;
 
-import java.time.LocalDateTime;
-
 import com.pinpype.batman.dto.validators.ValidDateFormat;
 import com.pinpype.batman.helpers.DateHelper;
 

@@ -138,6 +138,7 @@ public class ScriptSql {
                         "    related_id BIGINT NOT NULL,\n" + //
                         "    title VARCHAR(255) NOT NULL,\n" + //
                         "    description TEXT,\n" + //
+                        "    original_main_image_file_name VARCHAR(255),\n" + //
                         "    image_path VARCHAR(255) NOT NULL UNIQUE,\n" + //
                         "    created_at DATETIME NOT NULL,\n" + //
                         "    updated_at DATETIME NOT NULL\n" + //
@@ -153,6 +154,23 @@ public class ScriptSql {
                         "    created_at DATETIME NOT NULL,\n" + //
                         "    updated_at DATETIME NOT NULL,\n" + //
                         "    UNIQUE (title, url)\n" + //
+                        ");";
+
+        public static String createBrand = "CREATE OR REPLACE TABLE brands (\n" + //
+                        "    id BIGINT PRIMARY KEY AUTO_INCREMENT,\n" + //
+                        "    name VARCHAR(255) NOT NULL,\n" + //
+                        "    description TEXT,\n" + //
+                        "    is_deleted TINYINT(1) NOT NULL DEFAULT 0,\n" + //
+                        "    created_at DATETIME NOT NULL,\n" + //
+                        "    updated_at DATETIME NOT NULL\n" + //
+                        ");";
+
+        public static String createShopBrand = "CREATE TABLE shop_brands (\n" + //
+                        "    brand_id BIGINT NOT NULL,\n" + //
+                        "    shop_id BIGINT NOT NULL,\n" + //
+                        "    PRIMARY KEY (brand_id, shop_id),\n" + //
+                        "    FOREIGN KEY (brand_id) REFERENCES brands(id) ON DELETE CASCADE,\n" + //
+                        "    FOREIGN KEY (shop_id) REFERENCES shops(id) ON DELETE CASCADE\n" + //
                         ");";
 
         public static String createCategory = "CREATE OR REPLACE TABLE categories (\n" + //
@@ -250,16 +268,19 @@ public class ScriptSql {
         public static String createOrder = "CREATE TABLE orders (\n" + //
                         "    id BIGINT PRIMARY KEY AUTO_INCREMENT,\n" + //
                         "    order_ref VARCHAR(255) NOT NULL UNIQUE,\n" + //
-                        "    total_price DECIMAL(15,2) NOT NULL DEFAULT 0.00,\n" + //
+                        "    total_price DECIMAL(15,2) NOT NULL,\n" + //
                         "    description TEXT,\n" + //
                         "    status ENUM('PENDING', 'SUCCESS', 'FAILED', 'DEFERRED') NOT NULL,\n" + //
+                        "    payment_type ENUM('CASH', 'CREDIT_CARD', 'BANK_TRANSFER'),\n" + //
+                        "    received_amount DECIMAL(15,2),\n" + //
                         "    operated_at DATETIME,\n" + //
                         "    is_deleted TINYINT(1) NOT NULL DEFAULT 0,\n" + //
                         "    operated_id BIGINT,\n" + //
                         "    FOREIGN KEY (operated_id) REFERENCES users(id),\n" + //
                         "    customer_id BIGINT,\n" + //
                         "    FOREIGN KEY (customer_id) REFERENCES users(id),\n" + //
-                        "    size_id BIGINT NOT NULL,\n" + //
+                        "    vat_id BIGINT,\n" + //
+                        "    FOREIGN KEY (vat_id) REFERENCES vats(id),\n" + //
                         "    created_at DATETIME NOT NULL,\n" + //
                         "    updated_at DATETIME NOT NULL\n" + //
                         ");";
@@ -267,11 +288,22 @@ public class ScriptSql {
         public static String createOrderDetails = "CREATE TABLE order_details (\n" + //
                         "    order_id BIGINT NOT NULL,\n" + //
                         "    product_stock_id BIGINT NOT NULL,\n" + //
-                        "    quantity INT NOT NULL DEFAULT 0,\n" + //
-                        "    latest_stock INT NOT NULL DEFAULT 0,\n" + //
+                        "    quantity INT NOT NULL,\n" + //
+                        "    latest_stock INT NOT NULL,\n" + //
+                        "    price DECIMAL(15,2) NOT NULL,\n" + //
                         "    PRIMARY KEY (order_id, product_stock_id),\n" + //
                         "    FOREIGN KEY (order_id) REFERENCES orders(id) ON DELETE CASCADE,\n" + //
                         "    FOREIGN KEY (product_stock_id) REFERENCES product_stocks(id) ON DELETE CASCADE\n" + //
+                        ");";
+
+        public static String createVat = "CREATE TABLE vats (\n" + //
+                        "    id BIGINT PRIMARY KEY AUTO_INCREMENT,\n" + //
+                        "    name VARCHAR(255) NOT NULL UNIQUE,\n" + //
+                        "    rate DECIMAL(5,2) NOT NULL,\n" + //
+                        "    description TEXT,\n" + //
+                        "    is_deleted TINYINT(1) NOT NULL DEFAULT 0,\n" + //
+                        "    created_at DATETIME NOT NULL,\n" + //
+                        "    updated_at DATETIME NOT NULL\n" + //
                         ");";
 }
 

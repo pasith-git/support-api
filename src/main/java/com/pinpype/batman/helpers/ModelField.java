@@ -61,4 +61,22 @@ public class ModelField {
         public static final String[] brandFields = { "id", "name", "description", "is_deleted", "created_at",
                         "updated_at" };
 
+        public static final String[] productFields = { "id", "name", "original_main_image_file_name", "main_image_path",
+                        "category_id", "type_id", "brand_id", "description", "is_deleted", "created_at",
+                        "updated_at" };
+
+        public static final String[] productStockFields = { "id", "price", "quantity", "product_id", "currency_id",
+                        "size_id",
+                        "description", "is_deleted", "created_at",
+                        "updated_at" };
+
+        public static final String[] orderFields = { "id", "order_ref", "total_price", "description", "status",
+                        "payment_type",
+                        "received_amount", "operated_at", "operated_id", "is_deleted", "operated_id", "customer_id",
+                        "vat_id", "created_at",
+                        "updated_at" };
+
+        public static final String[] vatFields = { "id", "name", "rate", "description", "is_deleted", "created_at",
+                        "updated_at" };
+
 }

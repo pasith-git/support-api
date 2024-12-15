@@ -6,6 +6,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -21,11 +22,15 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.pinpype.batman.aspect.WithAuthentication;
 import com.pinpype.batman.builders.ResponseBuilder;
 import com.pinpype.batman.connectors.HikariConnector;
 import com.pinpype.batman.dto.CreateShopDto;
 import com.pinpype.batman.dto.UpdateShopDto;
+import com.pinpype.batman.dto.UpdateSubscriptionTrackingDto;
+import com.pinpype.batman.exceptions.HttpException;
 import com.pinpype.batman.helpers.MessageHelper;
 import com.pinpype.batman.helpers.query.DataFilter;
 import com.pinpype.batman.helpers.query.DataFormatTypeFilter;
@@ -33,7 +38,12 @@ import com.pinpype.batman.helpers.query.DataOperatorTypeFilter;
 import com.pinpype.batman.helpers.query.DataTypeFilter;
 import com.pinpype.batman.helpers.query.SeperatorFilter;
 import com.pinpype.batman.models.RoleAccessor;
+import com.pinpype.batman.models.Session;
+import com.pinpype.batman.models.projectors.CheckPointProjector;
+import com.pinpype.batman.models.projectors.ShopProjector;
+import com.pinpype.batman.models.projectors.SubscriptionTrackingProjector;
 import com.pinpype.batman.services.ShopService;
+import com.pinpype.batman.services.SubscriptionTrackingService;
 import com.zaxxer.hikari.HikariDataSource;
 
 import jakarta.servlet.http.HttpServletRequest;
@@ -51,9 +61,16 @@ public class ShopController {
     @Autowired
     private ShopService shopService;
 
-    @GetMapping
-    @WithAuthentication(roles = { RoleAccessor.SUPERADMIN })
+    @Autowired
+    private ObjectMapper objectMapper;
+
+    @Autowired
+    private SubscriptionTrackingService subscriptionTrackingService;
+
+    @GetMapping("/{activeSubscriptionTrackingId}")
+    @WithAuthentication
     public ResponseEntity<Map<String, Object>> getAll(HttpServletRequest request, HttpServletResponse response,
+            @PathVariable Long activeSubscriptionTrackingId,
             @RequestParam(name = "filter_global", required = false) Optional<String> filterGlobal,
             @RequestParam(name = "filter_like_by_name", required = false) Optional<String> filterLikeByName,
             @RequestParam(name = "filter_like_by_description", required = false) Optional<String> filterLikeByDescription,
@@ -81,7 +98,23 @@ public class ShopController {
             @RequestParam(name = "exclude_fields", required = false) Optional<List<String>> excludeFields)
             throws Exception {
 
+        Session draftSession = request.getAttribute("activeSession") != null
+                ? Optional.of((Session) request.getAttribute("activeSession")).get()
+                : new Session();
+
+        CheckPointProjector activeSession = objectMapper.convertValue(draftSession,
+                new TypeReference<CheckPointProjector>() {
+                });
+
         List<DataFilter> dataFilters = new ArrayList<DataFilter>();
+
+        if (!activeSession.getIsSuperadmin()) {
+            SubscriptionTrackingProjector activeSubscriptionTracking = activeSession
+                    .getIsActiveSubscriptionTracking(activeSubscriptionTrackingId);
+            dataFilters.add(new DataFilter("festi", "s.subscription_tracking_id", DataTypeFilter.FILTER,
+                    DataOperatorTypeFilter.EQUAL,
+                    DataFormatTypeFilter.STRING, Optional.of(activeSubscriptionTracking.getId())));
+        }
 
         if (filterGlobal.isPresent()) {
 
@@ -131,13 +164,11 @@ public class ShopController {
                     DataFormatTypeFilter.STRING, filterLikeByAddress));
         }
 
-
         if (filterLikeByPhone.isPresent()) {
             dataFilters.add(new DataFilter("feph", "s.phone", DataTypeFilter.FILTER,
                     DataOperatorTypeFilter.LIKE,
                     DataFormatTypeFilter.STRING, filterLikeByPhone));
         }
-
 
         if (filterLikeByEmail.isPresent()) {
             dataFilters.add(new DataFilter("flem", "s.email", DataTypeFilter.FILTER,
@@ -145,13 +176,11 @@ public class ShopController {
                     DataFormatTypeFilter.STRING, filterLikeByEmail));
         }
 
-
         if (filterLikeByWebsite.isPresent()) {
             dataFilters.add(new DataFilter("fewb", "s.website", DataTypeFilter.FILTER,
                     DataOperatorTypeFilter.LIKE,
                     DataFormatTypeFilter.STRING, filterLikeByWebsite));
         }
-
 
         if (filterLikeByDescription.isPresent()) {
             dataFilters.add(new DataFilter("filter_like_by_description", "s.description",
@@ -213,13 +242,11 @@ public class ShopController {
                     DataFormatTypeFilter.STRING, sortByAddress));
         }
 
-
         if (sortByPhone.isPresent()) {
             dataFilters.add(new DataFilter("seph", "s.phone", DataTypeFilter.FILTER,
                     DataOperatorTypeFilter.LIKE,
                     DataFormatTypeFilter.STRING, sortByPhone));
         }
-
 
         if (sortByEmail.isPresent()) {
             dataFilters.add(new DataFilter("slem", "s.email", DataTypeFilter.FILTER,
@@ -227,13 +254,11 @@ public class ShopController {
                     DataFormatTypeFilter.STRING, sortByEmail));
         }
 
-
         if (sortByWebsite.isPresent()) {
             dataFilters.add(new DataFilter("sewb", "s.website", DataTypeFilter.FILTER,
                     DataOperatorTypeFilter.LIKE,
                     DataFormatTypeFilter.STRING, sortByWebsite));
         }
-
 
         if (sortByDescription.isPresent()) {
             dataFilters.add(new DataFilter("filter_like_by_description", "s.description",
@@ -310,15 +335,46 @@ public class ShopController {
 
     }
 
-    @PostMapping
-    @WithAuthentication(roles = { RoleAccessor.SUPERADMIN })
+    @PostMapping("/{activeSubscriptionTrackingId}")
+    @WithAuthentication
     public ResponseEntity<Map<String, Object>> createOne(HttpServletRequest request, HttpServletResponse response,
+            @PathVariable Long activeSubscriptionTrackingId,
             @Valid @RequestBody CreateShopDto createDto) throws Exception {
+
+        Session draftSession = request.getAttribute("activeSession") != null
+                ? Optional.of((Session) request.getAttribute("activeSession")).get()
+                : new Session();
+
+        CheckPointProjector activeSession = objectMapper.convertValue(draftSession,
+                new TypeReference<CheckPointProjector>() {
+                });
+
+        if (!activeSession.getIsSuperadmin()) {
+            SubscriptionTrackingProjector activeSubscriptionTracking = activeSession
+                    .getIsActiveSubscriptionTracking(activeSubscriptionTrackingId);
+
+            if ((activeSubscriptionTracking.getCurrentShopCount() + 1) > activeSubscriptionTracking
+                    .getShopLimit()) {
+                throw new HttpException("The shop limit is exceeded", HttpStatus.CONFLICT);
+            }
+            createDto.setIsActive(true);
+            createDto.setSubscriptionTrackingId(activeSubscriptionTrackingId);
+        }
+
         HikariDataSource dataSource = hikariConnector.connect();
         Connection connection = null;
         try {
             connection = dataSource.getConnection();
             Map<String, Object> createdShop = this.shopService.createOne(connection, createDto);
+
+            UpdateSubscriptionTrackingDto updateSubscriptionTrackingDto = new UpdateSubscriptionTrackingDto();
+            updateSubscriptionTrackingDto.setCurrentShopCountAction("INCREASE");
+            updateSubscriptionTrackingDto.setCurrentShopCount(1);
+
+            this.subscriptionTrackingService.updateOne(connection, activeSubscriptionTrackingId,
+                    updateSubscriptionTrackingDto);
+
+            connection.commit();
 
             return ResponseEntity.status(HttpStatus.OK).body(new ResponseBuilder()
                     .setTimestamp()
@@ -353,16 +409,41 @@ public class ShopController {
 
     }
 
-    @PutMapping("/{id}")
+    @PutMapping("/{id}/{activeSubscriptionTrackingId}")
     @WithAuthentication(roles = { RoleAccessor.SUPERADMIN })
     public ResponseEntity<Map<String, Object>> updateOne(HttpServletRequest request, @PathVariable Long id,
+            @PathVariable Long activeSubscriptionTrackingId,
             @RequestBody UpdateShopDto updateDto) throws Exception {
+
+        Session draftSession = request.getAttribute("activeSession") != null
+                ? Optional.of((Session) request.getAttribute("activeSession")).get()
+                : new Session();
+
+        CheckPointProjector activeSession = objectMapper.convertValue(draftSession,
+                new TypeReference<CheckPointProjector>() {
+                });
+
+        if (!activeSession.getIsSuperadmin()) {
+            SubscriptionTrackingProjector activeSubscriptionTracking = activeSession
+                    .getIsActiveSubscriptionTracking(activeSubscriptionTrackingId);
+
+            Optional<ShopProjector> activeShopOptional = activeSubscriptionTracking.getShops().stream()
+                    .filter(v -> v.getId().equals(id)).findFirst();
+
+            if (!activeShopOptional.isPresent()) {
+                throw new HttpException("Shop doesn't exist", HttpStatus.NOT_FOUND);
+            }
+        }
+
         HikariDataSource dataSource = hikariConnector.connect();
         Connection connection = null;
         try {
             connection = dataSource.getConnection();
 
             Map<String, Object> updatedShop = shopService.updateOne(connection, id, updateDto);
+
+            connection.commit();
+
             return ResponseEntity.status(HttpStatus.OK).body(new ResponseBuilder()
                     .setMethod(request.getMethod())
                     .setPath(request.getRequestURI())
@@ -403,6 +484,7 @@ public class ShopController {
         try {
             connection = dataSource.getConnection();
             shopService.deleteManyForever(connection, ids);
+
             return ResponseEntity.status(HttpStatus.OK).body(new ResponseBuilder()
                     .setMethod(request.getMethod())
                     .setPath(request.getRequestURI())

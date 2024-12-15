@@ -292,6 +292,8 @@ public class UserController {
                         connection = dataSource.getConnection();
                         Map<String, Object> createdUser = this.userService.createOne(connection, createDto);
 
+                        connection.commit();
+
                         return ResponseEntity.status(HttpStatus.OK).body(new ResponseBuilder()
                                         .setTimestamp()
                                         .setMethod(request.getMethod())
@@ -334,6 +336,9 @@ public class UserController {
                 try {
                         connection = dataSource.getConnection();
                         Map<String, Object> user = userService.updateOne(connection, id, updateDto);
+
+                        connection.commit();
+
                         return ResponseEntity.status(HttpStatus.OK).body(new ResponseBuilder()
                                         .setMethod(request.getMethod())
                                         .setPath(request.getRequestURI())

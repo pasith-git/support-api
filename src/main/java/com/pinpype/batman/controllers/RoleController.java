@@ -32,7 +32,6 @@ import com.pinpype.batman.helpers.query.DataFormatTypeFilter;
 import com.pinpype.batman.helpers.query.DataOperatorTypeFilter;
 import com.pinpype.batman.helpers.query.DataTypeFilter;
 import com.pinpype.batman.helpers.query.SeperatorFilter;
-import com.pinpype.batman.models.Role;
 import com.pinpype.batman.models.RoleAccessor;
 import com.pinpype.batman.services.RoleService;
 import com.zaxxer.hikari.HikariDataSource;
@@ -234,6 +233,8 @@ public class RoleController {
                         connection = dataSource.getConnection();
                         Map<String, Object> createdRole = this.roleService.createOne(connection, createDto);
 
+                        connection.commit();
+
                         return ResponseEntity.status(HttpStatus.OK).body(new ResponseBuilder()
                                         .setTimestamp()
                                         .setMethod(request.getMethod())
@@ -277,6 +278,9 @@ public class RoleController {
                         connection = dataSource.getConnection();
 
                         Map<String, Object> updatedRole = roleService.updateOne(connection, id, updateDto);
+
+                        connection.commit();
+
                         return ResponseEntity.status(HttpStatus.OK).body(new ResponseBuilder()
                                         .setMethod(request.getMethod())
                                         .setPath(request.getRequestURI())

@@ -1,5 +1,8 @@
 package com.pinpype.batman.dto;
 
+import java.util.HashSet;
+import java.util.Set;
+
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -28,7 +31,9 @@ public class UpdateShopDto {
 
     private String logoImagePath;
 
-    private Boolean isActive; 
+    private Boolean isActive;
+
+    private Set<Long> shopIds = new HashSet<Long>();
 
     private Boolean clearDescription;
     private Boolean clearAddress;

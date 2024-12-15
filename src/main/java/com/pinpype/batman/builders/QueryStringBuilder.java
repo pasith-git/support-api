@@ -65,7 +65,7 @@ public class QueryStringBuilder {
                 String.join(", ", resultColumnList));
     }
 
-    public String getQueryJoinColumnSafetyAsNestedJsonArray(String query) {
+    public String getQueryJoinColumnSafetyAsNestedJson(String query) {
         List<String> resultColumnList = new ArrayList<String>();
         for (int i = 0; i < this.columnList.size(); i++) {
             resultColumnList

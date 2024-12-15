@@ -169,6 +169,8 @@ public class ImageController {
                     throw new HttpException(MessageHelper.NOT_FOUND, HttpStatus.BAD_REQUEST);
             }
 
+            connection.commit();
+
             return ResponseEntity.status(HttpStatus.OK).body(new ResponseBuilder()
                     .setMethod(request.getMethod())
                     .setPath(request.getRequestURI())
@@ -251,6 +253,8 @@ public class ImageController {
                 default:
                     throw new HttpException(MessageHelper.NOT_FOUND, HttpStatus.BAD_REQUEST);
             }
+
+            connection.commit();
 
             return ResponseEntity.status(HttpStatus.OK).body(new ResponseBuilder()
                     .setMethod(request.getMethod())

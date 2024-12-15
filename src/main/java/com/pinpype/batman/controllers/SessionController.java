@@ -29,7 +29,6 @@ import com.pinpype.batman.dto.UpdateSessionDto;
 import com.pinpype.batman.helpers.MessageHelper;
 import com.pinpype.batman.helpers.query.DataFilter;
 import com.pinpype.batman.models.RoleAccessor;
-import com.pinpype.batman.models.Session;
 import com.pinpype.batman.services.SessionService;
 import com.zaxxer.hikari.HikariDataSource;
 
@@ -109,6 +108,8 @@ public class SessionController {
                         connection = dataSource.getConnection();
                         Map<String, Object> createdSession = this.sessionService.createOne(connection, createDto);
 
+                        connection.commit();
+
                         return ResponseEntity.status(HttpStatus.OK).body(new ResponseBuilder()
                                         .setTimestamp()
                                         .setMethod(request.getMethod())
@@ -150,6 +151,9 @@ public class SessionController {
                 try {
                         connection = dataSource.getConnection();
                         Map<String, Object> data = sessionService.updateOne(connection, id, updateSessionDto);
+
+                        connection.commit();
+
                         return ResponseEntity.status(HttpStatus.OK).body(new ResponseBuilder()
                                         .setMethod(request.getMethod())
                                         .setPath(request.getRequestURI())

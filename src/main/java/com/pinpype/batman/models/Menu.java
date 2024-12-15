@@ -1,8 +1,6 @@
 package com.pinpype.batman.models;
 
 import java.time.LocalDateTime;
-import java.util.LinkedHashMap;
-import java.util.Map;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
 

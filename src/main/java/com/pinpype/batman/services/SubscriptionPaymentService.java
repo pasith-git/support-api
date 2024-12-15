@@ -156,7 +156,7 @@ public class SubscriptionPaymentService {
             cs.setObject(1, inputDto.getUserId());
             cs.setObject(2, inputDto.getSubscriptionPlanId());
             cs.setObject(3, inputDto.getAmountPaid());
-            cs.setObject(4, inputDto.getStatus().toString());
+            cs.setObject(4, inputDto.getStatus() != null ? inputDto.getStatus().toString() : null);
             cs.setObject(5, inputDto.getDescription());
             cs.registerOutParameter(6, Types.BIGINT);
 
@@ -206,7 +206,7 @@ public class SubscriptionPaymentService {
             cs.setObject(2, inputDto.getUserId());
             cs.setObject(3, inputDto.getSubscriptionPlanId());
             cs.setObject(4, inputDto.getAmountPaid());
-            cs.setObject(5, inputDto.getStatus().toString());
+            cs.setObject(5, inputDto.getStatus() != null ? inputDto.getStatus().toString() : null);
             cs.setObject(6, inputDto.getDescription());
             cs.setObject(7, inputDto.getClearDescription());
             cs.registerOutParameter(8, Types.BIGINT);

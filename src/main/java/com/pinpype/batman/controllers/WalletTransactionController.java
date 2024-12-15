@@ -33,7 +33,6 @@ import com.pinpype.batman.helpers.query.DataOperatorTypeFilter;
 import com.pinpype.batman.helpers.query.DataTypeFilter;
 import com.pinpype.batman.helpers.query.SeperatorFilter;
 import com.pinpype.batman.models.RoleAccessor;
-import com.pinpype.batman.models.WalletTransaction;
 import com.pinpype.batman.services.WalletTransactionService;
 import com.zaxxer.hikari.HikariDataSource;
 
@@ -257,6 +256,8 @@ public class WalletTransactionController {
                                         connection,
                                         createDto);
 
+                        connection.commit();
+
                         return ResponseEntity.status(HttpStatus.OK).body(new ResponseBuilder()
                                         .setTimestamp()
                                         .setMethod(request.getMethod())
@@ -300,6 +301,9 @@ public class WalletTransactionController {
                         connection = dataSource.getConnection();
                         Map<String, Object> data = walletTransactionService.updateOne(connection, id,
                                         updateWalletTransactionDto);
+
+                        connection.commit();
+
                         return ResponseEntity.status(HttpStatus.OK).body(new ResponseBuilder()
                                         .setMethod(request.getMethod())
                                         .setPath(request.getRequestURI())

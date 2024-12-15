@@ -33,7 +33,6 @@ import com.pinpype.batman.helpers.query.DataOperatorTypeFilter;
 import com.pinpype.batman.helpers.query.DataTypeFilter;
 import com.pinpype.batman.helpers.query.SeperatorFilter;
 import com.pinpype.batman.models.RoleAccessor;
-import com.pinpype.batman.models.SubscriptionTracking;
 import com.pinpype.batman.services.SubscriptionTrackingService;
 import com.zaxxer.hikari.HikariDataSource;
 
@@ -322,6 +321,8 @@ public class SubscriptionTrackingController {
             Map<String, Object> createdSubscriptionTracking = this.subscriptionTrackingService
                     .createOne(connection, createDto);
 
+            connection.commit();
+
             return ResponseEntity.status(HttpStatus.OK).body(new ResponseBuilder()
                     .setTimestamp()
                     .setMethod(request.getMethod())
@@ -366,6 +367,9 @@ public class SubscriptionTrackingController {
 
             Map<String, Object> data = subscriptionTrackingService.updateOne(connection, id,
                     updateSubscriptionTrackingDto);
+
+            connection.commit();
+
             return ResponseEntity.status(HttpStatus.OK).body(new ResponseBuilder()
                     .setMethod(request.getMethod())
                     .setPath(request.getRequestURI())

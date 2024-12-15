@@ -2,8 +2,8 @@ package com.pinpype.batman.models;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
-import java.util.LinkedHashMap;
-import java.util.Map;
+import java.util.HashSet;
+import java.util.Set;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
 
@@ -30,6 +30,9 @@ public class SubscriptionTracking {
     private Integer userLimit;
     private Integer currentShopCount;
     private Integer currentUserCount;
+
+    private Set<Shop> shops = new HashSet<>();
+
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private LocalDateTime startDate;
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
