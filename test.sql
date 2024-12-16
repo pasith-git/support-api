@@ -31,7 +31,7 @@ CREATE TABLE `brands` (
   `created_at` datetime NOT NULL,
   `updated_at` datetime NOT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -40,6 +40,8 @@ CREATE TABLE `brands` (
 
 LOCK TABLES `brands` WRITE;
 /*!40000 ALTER TABLE `brands` DISABLE KEYS */;
+INSERT INTO `brands` VALUES
+(1,'Adil',NULL,0,'2024-12-16 17:34:21','2024-12-16 17:34:21');
 /*!40000 ALTER TABLE `brands` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -58,7 +60,7 @@ CREATE TABLE `categories` (
   `created_at` datetime NOT NULL,
   `updated_at` datetime NOT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=6 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=10 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -409,7 +411,7 @@ INSERT INTO `sessions` VALUES
 (4,'Pinpype_d9vHJzKXx6eHxeqQIroycwVrTjSgyDcQd_kIKqrds7g','2024-11-24 09:15:00','Pinpype_fWuHgbMH40sti8udgAS-b8QQwCDanJGyXyUILZagqcg','2024-12-23 09:15:00',0,'PostmanRuntime/7.42.0','0:0:0:0:0:0:0:1',3,'2024-11-19 15:44:05','2024-11-23 09:15:37'),
 (5,'Pinpype_VmEl1k3zg_uUBFZgyGqLb24lLOJ6W7_mS_DKkxuYJHU','2024-12-03 09:14:00','Pinpype_GEfSJ4Sl5zyyMcjtjH6Yk5VVUVshoezf2qgUKQjxN9Y','2025-01-01 09:14:00',0,'Mozilla/5.0 (X11; Ubuntu; Linux x86_64; rv:133.0) Gecko/20100101 Firefox/133.0','127.0.0.1',1,'2024-12-02 09:14:13','2024-12-02 09:14:13'),
 (6,'Pinpype_L2VbX8jNcw8ofeVRQIk7cyg7e6qdXxTy4abs-bOfBVQ','2024-12-14 17:11:00','Pinpype_V0x8DtqCKMGt65Fqa-9zd8wMIBF_7hh1puGiV_3vF1k','2025-01-12 17:11:00',0,'0:0:0:0:0:0:0:1','PostmanRuntime/7.43.0',1,'2024-12-13 17:11:10','2024-12-13 17:11:10'),
-(9,'Pinpype_C-X1SANH5_srox4XTMKbPM-oBzOtWmHg00A6Z3ne_uQ','2024-12-15 18:18:00','Pinpype_6eojo1waUFb8ogfu_eoZKLrZmqLcTqhfSQ9wyzod_o8','2025-01-13 18:18:00',0,'PostmanRuntime/7.43.0','0:0:0:0:0:0:0:1',1,'2024-12-14 18:18:23','2024-12-14 18:18:23');
+(9,'Pinpype_N2N4Yg0PV7oEP3RPlq8tsVIa-bpLbl6TV0dMh8tZCO4','2024-12-17 14:21:00','Pinpype__P0pl9Cwe9H0M7uMJ_zZC6AeDXmj0fAGN6-KznohAV0','2025-01-15 14:21:00',0,'PostmanRuntime/7.43.0','0:0:0:0:0:0:0:1',1,'2024-12-14 18:18:23','2024-12-16 14:21:58');
 /*!40000 ALTER TABLE `sessions` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -436,6 +438,8 @@ CREATE TABLE `shop_brands` (
 
 LOCK TABLES `shop_brands` WRITE;
 /*!40000 ALTER TABLE `shop_brands` DISABLE KEYS */;
+INSERT INTO `shop_brands` VALUES
+(1,6);
 /*!40000 ALTER TABLE `shop_brands` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -516,6 +520,8 @@ CREATE TABLE `shop_sizes` (
 
 LOCK TABLES `shop_sizes` WRITE;
 /*!40000 ALTER TABLE `shop_sizes` DISABLE KEYS */;
+INSERT INTO `shop_sizes` VALUES
+(1,6);
 /*!40000 ALTER TABLE `shop_sizes` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -598,7 +604,7 @@ CREATE TABLE `sizes` (
   `created_at` datetime NOT NULL,
   `updated_at` datetime NOT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -607,6 +613,8 @@ CREATE TABLE `sizes` (
 
 LOCK TABLES `sizes` WRITE;
 /*!40000 ALTER TABLE `sizes` DISABLE KEYS */;
+INSERT INTO `sizes` VALUES
+(1,'piece',NULL,0,'2024-12-16 17:35:16','2024-12-16 17:35:16');
 /*!40000 ALTER TABLE `sizes` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -813,7 +821,7 @@ CREATE TABLE `users` (
 LOCK TABLES `users` WRITE;
 /*!40000 ALTER TABLE `users` DISABLE KEYS */;
 INSERT INTO `users` VALUES
-(1,'pth',NULL,'pvongnorkeo@gmail.com','$argon2id$v=19$m=8,t=2,p=4$nDSczAKWkCzM3iEsvd1rrQ$Rn1TbZR1JoNILTxjpiLsffoPWbWT+JACmKCWmvR9AYU',1,0,'2024-12-14 18:18:00','2024-11-16 16:16:14','2024-12-14 18:18:23',NULL),
+(1,'pth',NULL,'pvongnorkeo@gmail.com','$argon2id$v=19$m=8,t=2,p=4$nDSczAKWkCzM3iEsvd1rrQ$Rn1TbZR1JoNILTxjpiLsffoPWbWT+JACmKCWmvR9AYU',1,0,'2024-12-16 14:21:00','2024-11-16 16:16:14','2024-12-16 14:21:58',NULL),
 (3,'02541','ທ.  ປະສິດ ວົງໜໍ່ແກ້ວ',NULL,'$argon2id$v=19$m=8,t=2,p=4$j76xFU4yFQfksR2yX7ciZg$Aht4kPSKJMNbbe8t2dsgIT+E/UrS7G7hCo7orFyHCRM',1,0,'2024-11-23 09:15:00','2024-11-19 15:44:05','2024-11-23 09:15:37',NULL);
 /*!40000 ALTER TABLE `users` ENABLE KEYS */;
 UNLOCK TABLES;
@@ -985,7 +993,7 @@ BEGIN
    		
 	END;
 
-    	INSERT INTO categories (name, description, is_deleted, created_at, updated_at)
+    	INSERT INTO brands (name, description, is_deleted, created_at, updated_at)
     	VALUES (p_name, p_description, p_is_deleted, NOW(), NOW());
    
        SET new_brand_id = LAST_INSERT_ID();
@@ -1002,7 +1010,7 @@ BEGIN
             	WHILE shop_id_x <= shop_exists DO
                 	SET shop_id = TRIM(SUBSTRING_INDEX(SUBSTRING_INDEX(p_shop_ids, ',', shop_id_x), ',', -1));
         
-                	INSERT INTO shop_categories (brand_id, shop_id) VALUES (new_brand_id, shop_id);
+                	INSERT INTO shop_brands (brand_id, shop_id) VALUES (new_brand_id, shop_id);
         
                 	SET shop_id_x = shop_id_x + 1;
             	END WHILE;
@@ -1336,7 +1344,7 @@ BEGIN
    		
 	END;
 
-    	INSERT INTO categories (name, original_main_image_file_name, main_image_path, category_id, type_id, brand_id, description, is_deleted, created_at, updated_at)
+    	INSERT INTO products (name, original_main_image_file_name, main_image_path, category_id, type_id, brand_id, description, is_deleted, created_at, updated_at)
     	VALUES (p_name, p_original_main_image_file_name, p_main_image_path, p_category_id, p_type_id, p_brand_id, p_description, p_is_deleted, NOW(), NOW());
    
        SET new_product_id = LAST_INSERT_ID();
@@ -1353,7 +1361,7 @@ BEGIN
             	WHILE shop_id_x <= shop_exists DO
                 	SET shop_id = TRIM(SUBSTRING_INDEX(SUBSTRING_INDEX(p_shop_ids, ',', shop_id_x), ',', -1));
         
-                	INSERT INTO shop_categories (product_id, shop_id) VALUES (new_product_id, shop_id);
+                	INSERT INTO shop_products (product_id, shop_id) VALUES (new_product_id, shop_id);
         
                 	SET shop_id_x = shop_id_x + 1;
             	END WHILE;
@@ -1588,7 +1596,7 @@ BEGIN
    		
 	END;
 
-    	INSERT INTO categories (name, description, is_deleted, created_at, updated_at)
+    	INSERT INTO sizes (name, description, is_deleted, created_at, updated_at)
     	VALUES (p_name, p_description, p_is_deleted, NOW(), NOW());
    
        SET new_size_id = LAST_INSERT_ID();
@@ -1605,7 +1613,7 @@ BEGIN
             	WHILE shop_id_x <= shop_exists DO
                 	SET shop_id = TRIM(SUBSTRING_INDEX(SUBSTRING_INDEX(p_shop_ids, ',', shop_id_x), ',', -1));
         
-                	INSERT INTO shop_categories (size_id, shop_id) VALUES (new_size_id, shop_id);
+                	INSERT INTO shop_sizes (size_id, shop_id) VALUES (new_size_id, shop_id);
         
                 	SET shop_id_x = shop_id_x + 1;
             	END WHILE;
@@ -1865,7 +1873,7 @@ BEGIN
    		
 	END;
 
-    	INSERT INTO categories (name, description, is_deleted, created_at, updated_at)
+    	INSERT INTO types (name, description, is_deleted, created_at, updated_at)
     	VALUES (p_name, p_description, p_is_deleted, NOW(), NOW());
    
        SET new_type_id = LAST_INSERT_ID();
@@ -1882,7 +1890,7 @@ BEGIN
             	WHILE shop_id_x <= shop_exists DO
                 	SET shop_id = TRIM(SUBSTRING_INDEX(SUBSTRING_INDEX(p_shop_ids, ',', shop_id_x), ',', -1));
         
-                	INSERT INTO shop_categories (type_id, shop_id) VALUES (new_type_id, shop_id);
+                	INSERT INTO shop_types (type_id, shop_id) VALUES (new_type_id, shop_id);
         
                 	SET shop_id_x = shop_id_x + 1;
             	END WHILE;
@@ -2142,7 +2150,7 @@ BEGIN
    		
 	END;
 
-   		UPDATE categories
+   		UPDATE brands
     	SET
         name = COALESCE(p_name, name),
         is_deleted = COALESCE(p_is_deleted, is_deleted),
@@ -2174,7 +2182,7 @@ BEGIN
             		WHILE shop_id_x <= shop_exists DO
                 		SET shop_id = TRIM(SUBSTRING_INDEX(SUBSTRING_INDEX(p_shop_ids, ',', shop_id_x), ',', -1));
         
-            			INSERT INTO shop_categories (brand_id, shop_id) VALUES (p_brand_id, shop_id);
+            			INSERT INTO shop_brands (brand_id, shop_id) VALUES (p_brand_id, shop_id);
         
                 		SET shop_id_x = shop_id_x + 1;
             		END WHILE;
@@ -2585,7 +2593,7 @@ BEGIN
    		
 	END;
 
-   		UPDATE categories
+   		UPDATE products
     	SET
         name = COALESCE(p_name, name),
         original_main_image_file_name = CASE 
@@ -2625,7 +2633,7 @@ BEGIN
             		WHILE shop_id_x <= shop_exists DO
                 		SET shop_id = TRIM(SUBSTRING_INDEX(SUBSTRING_INDEX(p_shop_ids, ',', shop_id_x), ',', -1));
         
-            			INSERT INTO shop_categories (product_id, shop_id) VALUES (p_product_id, shop_id);
+            			INSERT INTO shop_products (product_id, shop_id) VALUES (p_product_id, shop_id);
         
                 		SET shop_id_x = shop_id_x + 1;
             		END WHILE;
@@ -2933,7 +2941,7 @@ BEGIN
    		
 	END;
 
-   		UPDATE categories
+   		UPDATE sizes
     	SET
         name = COALESCE(p_name, name),
         is_deleted = COALESCE(p_is_deleted, is_deleted),
@@ -2965,7 +2973,7 @@ BEGIN
             		WHILE shop_id_x <= shop_exists DO
                 		SET shop_id = TRIM(SUBSTRING_INDEX(SUBSTRING_INDEX(p_shop_ids, ',', shop_id_x), ',', -1));
         
-            			INSERT INTO shop_categories (size_id, shop_id) VALUES (p_size_id, shop_id);
+            			INSERT INTO shop_sizes (size_id, shop_id) VALUES (p_size_id, shop_id);
         
                 		SET shop_id_x = shop_id_x + 1;
             		END WHILE;
@@ -3220,7 +3228,7 @@ BEGIN
    		
 	END;
 
-   		UPDATE categories
+   		UPDATE types
     	SET
         name = COALESCE(p_name, name),
         is_deleted = COALESCE(p_is_deleted, is_deleted),
@@ -3252,7 +3260,7 @@ BEGIN
             		WHILE shop_id_x <= shop_exists DO
                 		SET shop_id = TRIM(SUBSTRING_INDEX(SUBSTRING_INDEX(p_shop_ids, ',', shop_id_x), ',', -1));
         
-            			INSERT INTO shop_categories (type_id, shop_id) VALUES (p_type_id, shop_id);
+            			INSERT INTO shop_types (type_id, shop_id) VALUES (p_type_id, shop_id);
         
                 		SET shop_id_x = shop_id_x + 1;
             		END WHILE;
@@ -3550,4 +3558,4 @@ DELIMITER ;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
--- Dump completed on 2024-12-16  0:49:17
+-- Dump completed on 2024-12-17  0:36:09
