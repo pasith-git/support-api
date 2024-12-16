@@ -71,6 +71,8 @@ public class SizeService {
                 .select(String.format(
                         "JSON_OBJECT(%s)",
                         resultColumns))
+                .join("LEFT JOIN shop_sizes ss ON ss.size_id = s.id")
+                .join("LEFT JOIN shops sh ON sh.id = ss.shop_id")
                 .from("sizes s");
 
         DataQueryFilter dataQueryFilter = new DataQueryFilter();
@@ -115,6 +117,8 @@ public class SizeService {
         queryBuilder
                 .select(String.format(
                         "COUNT(DISTINCT s.id)"))
+                .join("LEFT JOIN shop_sizes ss ON ss.size_id = s.id")
+                .join("LEFT JOIN shops sh ON sh.id = ss.shop_id")
                 .from("sizes s");
 
         DataQueryFilter dataQueryFilter = new DataQueryFilter();

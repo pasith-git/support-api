@@ -71,6 +71,9 @@ public class ProductStockService {
                 .select(String.format(
                         "JSON_OBJECT(%s)",
                         resultColumns))
+                .join("LEFT JOIN products p ON p.id = ps.product_id")
+                .join("LEFT JOIN shop_products sp ON sp.product_id = p.id")
+                .join("LEFT JOIN shops sh ON sh.id = sp.shop_id")
                 .from("product_stocks ps");
 
         DataQueryFilter dataQueryFilter = new DataQueryFilter();
@@ -115,6 +118,9 @@ public class ProductStockService {
         queryBuilder
                 .select(String.format(
                         "COUNT(DISTINCT ps.id)"))
+                .join("LEFT JOIN products p ON p.id = ps.product_id")
+                .join("LEFT JOIN shop_products sp ON sp.product_id = p.id")
+                .join("LEFT JOIN shops sh ON sh.id = sp.shop_id")
                 .from("product_stocks ps");
 
         DataQueryFilter dataQueryFilter = new DataQueryFilter();

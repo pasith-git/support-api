@@ -72,7 +72,7 @@ public class CategoryService {
                         "JSON_OBJECT(%s)",
                         resultColumns))
                 .join("LEFT JOIN shop_categories sc ON sc.category_id = c.id")
-                .join("LEFT JOIN shops sh ON sc.shop_id = sh.id")
+                .join("LEFT JOIN shops sh ON sh.id = sc.shop_id")
                 .from("categories c");
 
         DataQueryFilter dataQueryFilter = new DataQueryFilter();
@@ -118,7 +118,7 @@ public class CategoryService {
                 .select(String.format(
                         "COUNT(DISTINCT c.id)"))
                 .join("LEFT JOIN shop_categories sc ON sc.category_id = c.id")
-                .join("LEFT JOIN shops sh ON sc.shop_id = sh.id")
+                .join("LEFT JOIN shops sh ON sh.id = sc.shop_id")
                 .from("categories c");
 
         DataQueryFilter dataQueryFilter = new DataQueryFilter();

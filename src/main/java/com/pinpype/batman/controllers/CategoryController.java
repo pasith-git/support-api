@@ -1,7 +1,5 @@
 package com.pinpype.batman.controllers;
 
-import static org.junit.jupiter.api.DynamicTest.stream;
-
 import java.sql.Connection;
 import java.sql.SQLException;
 import java.util.ArrayList;
@@ -64,9 +62,10 @@ public class CategoryController {
         @Autowired
         private ObjectMapper objectMapper;
 
-        @GetMapping
+        @GetMapping("/{activeSubscriptionTrackingId}")
         @WithAuthentication
         public ResponseEntity<Map<String, Object>> getAll(HttpServletRequest request, HttpServletResponse response,
+                        @PathVariable Long activeSubscriptionTrackingId,
                         @RequestParam(name = "filter_global", required = false) Optional<String> filterGlobal,
                         @RequestParam(name = "filter_like_by_name", required = false) Optional<String> filterLikeByName,
                         @RequestParam(name = "filter_like_by_description", required = false) Optional<String> filterLikeByDescription,
@@ -87,6 +86,32 @@ public class CategoryController {
                         throws Exception {
 
                 List<DataFilter> dataFilters = new ArrayList<DataFilter>();
+
+                Session draftSession = request.getAttribute("activeSession") != null
+                                ? Optional.of((Session) request.getAttribute("activeSession")).get()
+                                : new Session();
+
+                CheckPointProjector activeSession = objectMapper.convertValue(draftSession,
+                                new TypeReference<CheckPointProjector>() {
+                                });
+
+                if (!activeSession.getIsSuperadmin()) {
+
+                        Set<ShopProjector> activeShops = activeSession
+                                        .getIsActiveSubscriptionTracking(activeSubscriptionTrackingId).getShops();
+
+                        if (activeShops
+                                        .size() == 0) {
+                                throw new HttpException("Shop doesn't exist", HttpStatus.NOT_FOUND);
+                        }
+                        dataFilters.add(new DataFilter("shid", "sh.id", DataTypeFilter.FILTER,
+                                        DataOperatorTypeFilter.ANY,
+                                        DataFormatTypeFilter.STRING,
+                                        Optional.of(String.format(" sh.id IN (%s) ", 
+                                                        activeShops.stream()
+                                                                        .map(shop -> String.valueOf(shop.getId()))
+                                                                        .collect(Collectors.joining(", "))))));
+                }
 
                 if (filterGlobal.isPresent()) {
 
@@ -338,86 +363,6 @@ public class CategoryController {
                                         .setMessage(MessageHelper.UPDATED_SUCCESSFULLY)
                                         .setData(updatedCategory)
                                         .getResponse());
-                } catch (Exception e) {
-                        if (connection != null) {
-                                try {
-                                        connection.rollback();
-                                        throw e;
-                                } catch (SQLException rollbackEx) {
-                                        rollbackEx.printStackTrace();
-                                        throw e;
-                                }
-                        }
-                        e.printStackTrace();
-                        throw e;
-                } finally {
-                        if (connection != null) {
-                                try {
-                                        connection.close();
-                                } catch (SQLException closeEx) {
-                                        closeEx.printStackTrace();
-                                }
-                        }
-                }
-
-        }
-
-        @DeleteMapping("/{activeSubscriptionTrackingId}")
-        @WithAuthentication
-        public ResponseEntity<Map<String, Object>> deleteMany(HttpServletRequest request,
-                        @PathVariable Long activeSubscriptionTrackingId,
-                        @RequestParam(name = "id", required = true) List<Long> ids)
-                        throws Exception {
-
-                Session draftSession = request.getAttribute("activeSession") != null
-                                ? Optional.of((Session) request.getAttribute("activeSession")).get()
-                                : new Session();
-
-                CheckPointProjector activeSession = objectMapper.convertValue(draftSession,
-                                new TypeReference<CheckPointProjector>() {
-                                });
-
-                if (!activeSession.getIsSuperadmin()) {
-                        if (activeSession.getIsActiveSubscriptionTracking(activeSubscriptionTrackingId).getShops()
-                                        .size() == 0) {
-                                throw new HttpException("Shop id is required", HttpStatus.NOT_FOUND);
-                        }
-
-                        Set<ShopProjector> activeShops = activeSession
-                                        .getIsActiveSubscriptionTracking(activeSubscriptionTrackingId).getShops();
-
-                        List<DataFilter> categoryDataFilters = new ArrayList<DataFilter>();
-
-                        categoryDataFilters.add(new DataFilter("c1", "c.id", DataTypeFilter.FILTER,
-                                        DataOperatorTypeFilter.ANY,
-                                        DataFormatTypeFilter.STRING,
-                                        Optional.of(String.format(" c.id IN (%s) AND sh.id IN (%s) ", ids.stream()
-                                                        .map(String::valueOf)
-                                                        .collect(Collectors.joining(", ")),
-                                                        activeShops.stream()
-                                                                        .map(shop -> String.valueOf(shop.getId()))
-                                                                        .collect(Collectors.joining(", "))))));
-
-                        List<Map<String, Object>> activeCategories = categoryService.getAll(null, categoryDataFilters,
-                                        Optional.of(List.of()), Optional.of(List.of()));
-
-                        if (activeCategories.size() == 0) {
-                                throw new HttpException("Category doesn't exist", HttpStatus.NOT_FOUND);
-                        }
-                }
-
-                HikariDataSource dataSource = hikariConnector.connect();
-                Connection connection = null;
-                try {
-                        connection = dataSource.getConnection();
-                        categoryService.deleteMany(connection, ids);
-                        return ResponseEntity.status(HttpStatus.OK).body(new ResponseBuilder()
-                                        .setMethod(request.getMethod())
-                                        .setPath(request.getRequestURI())
-                                        .setStatus(HttpStatus.OK)
-                                        .setMessage(MessageHelper.DELETED_SUCCESSFULLY)
-                                        .getResponse());
-
                 } catch (Exception e) {
                         if (connection != null) {
                                 try {

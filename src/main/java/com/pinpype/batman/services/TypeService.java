@@ -71,6 +71,8 @@ public class TypeService {
                 .select(String.format(
                         "JSON_OBJECT(%s)",
                         resultColumns))
+                .join("LEFT JOIN shop_types st ON st.type_id = t.id")
+                .join("LEFT JOIN shops sh ON sh.id = st.shop_id")
                 .from("types t");
 
         DataQueryFilter dataQueryFilter = new DataQueryFilter();
@@ -115,6 +117,8 @@ public class TypeService {
         queryBuilder
                 .select(String.format(
                         "COUNT(DISTINCT t.id)"))
+                .join("LEFT JOIN shop_types st ON st.type_id = t.id")
+                .join("LEFT JOIN shops sh ON sh.id = st.shop_id")
                 .from("types t");
 
         DataQueryFilter dataQueryFilter = new DataQueryFilter();
@@ -157,9 +161,9 @@ public class TypeService {
             cs.setObject(2, inputDto.getDescription());
             cs.setObject(3, inputDto.getIsDeleted());
             cs.setObject(4,
-            inputDto.getShopIds().size() > 0
-                    ? String.join(", ", inputDto.getShopIds().stream().map(v -> v.toString()).toList())
-                    : null);
+                    inputDto.getShopIds().size() > 0
+                            ? String.join(", ", inputDto.getShopIds().stream().map(v -> v.toString()).toList())
+                            : null);
             cs.registerOutParameter(5, Types.BIGINT);
 
             Boolean hasRS = cs.execute();

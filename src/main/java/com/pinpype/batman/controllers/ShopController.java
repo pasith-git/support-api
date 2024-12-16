@@ -410,7 +410,7 @@ public class ShopController {
     }
 
     @PutMapping("/{id}/{activeSubscriptionTrackingId}")
-    @WithAuthentication(roles = { RoleAccessor.SUPERADMIN })
+    @WithAuthentication
     public ResponseEntity<Map<String, Object>> updateOne(HttpServletRequest request, @PathVariable Long id,
             @PathVariable Long activeSubscriptionTrackingId,
             @RequestBody UpdateShopDto updateDto) throws Exception {

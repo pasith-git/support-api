@@ -71,6 +71,8 @@ public class BrandService {
                 .select(String.format(
                         "JSON_OBJECT(%s)",
                         resultColumns))
+                .join("LEFT JOIN shop_brands sb ON sb.brand_id = b.id")
+                .join("LEFT JOIN shops sh ON sh.id = sb.shop_id")
                 .from("brands b");
 
         DataQueryFilter dataQueryFilter = new DataQueryFilter();
@@ -115,6 +117,8 @@ public class BrandService {
         queryBuilder
                 .select(String.format(
                         "COUNT(DISTINCT b.id)"))
+                .join("LEFT JOIN shop_brands sb ON sb.brand_id = b.id")
+                .join("LEFT JOIN shops sh ON sh.id = sb.shop_id")
                 .from("brands b");
 
         DataQueryFilter dataQueryFilter = new DataQueryFilter();
@@ -195,7 +199,8 @@ public class BrandService {
         return data.size() > 0 ? data.get(0) : null;
     }
 
-    public Map<String, Object> updateOne(Connection connection, Long inputId, UpdateBrandDto inputDto) throws Exception {
+    public Map<String, Object> updateOne(Connection connection, Long inputId, UpdateBrandDto inputDto)
+            throws Exception {
 
         Long activeId = null;
 
