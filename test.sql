@@ -288,7 +288,7 @@ CREATE TABLE `product_stocks` (
   CONSTRAINT `product_stocks_ibfk_1` FOREIGN KEY (`product_id`) REFERENCES `products` (`id`),
   CONSTRAINT `product_stocks_ibfk_2` FOREIGN KEY (`currency_id`) REFERENCES `currencies` (`id`),
   CONSTRAINT `product_stocks_ibfk_3` FOREIGN KEY (`size_id`) REFERENCES `sizes` (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -297,6 +297,9 @@ CREATE TABLE `product_stocks` (
 
 LOCK TABLES `product_stocks` WRITE;
 /*!40000 ALTER TABLE `product_stocks` DISABLE KEYS */;
+INSERT INTO `product_stocks` VALUES
+(1,0.00,15,NULL,1,1,1,0,'2024-12-17 16:56:55','2024-12-17 16:56:55'),
+(2,0.00,15,NULL,1,1,1,0,'2024-12-17 16:57:05','2024-12-17 16:57:05');
 /*!40000 ALTER TABLE `product_stocks` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -327,7 +330,7 @@ CREATE TABLE `products` (
   CONSTRAINT `products_ibfk_1` FOREIGN KEY (`category_id`) REFERENCES `categories` (`id`),
   CONSTRAINT `products_ibfk_2` FOREIGN KEY (`type_id`) REFERENCES `types` (`id`),
   CONSTRAINT `products_ibfk_3` FOREIGN KEY (`brand_id`) REFERENCES `brands` (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -336,6 +339,9 @@ CREATE TABLE `products` (
 
 LOCK TABLES `products` WRITE;
 /*!40000 ALTER TABLE `products` DISABLE KEYS */;
+INSERT INTO `products` VALUES
+(1,'Big-dong',NULL,NULL,NULL,5,1,1,0,'2024-12-17 16:30:21','2024-12-17 16:30:21'),
+(2,'Big-dong',NULL,NULL,NULL,5,1,1,0,'2024-12-17 16:32:39','2024-12-17 16:32:39');
 /*!40000 ALTER TABLE `products` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -411,7 +417,7 @@ INSERT INTO `sessions` VALUES
 (4,'Pinpype_d9vHJzKXx6eHxeqQIroycwVrTjSgyDcQd_kIKqrds7g','2024-11-24 09:15:00','Pinpype_fWuHgbMH40sti8udgAS-b8QQwCDanJGyXyUILZagqcg','2024-12-23 09:15:00',0,'PostmanRuntime/7.42.0','0:0:0:0:0:0:0:1',3,'2024-11-19 15:44:05','2024-11-23 09:15:37'),
 (5,'Pinpype_VmEl1k3zg_uUBFZgyGqLb24lLOJ6W7_mS_DKkxuYJHU','2024-12-03 09:14:00','Pinpype_GEfSJ4Sl5zyyMcjtjH6Yk5VVUVshoezf2qgUKQjxN9Y','2025-01-01 09:14:00',0,'Mozilla/5.0 (X11; Ubuntu; Linux x86_64; rv:133.0) Gecko/20100101 Firefox/133.0','127.0.0.1',1,'2024-12-02 09:14:13','2024-12-02 09:14:13'),
 (6,'Pinpype_L2VbX8jNcw8ofeVRQIk7cyg7e6qdXxTy4abs-bOfBVQ','2024-12-14 17:11:00','Pinpype_V0x8DtqCKMGt65Fqa-9zd8wMIBF_7hh1puGiV_3vF1k','2025-01-12 17:11:00',0,'0:0:0:0:0:0:0:1','PostmanRuntime/7.43.0',1,'2024-12-13 17:11:10','2024-12-13 17:11:10'),
-(9,'Pinpype_N2N4Yg0PV7oEP3RPlq8tsVIa-bpLbl6TV0dMh8tZCO4','2024-12-17 14:21:00','Pinpype__P0pl9Cwe9H0M7uMJ_zZC6AeDXmj0fAGN6-KznohAV0','2025-01-15 14:21:00',0,'PostmanRuntime/7.43.0','0:0:0:0:0:0:0:1',1,'2024-12-14 18:18:23','2024-12-16 14:21:58');
+(9,'Pinpype_Eo5Io7aiXD-8q7RDiTr4o1JRYixxoo0qMRDtt6pEQVg','2024-12-18 15:13:00','Pinpype_LmW-5cU3U4QtmmH9SPfVW28iHmsZCcurNCPUPu1mwoM','2025-01-16 15:13:00',0,'PostmanRuntime/7.43.0','0:0:0:0:0:0:0:1',1,'2024-12-14 18:18:23','2024-12-17 15:13:55');
 /*!40000 ALTER TABLE `sessions` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -494,6 +500,9 @@ CREATE TABLE `shop_products` (
 
 LOCK TABLES `shop_products` WRITE;
 /*!40000 ALTER TABLE `shop_products` DISABLE KEYS */;
+INSERT INTO `shop_products` VALUES
+(1,6),
+(2,6);
 /*!40000 ALTER TABLE `shop_products` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -548,6 +557,8 @@ CREATE TABLE `shop_types` (
 
 LOCK TABLES `shop_types` WRITE;
 /*!40000 ALTER TABLE `shop_types` DISABLE KEYS */;
+INSERT INTO `shop_types` VALUES
+(1,6);
 /*!40000 ALTER TABLE `shop_types` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -748,7 +759,7 @@ CREATE TABLE `types` (
   `created_at` datetime NOT NULL,
   `updated_at` datetime NOT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -757,6 +768,8 @@ CREATE TABLE `types` (
 
 LOCK TABLES `types` WRITE;
 /*!40000 ALTER TABLE `types` DISABLE KEYS */;
+INSERT INTO `types` VALUES
+(1,'bd',NULL,0,'2024-12-17 16:30:04','2024-12-17 16:30:04');
 /*!40000 ALTER TABLE `types` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -821,7 +834,7 @@ CREATE TABLE `users` (
 LOCK TABLES `users` WRITE;
 /*!40000 ALTER TABLE `users` DISABLE KEYS */;
 INSERT INTO `users` VALUES
-(1,'pth',NULL,'pvongnorkeo@gmail.com','$argon2id$v=19$m=8,t=2,p=4$nDSczAKWkCzM3iEsvd1rrQ$Rn1TbZR1JoNILTxjpiLsffoPWbWT+JACmKCWmvR9AYU',1,0,'2024-12-16 14:21:00','2024-11-16 16:16:14','2024-12-16 14:21:58',NULL),
+(1,'pth',NULL,'pvongnorkeo@gmail.com','$argon2id$v=19$m=8,t=2,p=4$nDSczAKWkCzM3iEsvd1rrQ$Rn1TbZR1JoNILTxjpiLsffoPWbWT+JACmKCWmvR9AYU',1,0,'2024-12-17 15:13:00','2024-11-16 16:16:14','2024-12-17 15:13:55',NULL),
 (3,'02541','ທ.  ປະສິດ ວົງໜໍ່ແກ້ວ',NULL,'$argon2id$v=19$m=8,t=2,p=4$j76xFU4yFQfksR2yX7ciZg$Aht4kPSKJMNbbe8t2dsgIT+E/UrS7G7hCo7orFyHCRM',1,0,'2024-11-23 09:15:00','2024-11-19 15:44:05','2024-11-23 09:15:37',NULL);
 /*!40000 ALTER TABLE `users` ENABLE KEYS */;
 UNLOCK TABLES;
@@ -3558,4 +3571,4 @@ DELIMITER ;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
--- Dump completed on 2024-12-17  0:36:09
+-- Dump completed on 2024-12-18  0:46:31

@@ -9,6 +9,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
@@ -29,6 +30,8 @@ import com.pinpype.batman.helpers.query.DataFormatTypeFilter;
 import com.pinpype.batman.helpers.query.DataOperatorTypeFilter;
 import com.pinpype.batman.helpers.query.DataQueryFilter;
 import com.pinpype.batman.helpers.query.DataTypeFilter;
+import com.pinpype.batman.models.Brand;
+import com.pinpype.batman.models.projectors.ShopProjector;
 
 @Service
 public class BrandService {
@@ -105,6 +108,41 @@ public class BrandService {
 
         return data;
 
+    }
+
+    public Brand getOneByIdAndShopIds(Connection connection, Long id, Set<ShopProjector> shops) throws Exception {
+        List<DataFilter> brandDataFilters = new ArrayList<DataFilter>();
+
+        brandDataFilters.add(new DataFilter("b1", "b.id", DataTypeFilter.FILTER,
+                DataOperatorTypeFilter.LIKE,
+                DataFormatTypeFilter.STRING,
+                Optional.of(id)));
+
+                brandDataFilters.add(new DataFilter("b2", "sh.id", DataTypeFilter.FILTER,
+                DataOperatorTypeFilter.ANY,
+                DataFormatTypeFilter.STRING,
+                Optional.of(String.format(" sh.id IN (%s) ",
+                        shops.stream()
+                                .map(shop -> String
+                                        .valueOf(shop.getId()))
+                                .collect(Collectors.joining(
+                                        ", "))))));
+
+        List<Map<String, Object>> activeBrands = this.getAll(
+                connection, brandDataFilters,
+                Optional.of(List.of()),
+                Optional.of(List.of()));
+
+        if (activeBrands.size() == 0) {
+            throw new HttpException("Brand not found`", HttpStatus.NOT_FOUND);
+        }
+
+        Brand activeBrand = objectMapper.convertValue(activeBrands.get(0),
+                new TypeReference<Brand>() {
+
+                });
+
+        return activeBrand;
     }
 
     public Long getCount(Connection connection, List<DataFilter> dataFilters) throws Exception {

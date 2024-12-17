@@ -57,7 +57,7 @@ public class TypeController {
         private HikariConnector hikariConnector;
 
         @Autowired
-        private TypeService roleService;
+        private TypeService typeService;
 
         @Autowired
         private ObjectMapper objectMapper;
@@ -115,96 +115,96 @@ public class TypeController {
 
                 if (filterGlobal.isPresent()) {
 
-                        dataFilters.add(new DataFilter("filter_global_like_by_name", "r.name",
+                        dataFilters.add(new DataFilter("filter_global_like_by_name", "t.name",
                                         DataTypeFilter.FILTER,
                                         DataOperatorTypeFilter.LIKE,
                                         DataFormatTypeFilter.STRING, SeperatorFilter.OR, filterGlobal));
-                        dataFilters.add(new DataFilter("filter_global_like_by_description", "r.description",
+                        dataFilters.add(new DataFilter("filter_global_like_by_description", "t.description",
                                         DataTypeFilter.FILTER,
                                         DataOperatorTypeFilter.LIKE,
                                         DataFormatTypeFilter.STRING, SeperatorFilter.OR, filterGlobal));
-                        dataFilters.add(new DataFilter("filter_global_like_by_created_at", "r.created_at",
+                        dataFilters.add(new DataFilter("filter_global_like_by_created_at", "t.created_at",
                                         DataTypeFilter.FILTER,
                                         DataOperatorTypeFilter.LIKE,
                                         DataFormatTypeFilter.STRING, SeperatorFilter.OR, filterGlobal));
-                        dataFilters.add(new DataFilter("filter_global_like_by_updated_at", "r.updated_at",
+                        dataFilters.add(new DataFilter("filter_global_like_by_updated_at", "t.updated_at",
                                         DataTypeFilter.FILTER,
                                         DataOperatorTypeFilter.LIKE,
                                         DataFormatTypeFilter.STRING, SeperatorFilter.OR, filterGlobal));
                 }
 
                 if (filterLikeByName.isPresent()) {
-                        dataFilters.add(new DataFilter("filter_like_by_name", "r.name", DataTypeFilter.FILTER,
+                        dataFilters.add(new DataFilter("filter_like_by_name", "t.name", DataTypeFilter.FILTER,
                                         DataOperatorTypeFilter.LIKE,
                                         DataFormatTypeFilter.STRING, filterLikeByName));
                 }
 
                 if (filterLikeByDescription.isPresent()) {
-                        dataFilters.add(new DataFilter("filter_like_by_description", "r.description",
+                        dataFilters.add(new DataFilter("filter_like_by_description", "t.description",
                                         DataTypeFilter.FILTER,
                                         DataOperatorTypeFilter.LIKE,
                                         DataFormatTypeFilter.STRING, filterLikeByDescription));
                 }
 
                 if (filterDateTimeBetweenByCreatedAt.isPresent()) {
-                        dataFilters.add(new DataFilter("filter_date_time_between_by_created_at", "r.created_at",
+                        dataFilters.add(new DataFilter("filter_date_time_between_by_created_at", "t.created_at",
                                         DataTypeFilter.FILTER,
                                         DataOperatorTypeFilter.BETWEEN,
                                         DataFormatTypeFilter.DATETIME, filterDateTimeBetweenByCreatedAt));
                 }
 
                 if (filterDateBetweenByCreatedAt.isPresent()) {
-                        dataFilters.add(new DataFilter("filter_date_between_by_created_at", "r.created_at",
+                        dataFilters.add(new DataFilter("filter_date_between_by_created_at", "t.created_at",
                                         DataTypeFilter.FILTER,
                                         DataOperatorTypeFilter.BETWEEN,
                                         DataFormatTypeFilter.DATE, filterDateBetweenByCreatedAt));
                 }
 
                 if (filterTimeBetweenByCreatedAt.isPresent()) {
-                        dataFilters.add(new DataFilter("filter_time_between_by_created_at", "r.created_at",
+                        dataFilters.add(new DataFilter("filter_time_between_by_created_at", "t.created_at",
                                         DataTypeFilter.FILTER,
                                         DataOperatorTypeFilter.BETWEEN,
                                         DataFormatTypeFilter.TIME, filterTimeBetweenByCreatedAt));
                 }
 
                 if (filterDateTimeBetweenByUpdatedAt.isPresent()) {
-                        dataFilters.add(new DataFilter("filter_date_time_between_by_updated_at", "r.updated_at",
+                        dataFilters.add(new DataFilter("filter_date_time_between_by_updated_at", "t.updated_at",
                                         DataTypeFilter.FILTER,
                                         DataOperatorTypeFilter.BETWEEN,
                                         DataFormatTypeFilter.DATETIME, filterDateTimeBetweenByUpdatedAt));
                 }
 
                 if (filterDateBetweenByUpdatedAt.isPresent()) {
-                        dataFilters.add(new DataFilter("filter_date_between_by_updated_at", "r.updated_at",
+                        dataFilters.add(new DataFilter("filter_date_between_by_updated_at", "t.updated_at",
                                         DataTypeFilter.FILTER,
                                         DataOperatorTypeFilter.BETWEEN,
                                         DataFormatTypeFilter.DATE, filterDateBetweenByUpdatedAt));
                 }
 
                 if (filterTimeBetweenByUpdatedAt.isPresent()) {
-                        dataFilters.add(new DataFilter("filter_time_between_by_updated_at", "r.updated_at",
+                        dataFilters.add(new DataFilter("filter_time_between_by_updated_at", "t.updated_at",
                                         DataTypeFilter.FILTER,
                                         DataOperatorTypeFilter.BETWEEN,
                                         DataFormatTypeFilter.TIME, filterTimeBetweenByUpdatedAt));
                 }
 
                 if (sortByName.isPresent()) {
-                        dataFilters.add(new DataFilter("sort_by_name", "r.name", DataTypeFilter.SORT,
+                        dataFilters.add(new DataFilter("sort_by_name", "t.name", DataTypeFilter.SORT,
                                         sortByName));
                 }
 
                 if (sortByDescription.isPresent()) {
-                        dataFilters.add(new DataFilter("sort_by_description", "r.description", DataTypeFilter.SORT,
+                        dataFilters.add(new DataFilter("sort_by_description", "t.description", DataTypeFilter.SORT,
                                         sortByDescription));
                 }
 
                 if (sortByCreatedAt.isPresent()) {
-                        dataFilters.add(new DataFilter("sort_by_created_at", "r.created_at", DataTypeFilter.SORT,
+                        dataFilters.add(new DataFilter("sort_by_created_at", "t.created_at", DataTypeFilter.SORT,
                                         sortByCreatedAt));
                 }
 
                 if (sortByUpdatedAt.isPresent()) {
-                        dataFilters.add(new DataFilter("sort_by_updated_at", "r.updated_at", DataTypeFilter.SORT,
+                        dataFilters.add(new DataFilter("sort_by_updated_at", "t.updated_at", DataTypeFilter.SORT,
                                         sortByUpdatedAt));
                 }
 
@@ -222,10 +222,10 @@ public class TypeController {
                 Connection connection = null;
                 try {
                         connection = dataSource.getConnection();
-                        List<Map<String, Object>> data = this.roleService.getAll(connection, dataFilters, includeFields,
+                        List<Map<String, Object>> data = this.typeService.getAll(connection, dataFilters, includeFields,
                                         excludeFields);
 
-                        Long totalCount = roleService.getCount(connection, dataFilters);
+                        Long totalCount = typeService.getCount(connection, dataFilters);
 
                         response.addHeader("X-total-length", totalCount.toString());
 
@@ -286,7 +286,7 @@ public class TypeController {
                 Connection connection = null;
                 try {
                         connection = dataSource.getConnection();
-                        Map<String, Object> createdType = this.roleService.createOne(connection, createDto);
+                        Map<String, Object> createdType = this.typeService.createOne(connection, createDto);
 
                         connection.commit();
 
@@ -351,7 +351,7 @@ public class TypeController {
                 try {
                         connection = dataSource.getConnection();
 
-                        Map<String, Object> updatedType = roleService.updateOne(connection, id, updateDto);
+                        Map<String, Object> updatedType = typeService.updateOne(connection, id, updateDto);
 
                         connection.commit();
 
@@ -394,7 +394,7 @@ public class TypeController {
                 Connection connection = null;
                 try {
                         connection = dataSource.getConnection();
-                        roleService.deleteManyForever(connection, ids);
+                        typeService.deleteManyForever(connection, ids);
                         return ResponseEntity.status(HttpStatus.OK).body(new ResponseBuilder()
                                         .setMethod(request.getMethod())
                                         .setPath(request.getRequestURI())

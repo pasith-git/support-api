@@ -9,6 +9,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
@@ -29,6 +30,9 @@ import com.pinpype.batman.helpers.query.DataFormatTypeFilter;
 import com.pinpype.batman.helpers.query.DataOperatorTypeFilter;
 import com.pinpype.batman.helpers.query.DataQueryFilter;
 import com.pinpype.batman.helpers.query.DataTypeFilter;
+import com.pinpype.batman.models.Brand;
+import com.pinpype.batman.models.Size;
+import com.pinpype.batman.models.projectors.ShopProjector;
 
 @Service
 public class SizeService {
@@ -105,6 +109,41 @@ public class SizeService {
 
         return data;
 
+    }
+
+        public Size getOneByIdAndShopIds(Connection connection, Long id, Set<ShopProjector> shops) throws Exception {
+        List<DataFilter> sizeDataFilters = new ArrayList<DataFilter>();
+
+        sizeDataFilters.add(new DataFilter("s1", "s.id", DataTypeFilter.FILTER,
+                DataOperatorTypeFilter.LIKE,
+                DataFormatTypeFilter.STRING,
+                Optional.of(id)));
+
+                sizeDataFilters.add(new DataFilter("s2", "sh.id", DataTypeFilter.FILTER,
+                DataOperatorTypeFilter.ANY,
+                DataFormatTypeFilter.STRING,
+                Optional.of(String.format(" sh.id IN (%s) ",
+                        shops.stream()
+                                .map(shop -> String
+                                        .valueOf(shop.getId()))
+                                .collect(Collectors.joining(
+                                        ", "))))));
+
+        List<Map<String, Object>> activeSizes = this.getAll(
+                connection, sizeDataFilters,
+                Optional.of(List.of()),
+                Optional.of(List.of()));
+
+        if (activeSizes.size() == 0) {
+            throw new HttpException("Size not found`", HttpStatus.NOT_FOUND);
+        }
+
+        Size activeSize = objectMapper.convertValue(activeSizes.get(0),
+                new TypeReference<Size>() {
+
+                });
+
+        return activeSize;
     }
 
     public Long getCount(Connection connection, List<DataFilter> dataFilters) throws Exception {

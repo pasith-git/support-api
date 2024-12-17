@@ -37,11 +37,16 @@ import com.pinpype.batman.helpers.query.DataFormatTypeFilter;
 import com.pinpype.batman.helpers.query.DataOperatorTypeFilter;
 import com.pinpype.batman.helpers.query.DataTypeFilter;
 import com.pinpype.batman.helpers.query.SeperatorFilter;
+import com.pinpype.batman.models.Category;
 import com.pinpype.batman.models.RoleAccessor;
 import com.pinpype.batman.models.Session;
 import com.pinpype.batman.models.projectors.CheckPointProjector;
 import com.pinpype.batman.models.projectors.ShopProjector;
+import com.pinpype.batman.services.BrandService;
+import com.pinpype.batman.services.CategoryService;
 import com.pinpype.batman.services.ProductService;
+import com.pinpype.batman.services.SizeService;
+import com.pinpype.batman.services.TypeService;
 import com.zaxxer.hikari.HikariDataSource;
 
 import jakarta.servlet.http.HttpServletRequest;
@@ -61,6 +66,18 @@ public class ProductController {
 
         @Autowired
         private ObjectMapper objectMapper;
+
+        @Autowired
+        private CategoryService categoryService;
+
+        @Autowired
+        private TypeService typeService;
+
+        @Autowired
+        private BrandService brandService;
+
+        @Autowired
+        private SizeService sizeService;
 
         @GetMapping("/{activeSubscriptionTrackingId}")
         @WithAuthentication()
@@ -274,17 +291,40 @@ public class ProductController {
                                 new TypeReference<CheckPointProjector>() {
                                 });
 
-                if (!activeSession.getIsSuperadmin()) {
-                        if (createDto.getShopIds().size() == 0) {
-                                throw new HttpException("Shop id is required", HttpStatus.BAD_REQUEST);
-                        }
-                        activeSession.getIsActiveShops(activeSubscriptionTrackingId, createDto.getShopIds());
-                }
-
                 HikariDataSource dataSource = hikariConnector.connect();
                 Connection connection = null;
                 try {
                         connection = dataSource.getConnection();
+
+                        if (!activeSession.getIsSuperadmin()) {
+                                if (createDto.getShopIds().size() == 0) {
+                                        throw new HttpException("Shop id is required", HttpStatus.BAD_REQUEST);
+                                }
+
+                                Set<ShopProjector> activeShops = activeSession
+                                                .getIsActiveShops(activeSubscriptionTrackingId, createDto.getShopIds());
+
+                                {
+                                        if (createDto.getCategoryId() != null) {
+                                                this.categoryService.getOneByIdAndShopIds(connection,
+                                                                createDto.getCategoryId(),
+                                                                activeShops);
+                                        }
+
+                                        if (createDto.getTypeId() != null) {
+                                                this.typeService.getOneByIdAndShopIds(connection, createDto.getTypeId(),
+                                                                activeShops);
+                                        }
+
+                                        if (createDto.getBrandId() != null) {
+                                                this.brandService.getOneByIdAndShopIds(connection,
+                                                                createDto.getBrandId(), activeShops);
+                                        }
+
+                                }
+
+                        }
+
                         Map<String, Object> createdProduct = this.roleService.createOne(connection, createDto);
 
                         connection.commit();
@@ -336,19 +376,42 @@ public class ProductController {
                                 new TypeReference<CheckPointProjector>() {
                                 });
 
-                if (updateDto.getShopIds().size() == 0) {
-                        if (!activeSession.getIsSuperadmin()) {
-                                if (updateDto.getShopIds().size() == 0) {
-                                        throw new HttpException("Shop id is required", HttpStatus.BAD_REQUEST);
-                                }
-                                activeSession.getIsActiveShops(activeSubscriptionTrackingId, updateDto.getShopIds());
-                        }
-                }
-
                 HikariDataSource dataSource = hikariConnector.connect();
                 Connection connection = null;
                 try {
                         connection = dataSource.getConnection();
+
+                        if (updateDto.getShopIds().size() == 0) {
+                                if (!activeSession.getIsSuperadmin()) {
+                                        if (updateDto.getShopIds().size() == 0) {
+                                                throw new HttpException("Shop id is required", HttpStatus.BAD_REQUEST);
+                                        }
+                                        Set<ShopProjector> activeShops = activeSession.getIsActiveShops(
+                                                        activeSubscriptionTrackingId,
+                                                        updateDto.getShopIds());
+
+                                        {
+                                                if (updateDto.getCategoryId() != null) {
+                                                        this.categoryService.getOneByIdAndShopIds(connection,
+                                                                        updateDto.getCategoryId(),
+                                                                        activeShops);
+                                                }
+
+                                                if (updateDto.getTypeId() != null) {
+                                                        this.typeService.getOneByIdAndShopIds(connection,
+                                                                        updateDto.getTypeId(),
+                                                                        activeShops);
+                                                }
+
+                                                if (updateDto.getBrandId() != null) {
+                                                        this.brandService.getOneByIdAndShopIds(connection,
+                                                                        updateDto.getBrandId(), activeShops);
+                                                }
+
+                                        }
+                                }
+
+                        }
 
                         Map<String, Object> updatedProduct = roleService.updateOne(connection, id, updateDto);
 

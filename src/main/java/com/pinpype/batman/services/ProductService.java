@@ -9,6 +9,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
@@ -29,6 +30,8 @@ import com.pinpype.batman.helpers.query.DataFormatTypeFilter;
 import com.pinpype.batman.helpers.query.DataOperatorTypeFilter;
 import com.pinpype.batman.helpers.query.DataQueryFilter;
 import com.pinpype.batman.helpers.query.DataTypeFilter;
+import com.pinpype.batman.models.Product;
+import com.pinpype.batman.models.projectors.ShopProjector;
 
 @Service
 public class ProductService {
@@ -105,6 +108,41 @@ public class ProductService {
 
         return data;
 
+    }
+
+        public Product getOneByIdAndShopIds(Connection connection, Long id, Set<ShopProjector> shops) throws Exception {
+        List<DataFilter> productDataFilters = new ArrayList<DataFilter>();
+
+        productDataFilters.add(new DataFilter("p1", "p.id", DataTypeFilter.FILTER,
+                DataOperatorTypeFilter.LIKE,
+                DataFormatTypeFilter.STRING,
+                Optional.of(id)));
+
+                productDataFilters.add(new DataFilter("p2", "sh.id", DataTypeFilter.FILTER,
+                DataOperatorTypeFilter.ANY,
+                DataFormatTypeFilter.STRING,
+                Optional.of(String.format(" sh.id IN (%s) ",
+                        shops.stream()
+                                .map(shop -> String
+                                        .valueOf(shop.getId()))
+                                .collect(Collectors.joining(
+                                        ", "))))));
+
+        List<Map<String, Object>> activeProducts = this.getAll(
+                connection, productDataFilters,
+                Optional.of(List.of()),
+                Optional.of(List.of()));
+
+        if (activeProducts.size() == 0) {
+            throw new HttpException("Product not found`", HttpStatus.NOT_FOUND);
+        }
+
+        Product activeProduct = objectMapper.convertValue(activeProducts.get(0),
+                new TypeReference<Product>() {
+
+                });
+
+        return activeProduct ;
     }
 
     public Long getCount(Connection connection, List<DataFilter> dataFilters) throws Exception {

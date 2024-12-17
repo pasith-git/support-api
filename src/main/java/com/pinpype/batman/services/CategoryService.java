@@ -9,6 +9,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
@@ -29,6 +30,8 @@ import com.pinpype.batman.helpers.query.DataFormatTypeFilter;
 import com.pinpype.batman.helpers.query.DataOperatorTypeFilter;
 import com.pinpype.batman.helpers.query.DataQueryFilter;
 import com.pinpype.batman.helpers.query.DataTypeFilter;
+import com.pinpype.batman.models.Category;
+import com.pinpype.batman.models.projectors.ShopProjector;
 
 @Service
 public class CategoryService {
@@ -105,6 +108,41 @@ public class CategoryService {
 
         return data;
 
+    }
+
+    public Category getOneByIdAndShopIds(Connection connection, Long id, Set<ShopProjector> shops) throws Exception {
+        List<DataFilter> categoryDataFilters = new ArrayList<DataFilter>();
+
+        categoryDataFilters.add(new DataFilter("c1", "c.id", DataTypeFilter.FILTER,
+                DataOperatorTypeFilter.LIKE,
+                DataFormatTypeFilter.STRING,
+                Optional.of(id)));
+
+        categoryDataFilters.add(new DataFilter("c2", "sh.id", DataTypeFilter.FILTER,
+                DataOperatorTypeFilter.ANY,
+                DataFormatTypeFilter.STRING,
+                Optional.of(String.format(" sh.id IN (%s) ",
+                        shops.stream()
+                                .map(shop -> String
+                                        .valueOf(shop.getId()))
+                                .collect(Collectors.joining(
+                                        ", "))))));
+
+        List<Map<String, Object>> activeCategories = this.getAll(
+                connection, categoryDataFilters,
+                Optional.of(List.of()),
+                Optional.of(List.of()));
+
+        if (activeCategories.size() == 0) {
+            throw new HttpException("Category not found`", HttpStatus.NOT_FOUND);
+        }
+
+        Category activeCategory = objectMapper.convertValue(activeCategories.get(0),
+                new TypeReference<Category>() {
+
+                });
+
+        return activeCategory;
     }
 
     public Long getCount(Connection connection, List<DataFilter> dataFilters) throws Exception {

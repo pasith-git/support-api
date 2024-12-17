@@ -9,6 +9,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
@@ -29,6 +30,8 @@ import com.pinpype.batman.helpers.query.DataFormatTypeFilter;
 import com.pinpype.batman.helpers.query.DataOperatorTypeFilter;
 import com.pinpype.batman.helpers.query.DataQueryFilter;
 import com.pinpype.batman.helpers.query.DataTypeFilter;
+import com.pinpype.batman.models.Type;
+import com.pinpype.batman.models.projectors.ShopProjector;
 
 @Service
 public class TypeService {
@@ -58,7 +61,7 @@ public class TypeService {
                 })
                 .toArray(String[]::new);
 
-        String queryMainColumns = new QueryStringBuilder().setPrefix("c").setColumn(mainColumns)
+        String queryMainColumns = new QueryStringBuilder().setPrefix("t").setColumn(mainColumns)
                 .getQueryColumns();
 
         QueryBuilder queryBuilder = new QueryBuilder();
@@ -105,6 +108,41 @@ public class TypeService {
 
         return data;
 
+    }
+
+    public Type getOneByIdAndShopIds(Connection connection, Long id, Set<ShopProjector> shops) throws Exception {
+        List<DataFilter> typeDataFilters = new ArrayList<DataFilter>();
+
+        typeDataFilters.add(new DataFilter("t1", "t.id", DataTypeFilter.FILTER,
+                DataOperatorTypeFilter.LIKE,
+                DataFormatTypeFilter.STRING,
+                Optional.of(id)));
+
+                typeDataFilters.add(new DataFilter("t2", "sh.id", DataTypeFilter.FILTER,
+                DataOperatorTypeFilter.ANY,
+                DataFormatTypeFilter.STRING,
+                Optional.of(String.format(" sh.id IN (%s) ",
+                        shops.stream()
+                                .map(shop -> String
+                                        .valueOf(shop.getId()))
+                                .collect(Collectors.joining(
+                                        ", "))))));
+
+        List<Map<String, Object>> activeTypes = this.getAll(
+                connection, typeDataFilters,
+                Optional.of(List.of()),
+                Optional.of(List.of()));
+
+        if (activeTypes.size() == 0) {
+            throw new HttpException("Type not found`", HttpStatus.NOT_FOUND);
+        }
+
+        Type activeType = objectMapper.convertValue(activeTypes.get(0),
+                new TypeReference<Type>() {
+
+                });
+
+        return activeType;
     }
 
     public Long getCount(Connection connection, List<DataFilter> dataFilters) throws Exception {

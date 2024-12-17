@@ -305,29 +305,13 @@ public class ProductStockController {
                                         throw new HttpException("Shop doesn't exist", HttpStatus.NOT_FOUND);
                                 }
 
-                                List<DataFilter> productDataFilters = new ArrayList<DataFilter>();
-
-                                productDataFilters.add(new DataFilter("p1", "p.id", DataTypeFilter.FILTER,
-                                                DataOperatorTypeFilter.LIKE,
-                                                DataFormatTypeFilter.STRING, Optional.of(createDto.getProductId())));
-
-                                productDataFilters.add(new DataFilter("p2", "sh.id", DataTypeFilter.FILTER,
-                                                DataOperatorTypeFilter.ANY,
-                                                DataFormatTypeFilter.STRING,
-                                                Optional.of(String.format(" sh.id IN (%s) ",
-                                                                activeShops.stream()
-                                                                                .map(shop -> String
-                                                                                                .valueOf(shop.getId()))
-                                                                                .collect(Collectors.joining(", "))))));
-
-                                List<Map<String, Object>> activeProducts = this.productService.getAll(
-                                                connection, productDataFilters,
-                                                Optional.of(List.of()),
-                                                Optional.of(List.of()));
-
-                                if (activeProducts.size() == 0) {
-                                        throw new HttpException("Product not found`", HttpStatus.NOT_FOUND);
+                                {
+                                        if (createDto.getProductId() != null) {
+                                                this.productService.getOneByIdAndShopIds(connection,
+                                                                createDto.getProductId(), activeShops);
+                                        }
                                 }
+
                         }
 
                         Map<String, Object> createdProductStock = this.roleService.createOne(connection, createDto);
@@ -410,30 +394,11 @@ public class ProductStockController {
                                                 throw new HttpException("Shop doesn't exist", HttpStatus.NOT_FOUND);
                                         }
 
-                                        List<DataFilter> productDataFilters = new ArrayList<DataFilter>();
-
-                                        productDataFilters.add(new DataFilter("p1", "p.id", DataTypeFilter.FILTER,
-                                                        DataOperatorTypeFilter.LIKE,
-                                                        DataFormatTypeFilter.STRING,
-                                                        Optional.of(updateDto.getProductId())));
-
-                                        productDataFilters.add(new DataFilter("p2", "sh.id", DataTypeFilter.FILTER,
-                                                        DataOperatorTypeFilter.ANY,
-                                                        DataFormatTypeFilter.STRING,
-                                                        Optional.of(String.format(" sh.id IN (%s) ",
-                                                                        activeShops.stream()
-                                                                                        .map(shop -> String
-                                                                                                        .valueOf(shop.getId()))
-                                                                                        .collect(Collectors.joining(
-                                                                                                        ", "))))));
-
-                                        List<Map<String, Object>> activeProducts = this.productService.getAll(
-                                                        connection, productDataFilters,
-                                                        Optional.of(List.of()),
-                                                        Optional.of(List.of()));
-
-                                        if (activeProducts.size() == 0) {
-                                                throw new HttpException("Product not found`", HttpStatus.NOT_FOUND);
+                                        {
+                                                if (updateDto.getProductId() != null) {
+                                                        this.productService.getOneByIdAndShopIds(connection,
+                                                                        updateDto.getProductId(), activeShops);
+                                                }
                                         }
                                 }
 

@@ -79,4 +79,6 @@ public class ModelField {
         public static final String[] vatFields = { "id", "name", "rate", "description", "is_deleted", "created_at",
                         "updated_at" };
 
+        public static final String[] currencyFields = {"id", "name", "code", "symbol", "is_deleted", "created_at", "updated_at"};
+
 }

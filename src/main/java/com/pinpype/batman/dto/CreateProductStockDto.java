@@ -22,7 +22,7 @@ public class CreateProductStockDto {
     @Digits(integer = 15, fraction = 2, message = "Amount must be a valid decimal number with up to 13 integer digits and 2 fractional digits")
     private BigDecimal price = new BigDecimal("0.00");
 
-    private Integer quantity;
+    private Integer quantity = 0;
 
     @NotNull
     private Long productId;
