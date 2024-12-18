@@ -1,8 +1,7 @@
 package com.pinpype.batman.models;
 
 public enum PaymentType {
-    PENDING,
-    SUCCESS,
-    FAILED,
-    DEFERRED,
+    CASH,
+    CREDIT_CARD,
+    BANK_TRANSFER,
 }

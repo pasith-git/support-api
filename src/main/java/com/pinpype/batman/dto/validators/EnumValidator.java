@@ -20,8 +20,6 @@ public class EnumValidator implements ConstraintValidator<ValidEnum, String> {
             return true;
         }
 
-        System.out.println(enumClass.getEnumConstants());
-
         return Arrays.stream(enumClass.getEnumConstants())
                 .anyMatch(e -> e.name().equals(value));
     }

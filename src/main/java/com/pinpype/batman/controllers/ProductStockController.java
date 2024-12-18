@@ -58,7 +58,7 @@ public class ProductStockController {
         private HikariConnector hikariConnector;
 
         @Autowired
-        private ProductStockService roleService;
+        private ProductStockService productStockService;
 
         @Autowired
         private ObjectMapper objectMapper;
@@ -226,10 +226,10 @@ public class ProductStockController {
                 Connection connection = null;
                 try {
                         connection = dataSource.getConnection();
-                        List<Map<String, Object>> data = this.roleService.getAll(connection, dataFilters, includeFields,
+                        List<Map<String, Object>> data = this.productStockService.getAll(connection, dataFilters, includeFields,
                                         excludeFields);
 
-                        Long totalCount = roleService.getCount(connection, dataFilters);
+                        Long totalCount = productStockService.getCount(connection, dataFilters);
 
                         response.addHeader("X-total-length", totalCount.toString());
 
@@ -314,7 +314,7 @@ public class ProductStockController {
 
                         }
 
-                        Map<String, Object> createdProductStock = this.roleService.createOne(connection, createDto);
+                        Map<String, Object> createdProductStock = this.productStockService.createOne(connection, createDto);
 
                         connection.commit();
 
@@ -404,7 +404,7 @@ public class ProductStockController {
 
                         }
 
-                        Map<String, Object> updatedProductStock = roleService.updateOne(connection, id, updateDto);
+                        Map<String, Object> updatedProductStock = productStockService.updateOne(connection, id, updateDto);
 
                         connection.commit();
 
@@ -447,7 +447,7 @@ public class ProductStockController {
                 Connection connection = null;
                 try {
                         connection = dataSource.getConnection();
-                        roleService.deleteManyForever(connection, ids);
+                        productStockService.deleteManyForever(connection, ids);
                         return ResponseEntity.status(HttpStatus.OK).body(new ResponseBuilder()
                                         .setMethod(request.getMethod())
                                         .setPath(request.getRequestURI())

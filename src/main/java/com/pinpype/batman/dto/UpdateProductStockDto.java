@@ -31,6 +31,8 @@ public class UpdateProductStockDto {
 
     private String description;
 
+    private Boolean clearDescription = false;
+
     private String action;
 
     private Boolean isDeleted;

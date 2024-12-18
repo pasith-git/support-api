@@ -206,7 +206,7 @@ public class ProductStockService {
 
         Long activeId = null;
 
-        String sql = String.format("{CALL update_product_stock(%s)}", IntStream.range(0, 10)
+        String sql = String.format("{CALL update_product_stock(%s)}", IntStream.range(0, 11)
                 .mapToObj(i -> "?").collect(Collectors.joining(",")));
         try (CallableStatement cs = connection.prepareCall(sql)) {
             connection.setAutoCommit(false);
@@ -219,12 +219,13 @@ public class ProductStockService {
             cs.setObject(6, inputDto.getSizeId());
             cs.setObject(7, inputDto.getDescription());
             cs.setObject(8, inputDto.getIsDeleted());
-            cs.setObject(9, inputDto.getAction());
-            cs.registerOutParameter(10, Types.BIGINT);
+            cs.setObject(9, inputDto.getClearDescription());
+            cs.setObject(10, inputDto.getAction());
+            cs.registerOutParameter(11, Types.BIGINT);
 
             Boolean hasRS = cs.execute();
 
-            activeId = cs.getLong(10);
+            activeId = cs.getLong(11);
 
             try (ResultSet rs = cs.getResultSet()) {
                 if (hasRS) {

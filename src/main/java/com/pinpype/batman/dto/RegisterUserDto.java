@@ -1,8 +1,5 @@
 package com.pinpype.batman.dto;
 
-import java.util.HashSet;
-import java.util.Set;
-
 import com.pinpype.batman.dto.validators.Trimmed;
 import com.pinpype.batman.dto.validators.ValidPassword;
 

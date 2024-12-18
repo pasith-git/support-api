@@ -19,9 +19,6 @@ import lombok.ToString;
 public class CreateOrderDetailDto {
 
     @NotNull
-    private Long orderId;
-
-    @NotNull
     private Long productStockId;
 
     @NotNull

@@ -1,13 +1,16 @@
 package com.pinpype.batman.controllers;
 
+import java.math.BigDecimal;
 import java.sql.Connection;
 import java.sql.SQLException;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -26,11 +29,16 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.pinpype.batman.aspect.WithAuthentication;
 import com.pinpype.batman.builders.ResponseBuilder;
 import com.pinpype.batman.connectors.HikariConnector;
+import com.pinpype.batman.dto.CreateOrderDetailDto;
+import com.pinpype.batman.dto.CreateOrderDto;
+import com.pinpype.batman.dto.CreateSellProductDetailsDto;
+import com.pinpype.batman.dto.CreateSellProductsDto;
 import com.pinpype.batman.dto.CreateSubscriptionPaymentDto;
 import com.pinpype.batman.dto.CreateSubscriptionTrackingDto;
 import com.pinpype.batman.dto.CreateWalletDto;
 import com.pinpype.batman.dto.CreateWalletTransactionDto;
 import com.pinpype.batman.dto.SubscribePlanDto;
+import com.pinpype.batman.dto.UpdateProductStockDto;
 import com.pinpype.batman.dto.UpdateWalletDto;
 import com.pinpype.batman.exceptions.HttpException;
 import com.pinpype.batman.helpers.DateHelper;
@@ -40,6 +48,7 @@ import com.pinpype.batman.helpers.query.DataFilter;
 import com.pinpype.batman.helpers.query.DataFormatTypeFilter;
 import com.pinpype.batman.helpers.query.DataOperatorTypeFilter;
 import com.pinpype.batman.helpers.query.DataTypeFilter;
+import com.pinpype.batman.models.ProductStock;
 import com.pinpype.batman.models.Session;
 import com.pinpype.batman.models.SubscriptionPayment;
 import com.pinpype.batman.models.SubscriptionPaymentStatus;
@@ -52,6 +61,8 @@ import com.pinpype.batman.models.projectors.CheckPointProjector;
 import com.pinpype.batman.models.projectors.MyPlanProjector;
 import com.pinpype.batman.models.projectors.MyWalletProjector;
 import com.pinpype.batman.models.projectors.MyWalletTransactionProjector;
+import com.pinpype.batman.services.OrderService;
+import com.pinpype.batman.services.ProductStockService;
 import com.pinpype.batman.services.SubscriptionPaymentService;
 import com.pinpype.batman.services.SubscriptionPlanService;
 import com.pinpype.batman.services.SubscriptionTrackingService;
@@ -62,6 +73,7 @@ import com.zaxxer.hikari.HikariDataSource;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import jakarta.validation.Valid;
 
 @RestController()
 @RequestMapping("${api-prefix}/features")
@@ -91,7 +103,146 @@ public class FeatureController {
         private SubscriptionTrackingService subscriptionTrackingService;
 
         @Autowired
+        private OrderService orderService;
+
+        @Autowired
+        private ProductStockService productStockService;
+
+        @Autowired
         private ObjectMapper objectMapper;
+
+        @PostMapping("/sell-products")
+        @WithAuthentication
+        public ResponseEntity<Map<String, Object>> sellProducts(HttpServletRequest request,
+                        @Valid @RequestBody CreateSellProductsDto createDto,
+                        HttpServletResponse response) throws Exception {
+
+                Session draftSession = request.getAttribute("activeSession") != null
+                                ? Optional.of((Session) request.getAttribute("activeSession")).get()
+                                : new Session();
+
+                CheckPointProjector activeSession = objectMapper.convertValue(draftSession,
+                                new TypeReference<CheckPointProjector>() {
+                                });
+
+                HikariDataSource dataSource = hikariConnector.connect();
+                Connection connection = null;
+                try {
+                        connection = dataSource.getConnection();
+                        connection.setAutoCommit(false);
+
+                        List<DataFilter> productStockFilters = new ArrayList<>();
+
+                        productStockFilters.add(new DataFilter("fi", "ps.id", DataTypeFilter.FILTER,
+                                        DataOperatorTypeFilter.ANY,
+                                        DataFormatTypeFilter.STRING,
+                                        Optional.of(String.format(" ps.id IN (%s) ",
+                                                        createDto.getDetails().stream()
+                                                                        .map(v -> String.valueOf(v.getProductStockId()))
+                                                                        .collect(Collectors.joining(", "))))));
+
+                        List<Map<String, Object>> baseActiveProductStocks = this.productStockService.getAll(
+                                        connection, productStockFilters,
+                                        Optional.of(List.of()),
+                                        Optional.of(List.of()));
+
+                        if (createDto.getDetails().size() != baseActiveProductStocks.size()) {
+                                throw new HttpException("Some of product stocks is not found", HttpStatus.NOT_FOUND);
+                        }
+
+                        Set<ProductStock> activeProductStocks = objectMapper.convertValue(baseActiveProductStocks,
+                                        new TypeReference<Set<ProductStock>>() {
+                                        });
+
+                        Map<Long, CreateSellProductDetailsDto> detailsMap = createDto.getDetails().stream()
+                                        .collect(Collectors.toMap(CreateSellProductDetailsDto::getProductStockId,
+                                                        dto -> dto));
+
+                        CreateOrderDto createOrderDto = new CreateOrderDto();
+
+                        Set<CreateOrderDetailDto> createOrderDetailDtos = new LinkedHashSet<>();
+
+                        BigDecimal totalPrice = new BigDecimal(0);
+
+                        for (ProductStock activeProductStock : activeProductStocks) {
+                                CreateSellProductDetailsDto createSellProductDetailsDto = detailsMap
+                                                .get(activeProductStock.getId());
+
+                                if (createSellProductDetailsDto != null) {
+                                        if ((createSellProductDetailsDto
+                                                        .getQuantity()) > activeProductStock.getQuantity()) {
+                                                throw new HttpException("Product quantity is exceeded",
+                                                                HttpStatus.CONFLICT);
+                                        }
+
+                                        UpdateProductStockDto updateProductStockDto = new UpdateProductStockDto();
+                                        updateProductStockDto.setAction("DECREASE");
+                                        updateProductStockDto.setQuantity(createSellProductDetailsDto.getQuantity());
+
+                                        this.productStockService.updateOne(connection, activeProductStock.getId(),
+                                                        updateProductStockDto);
+
+                                        CreateOrderDetailDto createOrderDetailDto = new CreateOrderDetailDto();
+                                        createOrderDetailDto.setProductStockId(activeProductStock.getId());
+                                        createOrderDetailDto.setPrice(activeProductStock.getPrice());
+                                        createOrderDetailDto.setQuantity(createSellProductDetailsDto.getQuantity());
+                                        createOrderDetailDto.setLatestStock(activeProductStock.getQuantity());
+                                        createOrderDetailDtos.add(createOrderDetailDto);
+
+                                        BigDecimal subtotal = activeProductStock.getPrice().multiply(
+                                                        BigDecimal.valueOf(createSellProductDetailsDto.getQuantity()));
+
+                                        totalPrice.add(subtotal);
+                                }
+                        }
+
+                        createOrderDto.setOrderDetails(createOrderDetailDtos);
+                        createOrderDto.setTotalPrice(totalPrice);
+                        createOrderDto.setStatus(createDto.getStatus().toString());
+                        createOrderDto.setPaymentType(createDto.getPaymentType().toString());
+                        createOrderDto.setCustomerId(createDto.getCustomerId());
+                        createOrderDto.setOperatedId(activeSession.getUserId());
+                        createOrderDto.setOperatedAt(
+                                        DateHelper.convertLocalDateTimeToString(LocalDateTime.now(),
+                                                        DateHelper.DATE_TIME));
+                        createOrderDto.setDescription(createDto.getDescription());
+
+                        this.orderService.createOne(connection, createOrderDto);
+
+                        connection.commit();
+
+                        return ResponseEntity.status(HttpStatus.OK).body(new ResponseBuilder()
+                                        .setTimestamp()
+                                        .setMethod(request.getMethod())
+                                        .setPath(request.getRequestURI())
+                                        .setStatus(HttpStatus.OK)
+                                        .setMessage(MessageHelper.CREATED_SUCCESSFULLY)
+                                        .setData(null)
+                                        .getResponse());
+
+                } catch (Exception e) {
+                        if (connection != null) {
+                                try {
+                                        connection.rollback();
+                                        throw e;
+                                } catch (SQLException rollbackEx) {
+                                        rollbackEx.printStackTrace();
+                                        throw e;
+                                }
+                        }
+                        e.printStackTrace();
+                        throw e;
+                } finally {
+                        if (connection != null) {
+                                try {
+                                        connection.close();
+                                } catch (SQLException closeEx) {
+                                        closeEx.printStackTrace();
+                                }
+                        }
+                }
+
+        }
 
         @GetMapping("/my-plan")
         @WithAuthentication
@@ -245,8 +396,6 @@ public class FeatureController {
                 }
 
         }
-
-        
 
         @PostMapping("/connect-wallet")
         @WithAuthentication
