@@ -218,6 +218,11 @@ CREATE TABLE `order_details` (
 
 LOCK TABLES `order_details` WRITE;
 /*!40000 ALTER TABLE `order_details` DISABLE KEYS */;
+INSERT INTO `order_details` VALUES
+(8,1,3,97,150000.00),
+(9,1,3,94,150000.00),
+(10,1,3,91,150000.00),
+(10,2,3,15,0.00);
 /*!40000 ALTER TABLE `order_details` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -251,7 +256,7 @@ CREATE TABLE `orders` (
   CONSTRAINT `orders_ibfk_1` FOREIGN KEY (`operated_id`) REFERENCES `users` (`id`),
   CONSTRAINT `orders_ibfk_2` FOREIGN KEY (`customer_id`) REFERENCES `users` (`id`),
   CONSTRAINT `orders_ibfk_3` FOREIGN KEY (`vat_id`) REFERENCES `vats` (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=11 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -260,6 +265,10 @@ CREATE TABLE `orders` (
 
 LOCK TABLES `orders` WRITE;
 /*!40000 ALTER TABLE `orders` DISABLE KEYS */;
+INSERT INTO `orders` VALUES
+(8,'Pinpype-20241219155158-UZl45Z0001-006',450000.00,NULL,'SUCCESS','CASH',0.00,'2024-12-19 15:51:00',0,1,NULL,NULL,'2024-12-19 15:51:58','2024-12-19 15:51:58'),
+(9,'Pinpype-20241219155422-ymCxvy0001-007',450000.00,NULL,'SUCCESS','CASH',500000.00,'2024-12-19 15:54:00',0,1,NULL,NULL,'2024-12-19 15:54:22','2024-12-19 15:54:22'),
+(10,'Pinpype-20241219155511-3xzyDE0002-008',450000.00,NULL,'SUCCESS','CASH',500000.00,'2024-12-19 15:55:00',0,1,NULL,NULL,'2024-12-19 15:55:11','2024-12-19 15:55:11');
 /*!40000 ALTER TABLE `orders` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -298,8 +307,8 @@ CREATE TABLE `product_stocks` (
 LOCK TABLES `product_stocks` WRITE;
 /*!40000 ALTER TABLE `product_stocks` DISABLE KEYS */;
 INSERT INTO `product_stocks` VALUES
-(1,0.00,15,NULL,1,1,1,0,'2024-12-17 16:56:55','2024-12-17 16:56:55'),
-(2,0.00,15,NULL,1,1,1,0,'2024-12-17 16:57:05','2024-12-17 16:57:05');
+(1,150000.00,88,NULL,1,1,1,0,'2024-12-17 16:56:55','2024-12-19 15:55:11'),
+(2,0.00,12,NULL,1,1,1,0,'2024-12-17 16:57:05','2024-12-19 15:55:11');
 /*!40000 ALTER TABLE `product_stocks` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -417,7 +426,7 @@ INSERT INTO `sessions` VALUES
 (4,'Pinpype_d9vHJzKXx6eHxeqQIroycwVrTjSgyDcQd_kIKqrds7g','2024-11-24 09:15:00','Pinpype_fWuHgbMH40sti8udgAS-b8QQwCDanJGyXyUILZagqcg','2024-12-23 09:15:00',0,'PostmanRuntime/7.42.0','0:0:0:0:0:0:0:1',3,'2024-11-19 15:44:05','2024-11-23 09:15:37'),
 (5,'Pinpype_VmEl1k3zg_uUBFZgyGqLb24lLOJ6W7_mS_DKkxuYJHU','2024-12-03 09:14:00','Pinpype_GEfSJ4Sl5zyyMcjtjH6Yk5VVUVshoezf2qgUKQjxN9Y','2025-01-01 09:14:00',0,'Mozilla/5.0 (X11; Ubuntu; Linux x86_64; rv:133.0) Gecko/20100101 Firefox/133.0','127.0.0.1',1,'2024-12-02 09:14:13','2024-12-02 09:14:13'),
 (6,'Pinpype_L2VbX8jNcw8ofeVRQIk7cyg7e6qdXxTy4abs-bOfBVQ','2024-12-14 17:11:00','Pinpype_V0x8DtqCKMGt65Fqa-9zd8wMIBF_7hh1puGiV_3vF1k','2025-01-12 17:11:00',0,'0:0:0:0:0:0:0:1','PostmanRuntime/7.43.0',1,'2024-12-13 17:11:10','2024-12-13 17:11:10'),
-(9,'Pinpype_Eo5Io7aiXD-8q7RDiTr4o1JRYixxoo0qMRDtt6pEQVg','2024-12-18 15:13:00','Pinpype_LmW-5cU3U4QtmmH9SPfVW28iHmsZCcurNCPUPu1mwoM','2025-01-16 15:13:00',0,'PostmanRuntime/7.43.0','0:0:0:0:0:0:0:1',1,'2024-12-14 18:18:23','2024-12-17 15:13:55');
+(9,'Pinpype_t1_HpF2Z4BoF_tJQ57djpkJSoWhby_zFXHHNaTxhRno','2024-12-19 17:40:00','Pinpype_BZWoQ3UL7c9tOuCUkwVStUYk07VteT_MBOuKgb73Th0','2025-01-17 17:40:00',0,'PostmanRuntime/7.43.0','0:0:0:0:0:0:0:1',1,'2024-12-14 18:18:23','2024-12-18 17:40:38');
 /*!40000 ALTER TABLE `sessions` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -820,10 +829,13 @@ CREATE TABLE `users` (
   `created_at` datetime NOT NULL,
   `updated_at` datetime NOT NULL,
   `profile_image_path` varchar(255) DEFAULT NULL,
+  `subscription_tracking_id` bigint(20) DEFAULT NULL,
   PRIMARY KEY (`id`),
   UNIQUE KEY `username` (`username`),
   UNIQUE KEY `email` (`email`),
-  UNIQUE KEY `profile_image_path_unique` (`profile_image_path`)
+  UNIQUE KEY `profile_image_path_unique` (`profile_image_path`),
+  KEY `users_subscription_trackings_FK` (`subscription_tracking_id`),
+  CONSTRAINT `users_subscription_trackings_FK` FOREIGN KEY (`subscription_tracking_id`) REFERENCES `subscription_trackings` (`id`)
 ) ENGINE=InnoDB AUTO_INCREMENT=4 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
@@ -834,8 +846,8 @@ CREATE TABLE `users` (
 LOCK TABLES `users` WRITE;
 /*!40000 ALTER TABLE `users` DISABLE KEYS */;
 INSERT INTO `users` VALUES
-(1,'pth',NULL,'pvongnorkeo@gmail.com','$argon2id$v=19$m=8,t=2,p=4$nDSczAKWkCzM3iEsvd1rrQ$Rn1TbZR1JoNILTxjpiLsffoPWbWT+JACmKCWmvR9AYU',1,0,'2024-12-17 15:13:00','2024-11-16 16:16:14','2024-12-17 15:13:55',NULL),
-(3,'02541','ທ.  ປະສິດ ວົງໜໍ່ແກ້ວ',NULL,'$argon2id$v=19$m=8,t=2,p=4$j76xFU4yFQfksR2yX7ciZg$Aht4kPSKJMNbbe8t2dsgIT+E/UrS7G7hCo7orFyHCRM',1,0,'2024-11-23 09:15:00','2024-11-19 15:44:05','2024-11-23 09:15:37',NULL);
+(1,'pth',NULL,'pvongnorkeo@gmail.com','$argon2id$v=19$m=8,t=2,p=4$nDSczAKWkCzM3iEsvd1rrQ$Rn1TbZR1JoNILTxjpiLsffoPWbWT+JACmKCWmvR9AYU',1,0,'2024-12-18 17:40:00','2024-11-16 16:16:14','2024-12-18 17:40:38',NULL,NULL),
+(3,'02541','ທ.  ປະສິດ ວົງໜໍ່ແກ້ວ',NULL,'$argon2id$v=19$m=8,t=2,p=4$j76xFU4yFQfksR2yX7ciZg$Aht4kPSKJMNbbe8t2dsgIT+E/UrS7G7hCo7orFyHCRM',1,0,'2024-11-23 09:15:00','2024-11-19 15:44:05','2024-11-23 09:15:37',NULL,NULL);
 /*!40000 ALTER TABLE `users` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -1276,7 +1288,7 @@ BEGIN
    
     DECLARE cur_index INT DEFAULT 0;
     DECLARE details_count INT DEFAULT JSON_LENGTH(p_order_details);
-	DECLARE product_id INT;
+	DECLARE product_stock_id INT;
 	DECLARE quantity INT;
 	DECLARE latest_stock INT;
 	DECLARE price DECIMAL(15, 2);
@@ -1298,13 +1310,13 @@ BEGIN
        SET new_order_id = LAST_INSERT_ID();  
       
     WHILE cur_index < details_count DO
-        SET product_id = JSON_EXTRACT(p_order_details, CONCAT('$[', cur_index, '].product_id'));
+        SET product_stock_id = JSON_EXTRACT(p_order_details, CONCAT('$[', cur_index, '].product_stock_id'));
         SET quantity = JSON_EXTRACT(p_order_details, CONCAT('$[', cur_index, '].quantity'));
         SET latest_stock = JSON_EXTRACT(p_order_details, CONCAT('$[', cur_index, '].latest_stock'));
         SET price = JSON_EXTRACT(p_order_details, CONCAT('$[', cur_index, '].price'));
 
         INSERT INTO order_details (order_id, product_stock_id, quantity, latest_stock, price)
-        VALUES (new_order_id, product_id, quantity, latest_stock, price);
+        VALUES (new_order_id, product_stock_id, quantity, latest_stock, price);
 
         SET cur_index = cur_index + 1;
        
@@ -1940,6 +1952,7 @@ CREATE DEFINER=`pth`@`localhost` PROCEDURE `create_user`(
     IN p_role_ids VARCHAR(255),
     IN p_profile_image_path VARCHAR(255),
     IN p_last_login DATETIME,
+    IN p_subscription_tracking_id BIGINT,
     out new_user_id bigint
     
 )
@@ -1961,8 +1974,8 @@ BEGIN
    		
 	END;
 
-    	INSERT INTO users (fullname, profile_image_path, last_login, username, email, password, is_active, is_deleted, created_at, updated_at)
-    	VALUES (p_fullname, p_profile_image_path, p_last_login, p_username, p_email, p_password, p_is_active, p_is_deleted, NOW(), NOW());
+    	INSERT INTO users (fullname, profile_image_path, last_login, username, email, password, is_active, is_deleted, subscription_tracking_id, created_at, updated_at)
+    	VALUES (p_fullname, p_profile_image_path, p_last_login, p_username, p_email, p_password, p_is_active, p_is_deleted, p_subscription_tracking_id, NOW(), NOW());
    
        SET new_user_id = LAST_INSERT_ID();
    
@@ -2714,7 +2727,7 @@ BEGIN
             ELSE COALESCE(p_quantity, quantity)
         END,
         product_id = COALESCE(p_product_id, product_id),
-        category_id = COALESCE(p_category_id, category_id),
+        currency_id = COALESCE(p_currency_id, currency_id),
         size_id = COALESCE(p_size_id, size_id),
         is_deleted = COALESCE(p_is_deleted, is_deleted),
         description = CASE 
@@ -3320,6 +3333,8 @@ CREATE DEFINER=`pth`@`localhost` PROCEDURE `update_user`(
     IN p_clear_fullname TINYINT(1),
     IN p_clear_email TINYINT(1),
     IN p_clear_last_login TINYINT(1),
+    IN p_subscription_tracking_id BIGINT,
+    IN p_clear_subscription_tracking TINYINT(1),
     out new_user_id bigint
     
 )
@@ -3352,6 +3367,8 @@ BEGIN
         password = COALESCE(p_password, password),
         is_active = COALESCE(p_is_active, is_active),
         is_deleted = COALESCE(p_is_deleted, is_deleted),
+        subscription_tracking_id = CASE 
+	        WHEN p_clear_subscription_tracking IS TRUE THEN NULL ELSE COALESCE(p_subscription_tracking_id, subscription_tracking_id) END,
         last_login = CASE 
 	        WHEN p_clear_last_login IS TRUE THEN NULL ELSE COALESCE(p_last_login, last_login) END,
         profile_image_path = CASE 
@@ -3571,4 +3588,4 @@ DELIMITER ;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
--- Dump completed on 2024-12-18  0:46:31
+-- Dump completed on 2024-12-20  0:27:36
