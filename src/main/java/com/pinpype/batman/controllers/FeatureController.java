@@ -19,6 +19,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -35,6 +36,7 @@ import com.pinpype.batman.dto.CreateSellProductDetailsDto;
 import com.pinpype.batman.dto.CreateSellProductsDto;
 import com.pinpype.batman.dto.CreateSubscriptionPaymentDto;
 import com.pinpype.batman.dto.CreateSubscriptionTrackingDto;
+import com.pinpype.batman.dto.CreateUserDto;
 import com.pinpype.batman.dto.CreateWalletDto;
 import com.pinpype.batman.dto.CreateWalletTransactionDto;
 import com.pinpype.batman.dto.SubscribePlanDto;
@@ -43,12 +45,14 @@ import com.pinpype.batman.dto.UpdateWalletDto;
 import com.pinpype.batman.exceptions.HttpException;
 import com.pinpype.batman.helpers.DateHelper;
 import com.pinpype.batman.helpers.MessageHelper;
+import com.pinpype.batman.helpers.generator.RefGenerator;
 import com.pinpype.batman.helpers.generator.WalletGenerator;
 import com.pinpype.batman.helpers.query.DataFilter;
 import com.pinpype.batman.helpers.query.DataFormatTypeFilter;
 import com.pinpype.batman.helpers.query.DataOperatorTypeFilter;
 import com.pinpype.batman.helpers.query.DataTypeFilter;
 import com.pinpype.batman.models.ProductStock;
+import com.pinpype.batman.models.RoleAccessor;
 import com.pinpype.batman.models.Session;
 import com.pinpype.batman.models.SubscriptionPayment;
 import com.pinpype.batman.models.SubscriptionPaymentStatus;
@@ -111,9 +115,12 @@ public class FeatureController {
         @Autowired
         private ObjectMapper objectMapper;
 
-        @PostMapping("/sell-products")
+        
+
+        @PostMapping("/sell-products/{activeSubscriptionTrackingId}")
         @WithAuthentication
         public ResponseEntity<Map<String, Object>> sellProducts(HttpServletRequest request,
+                        @PathVariable Long activeSubscriptionTrackingId,
                         @Valid @RequestBody CreateSellProductsDto createDto,
                         HttpServletResponse response) throws Exception {
 
@@ -124,6 +131,8 @@ public class FeatureController {
                 CheckPointProjector activeSession = objectMapper.convertValue(draftSession,
                                 new TypeReference<CheckPointProjector>() {
                                 });
+
+                activeSession.getIsActiveSubscriptionTracking(activeSubscriptionTrackingId);
 
                 HikariDataSource dataSource = hikariConnector.connect();
                 Connection connection = null;
@@ -169,10 +178,9 @@ public class FeatureController {
                                                 .get(activeProductStock.getId());
 
                                 if (createSellProductDetailsDto != null) {
-                                        if ((createSellProductDetailsDto
-                                                        .getQuantity()) > activeProductStock.getQuantity()) {
-                                                throw new HttpException("Product quantity is exceeded",
-                                                                HttpStatus.CONFLICT);
+                                        if (createSellProductDetailsDto.getQuantity() > activeProductStock
+                                                        .getQuantity()) {
+                                                throw new HttpException("Insufficient stock", HttpStatus.BAD_REQUEST);
                                         }
 
                                         UpdateProductStockDto updateProductStockDto = new UpdateProductStockDto();
@@ -192,10 +200,18 @@ public class FeatureController {
                                         BigDecimal subtotal = activeProductStock.getPrice().multiply(
                                                         BigDecimal.valueOf(createSellProductDetailsDto.getQuantity()));
 
-                                        totalPrice.add(subtotal);
+                                        totalPrice = totalPrice.add(subtotal);
                                 }
                         }
 
+                        if (createDto.getReceivedAmount().compareTo(totalPrice) == -1) {
+                                throw new HttpException("Insufficient amount", HttpStatus.BAD_REQUEST);
+                        }
+
+                        Long orderCount = this.orderService.getCount(connection, new ArrayList<>()) + 1;
+
+                        createOrderDto.setOrderRef(RefGenerator.generateOrderRef(orderCount.intValue()));
+                        createOrderDto.setReceivedAmount(createDto.getReceivedAmount());
                         createOrderDto.setOrderDetails(createOrderDetailDtos);
                         createOrderDto.setTotalPrice(totalPrice);
                         createOrderDto.setStatus(createDto.getStatus().toString());
@@ -207,7 +223,7 @@ public class FeatureController {
                                                         DateHelper.DATE_TIME));
                         createOrderDto.setDescription(createDto.getDescription());
 
-                        this.orderService.createOne(connection, createOrderDto);
+                        Map<String, Object> activeOrder = this.orderService.createOne(connection, createOrderDto);
 
                         connection.commit();
 
@@ -217,7 +233,7 @@ public class FeatureController {
                                         .setPath(request.getRequestURI())
                                         .setStatus(HttpStatus.OK)
                                         .setMessage(MessageHelper.CREATED_SUCCESSFULLY)
-                                        .setData(null)
+                                        .setData(activeOrder)
                                         .getResponse());
 
                 } catch (Exception e) {

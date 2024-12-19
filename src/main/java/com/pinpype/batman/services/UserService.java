@@ -82,12 +82,6 @@ public class UserService {
                 + new QueryStringBuilder().setPrefix("r").setColumn(roleFields).getQueryJoinColumnSafetyAsJsonArray()
                 : "";
 
-        String[] subscriptionTrackingFields = ModelField.subscriptionTrackingFields;
-
-        Boolean subscriptionTrackingColumns = excludeFields.isPresent()
-                ? !excludeFields.get().contains("subscription_trackings")
-                : includeFields.isPresent() ? includeFields.get().contains("subscription_trackings") : true;
-
         String[] shopFields = ModelField.shopFields;
 
         Boolean shopColumns = excludeFields.isPresent() ? !excludeFields.get().contains("shops")
@@ -96,6 +90,12 @@ public class UserService {
         String queryShopColumns = shopColumns ? "'shops', "
                 + new QueryStringBuilder().setPrefix("s").setColumn(shopFields).getQueryJoinColumnSafetyAsJsonArray()
                 : "";
+
+        String[] subscriptionTrackingFields = ModelField.subscriptionTrackingFields;
+
+        Boolean subscriptionTrackingColumns = excludeFields.isPresent()
+                ? !excludeFields.get().contains("subscription_trackings")
+                : includeFields.isPresent() ? includeFields.get().contains("subscription_trackings") : true;
 
         QueryStringBuilder querySubscriptionTrackingColumnsStringBuilder = new QueryStringBuilder()
                 .setPrefix("st2")
@@ -116,7 +116,7 @@ public class UserService {
                 .where("st2.id = st.id")
                 .from("subscription_trackings st2");
 
-      String querySubscriptionTrackingColumns = subscriptionTrackingColumns ? "'subscription_trackings', "
+        String querySubscriptionTrackingColumns = subscriptionTrackingColumns ? "'subscription_trackings', "
                 + (queryShopColumns != ""
                         ? new QueryStringBuilder().setPrefix("st").setColumn(subscriptionTrackingFields)
                                 .getQueryJoinColumnSafetyAsNestedJson(querySubscriptionTrackingBuilder.build())
@@ -223,7 +223,7 @@ public class UserService {
     public Map<String, Object> createOne(Connection connection, CreateUserDto inputDto) throws Exception {
         Long activeId = null;
 
-        String sql = String.format("{CALL create_user(%s)}", IntStream.range(0, 10)
+        String sql = String.format("{CALL create_user(%s)}", IntStream.range(0, 11)
                 .mapToObj(i -> "?").collect(Collectors.joining(",")));
         try (CallableStatement cs = connection.prepareCall(sql)) {
             connection.setAutoCommit(false);
@@ -243,11 +243,12 @@ public class UserService {
                     ? Timestamp.valueOf(DateHelper
                             .convertStringToLocalDateTime(inputDto.getLastLogin(), DateHelper.DATE_TIME))
                     : null);
-            cs.registerOutParameter(10, Types.BIGINT);
+            cs.setObject(10, inputDto.getSubscriptionTrackingId());
+            cs.registerOutParameter(11, Types.BIGINT);
 
             Boolean hasRS = cs.execute();
 
-            activeId = cs.getLong(10);
+            activeId = cs.getLong(11);
 
             try (ResultSet rs = cs.getResultSet()) {
                 if (hasRS) {
@@ -310,11 +311,13 @@ public class UserService {
             cs.setObject(13, inputDto.getClearFullname());
             cs.setObject(14, inputDto.getClearEmail());
             cs.setObject(15, inputDto.getClearLastLogin());
-            cs.registerOutParameter(16, Types.BIGINT);
+            cs.setObject(16, inputDto.getSubscriptionTrackingId());
+            cs.setObject(17, inputDto.getClearSubscriptionTracking());
+            cs.registerOutParameter(18, Types.BIGINT);
 
             Boolean hasRS = cs.execute();
 
-            activeId = cs.getLong(16);
+            activeId = cs.getLong(18);
 
             try (ResultSet rs = cs.getResultSet()) {
                 if (hasRS) {

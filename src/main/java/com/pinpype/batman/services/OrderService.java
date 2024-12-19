@@ -63,16 +63,114 @@ public class OrderService {
         String queryMainColumns = new QueryStringBuilder().setPrefix("o").setColumn(mainColumns)
                 .getQueryColumns();
 
-        QueryBuilder queryBuilder = new QueryBuilder();
+        String[] brandFields = { "name", "description" };
+
+        Boolean brandColumns = excludeFields.isPresent() ? !excludeFields.get().contains("brand")
+                : includeFields.isPresent() ? includeFields.get().contains("brand") : true;
+
+        String queryBrandColumns = brandColumns ? "'brand', "
+                + new QueryStringBuilder().setPrefix("b").setColumn(brandFields)
+                        .getQueryJoinColumnSafetyAsJson()
+                : "";
+
+        String[] typeFields = { "name", "description" };
+
+        Boolean typeColumns = excludeFields.isPresent() ? !excludeFields.get().contains("type")
+                : includeFields.isPresent() ? includeFields.get().contains("type") : true;
+
+        String queryTypeColumns = typeColumns ? "'type', "
+                + new QueryStringBuilder().setPrefix("t").setColumn(typeFields)
+                        .getQueryJoinColumnSafetyAsJson()
+                : "";
+
+        String[] categoryFields = { "name", "description" };
+
+        Boolean categoryColumns = excludeFields.isPresent() ? !excludeFields.get().contains("category")
+                : includeFields.isPresent() ? includeFields.get().contains("category") : true;
+
+        String queryCategoryColumns = categoryColumns ? "'category', "
+                + new QueryStringBuilder().setPrefix("c").setColumn(categoryFields)
+                        .getQueryJoinColumnSafetyAsJson()
+                : "";
+
+        String resultNestedProductColumns = String.join(", ",
+                List.of(queryCategoryColumns, queryTypeColumns, queryBrandColumns)
+                        .stream()
+                        .filter(value -> !value.isEmpty()).collect(Collectors.toList()));
+
+        String[] productFields = ModelField.productFields;
+
+        Boolean productColumns = excludeFields.isPresent() ? !excludeFields.get().contains("product")
+                : includeFields.isPresent() ? includeFields.get().contains("product") : true;
+
+        String queryProductColumns = productColumns ? "'product', "
+                + new QueryStringBuilder().setPrefix("p").setColumn(productFields)
+                        .getQueryJoinColumnSafetyAsJson(resultNestedProductColumns)
+                : "";
+
+        String[] productStockFields = ModelField.productStockFields;
+
+        Boolean productStockColumns = excludeFields.isPresent() ? !excludeFields.get().contains("product_stocks")
+                : includeFields.isPresent() ? includeFields.get().contains("product_stocks") : true;
+
+        String queryProductStockColumns = productStockColumns ? "'product_stocks', "
+                + (productColumns ? new QueryStringBuilder().setPrefix("ps").setColumn(productStockFields)
+                        .getQueryJoinColumnSafetyAsJsonArray(queryProductColumns)
+                        : new QueryStringBuilder()
+                                .setPrefix("ps").setColumn(productStockFields).getQueryJoinColumnSafetyAsJsonArray())
+                : "";
+
+        String[] orderDetailFields = ModelField.orderDetailFields;
+
+        Boolean orderDetailColumns = excludeFields.isPresent()
+                ? !excludeFields.get().contains("order_details")
+                : includeFields.isPresent() ? includeFields.get().contains("order_details") : true;
+
+        QueryStringBuilder queryOrderDetailColumnsStringBuilder = new QueryStringBuilder()
+                .setPrefix("od2")
+                .setColumn(orderDetailFields);
+
+        String resultSubscriptionTrackingColumns = String.join(", ",
+                List.of(queryOrderDetailColumnsStringBuilder.getQueryColumns(), queryProductStockColumns)
+                        .stream()
+                        .filter(value -> !value.isEmpty()).collect(Collectors.toList()));
+
+        QueryBuilder queryOrderDetailBuilder = new QueryBuilder();
+
+        queryOrderDetailBuilder
+                .select(String.format(
+                        "JSON_ARRAYAGG(JSON_OBJECT(%s))",
+                        resultSubscriptionTrackingColumns))
+                .join("LEFT JOIN product_stocks ps2 ON ps2.id = od2.product_stock_id")
+                .where("od2.order_id = od.order_id")
+                .from("order_details od2");
+
+        String queryOrderDetailColumns = orderDetailColumns ? "'order_details', "
+                + (productStockColumns
+                        ? new QueryStringBuilder().setPrefix("od").setColumn(productStockFields)
+                                .getQueryJoinColumnSafetyAsNestedJson(queryOrderDetailBuilder.build())
+                        : new QueryStringBuilder().setPrefix("od").setColumn(productStockFields)
+                                .getQueryJoinColumnSafetyAsJsonArray())
+
+                : "";
 
         String resultColumns = String.join(", ",
-                List.of(queryMainColumns).stream()
+                List.of(queryMainColumns, queryOrderDetailColumns).stream()
                         .filter(value -> !value.isEmpty()).collect(Collectors.toList()));
+
+        QueryBuilder queryBuilder = new QueryBuilder();
 
         queryBuilder
                 .select(String.format(
                         "JSON_OBJECT(%s)",
                         resultColumns))
+                .join("LEFT JOIN order_details od ON od.order_id = o.id")
+                .join("LEFT JOIN product_stocks ps ON ps.id = od.product_stock_id")
+                .join("LEFT JOIN products p ON p.id = ps.product_id")
+                .join("LEFT JOIN categories c ON c.id = p.category_id")
+                .join("LEFT JOIN types t ON t.id = p.type_id")
+                .join("LEFT JOIN brands b ON b.id = p.brand_id")
+                .groupBy("o.id")
                 .from("orders o");
 
         DataQueryFilter dataQueryFilter = new DataQueryFilter();
@@ -117,6 +215,9 @@ public class OrderService {
         queryBuilder
                 .select(String.format(
                         "COUNT(DISTINCT o.id)"))
+                .join("LEFT JOIN order_details od ON od.order_id = o.id")
+                .join("LEFT JOIN product_stocks ps ON ps.id = od.product_stock_id")
+                .join("LEFT JOIN products p ON p.id = ps.product_id")
                 .from("orders o");
 
         DataQueryFilter dataQueryFilter = new DataQueryFilter();

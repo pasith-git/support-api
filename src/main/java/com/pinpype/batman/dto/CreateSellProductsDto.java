@@ -1,5 +1,6 @@
 package com.pinpype.batman.dto;
 
+import java.math.BigDecimal;
 import java.util.Set;
 
 import com.pinpype.batman.dto.validators.ValidEnum;
@@ -24,6 +25,9 @@ public class CreateSellProductsDto {
     @NotNull
     @Size(min = 1)
     private Set<CreateSellProductDetailsDto> details;
+
+    @NotNull
+    private BigDecimal receivedAmount;
 
     @ValidEnum(enumClass = OrderStatus.class)
     private String status;

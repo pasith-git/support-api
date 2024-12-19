@@ -6,6 +6,8 @@ public class ScriptSql {
                         "    username VARCHAR(50) NOT NULL UNIQUE,\n" + //
                         "    email VARCHAR(255) NOT NULL UNIQUE,\n" + //
                         "    password VARCHAR(255) NOT NULL,\n" + //
+                        "    subscription_tracking_id BIGINT,\n" + //
+                        "    FOREIGN KEY (subscription_tracking_id) REFERENCES subscription_trackings(id),\n" + //
                         "    is_active TINYINT(1) NOT NULL DEFAULT 0,\n" + //
                         "    is_deleted TINYINT(1) NOT NULL DEFAULT 0,\n" + //
                         "    last_login DATETIME NULL,\n" + //

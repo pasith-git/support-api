@@ -42,6 +42,8 @@ public class UpdateUserDto {
 
     private Boolean clearRoles = false;
 
+    private Long subscriptionTrackingId;
+
     @ValidDateFormat(format = DateHelper.DATE_TIME, allowNull = true)
     private String lastLogin;
     
@@ -54,5 +56,7 @@ public class UpdateUserDto {
     private Boolean clearLastLogin = false;
 
     private Boolean clearEmail = false;
+
+    private Boolean clearSubscriptionTracking = false;
 
 }

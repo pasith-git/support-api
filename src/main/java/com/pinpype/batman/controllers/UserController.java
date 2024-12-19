@@ -29,7 +29,9 @@ import com.pinpype.batman.aspect.WithAuthentication;
 import com.pinpype.batman.builders.ResponseBuilder;
 import com.pinpype.batman.connectors.HikariConnector;
 import com.pinpype.batman.dto.CreateUserDto;
+import com.pinpype.batman.dto.UpdateSubscriptionTrackingDto;
 import com.pinpype.batman.dto.UpdateUserDto;
+import com.pinpype.batman.exceptions.HttpException;
 import com.pinpype.batman.helpers.MessageHelper;
 import com.pinpype.batman.helpers.query.DataFilter;
 import com.pinpype.batman.helpers.query.DataFormatTypeFilter;
@@ -39,6 +41,7 @@ import com.pinpype.batman.helpers.query.SeperatorFilter;
 import com.pinpype.batman.models.RoleAccessor;
 import com.pinpype.batman.models.Session;
 import com.pinpype.batman.models.projectors.CheckPointProjector;
+import com.pinpype.batman.models.projectors.SubscriptionTrackingProjector;
 import com.pinpype.batman.services.SubscriptionPaymentService;
 import com.pinpype.batman.services.SubscriptionPlanService;
 import com.pinpype.batman.services.SubscriptionTrackingService;
@@ -282,15 +285,47 @@ public class UserController {
 
         }
 
-        @PostMapping
-        @WithAuthentication(roles = { RoleAccessor.SUPERADMIN })
-        public ResponseEntity<Map<String, Object>> createOne(HttpServletRequest request, HttpServletResponse response,
+        @PostMapping("/{activeSubscriptionTrackingId}")
+        @WithAuthentication
+        public ResponseEntity<Map<String, Object>> createOne(HttpServletRequest request,
+                        HttpServletResponse response,
+                        @PathVariable Long activeSubscriptionTrackingId,
                         @Valid @RequestBody CreateUserDto createDto) throws Exception {
+
+                Session draftSession = request.getAttribute("activeSession") != null
+                                ? Optional.of((Session) request.getAttribute("activeSession")).get()
+                                : new Session();
+
+                CheckPointProjector activeSession = objectMapper.convertValue(draftSession,
+                                new TypeReference<CheckPointProjector>() {
+                                });
+
+                if (!activeSession.getIsSuperadmin()) {
+                        SubscriptionTrackingProjector activeSubscriptionTracking = activeSession
+                                        .getIsActiveSubscriptionTracking(activeSubscriptionTrackingId);
+
+                        if ((activeSubscriptionTracking.getCurrentUserCount() + 1) > activeSubscriptionTracking
+                                        .getUserLimit()) {
+                                throw new HttpException("The user limit is exceeded", HttpStatus.CONFLICT);
+                        }
+                        createDto.setIsActive(true);
+                        createDto.setSubscriptionTrackingId(activeSubscriptionTrackingId);
+                }
+
                 HikariDataSource dataSource = hikariConnector.connect();
                 Connection connection = null;
                 try {
                         connection = dataSource.getConnection();
+                        connection.setAutoCommit(false);
+
                         Map<String, Object> createdUser = this.userService.createOne(connection, createDto);
+
+                        UpdateSubscriptionTrackingDto updateSubscriptionTrackingDto = new UpdateSubscriptionTrackingDto();
+                        updateSubscriptionTrackingDto.setCurrentUserCountAction("INCREASE");
+                        updateSubscriptionTrackingDto.setCurrentUserCount(1);
+
+                        this.subscriptionTrackingService.updateOne(connection, activeSubscriptionTrackingId,
+                                        updateSubscriptionTrackingDto);
 
                         connection.commit();
 

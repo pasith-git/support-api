@@ -36,4 +36,6 @@ public class User {
     private Set<Role> roles = new HashSet<>();
     private Set<SubscriptionTracking> subscriptionTrackings = new HashSet<>();
     private List<String> roleNames = new ArrayList<>();
+
+    private Long subscriptionTrackingId;
 }

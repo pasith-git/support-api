@@ -48,4 +48,6 @@ public class CreateUserDto {
     @Trimmed
     private String profileImagePath;
 
+    private Long subscriptionTrackingId;
+
 }

@@ -3,6 +3,7 @@ package com.pinpype.batman.helpers;
 public class ModelField {
 
         public static final String[] userFields = { "id", "username", "password", "email", "is_active",
+                        "subscription_tracking_id",
                         "profile_image_path",
                         "is_deleted", "last_login", "created_at", "updated_at" };
 
@@ -76,9 +77,13 @@ public class ModelField {
                         "vat_id", "created_at",
                         "updated_at" };
 
+        public static final String[] orderDetailFields = { "order_id", "product_stock_id", "quantity", "price",
+                        "latest_stock" };
+
         public static final String[] vatFields = { "id", "name", "rate", "description", "is_deleted", "created_at",
                         "updated_at" };
 
-        public static final String[] currencyFields = {"id", "name", "code", "symbol", "is_deleted", "created_at", "updated_at"};
+        public static final String[] currencyFields = { "id", "name", "code", "symbol", "is_deleted", "created_at",
+                        "updated_at" };
 
 }
