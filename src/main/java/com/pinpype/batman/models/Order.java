@@ -22,6 +22,7 @@ public class Order {
     private Long id;
     private String orderRef;
     private BigDecimal totalPrice;
+    private BigDecimal totalPriceWithVat;
     private String description;
     private OrderStatus status;
     private PaymentType paymentType;

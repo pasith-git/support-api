@@ -17,6 +17,7 @@ public class DataQueryFilter {
             DataFilter filter = filters.get(i);
             filter.getValue().ifPresent(value -> {
                 Object valString = value;
+                List<?> alterValue = filter.getAlterValue();
                 String resultColumn = filter.getColumn();
                 String resultValue = "?";
                 List<DataFilter> whereFilters = filters.stream()
@@ -46,6 +47,13 @@ public class DataQueryFilter {
                     switch (filter.dataTypeFilter) {
                         case FILTER:
                             switch (filter.dataOperatorTypeFilter) {
+                                case CUSTOM:
+                                    builder.where(
+                                            String.format("%s%s", valString, speratorCondition));
+                                    for (int j = 0; j < alterValue.size(); j++) {
+                                        parameterList.put(filter.getId() + " " + j, alterValue.get(j));
+                                    }
+                                    break;
                                 case ANY:
                                     builder.where(
                                             String.format("%s%s", valString, speratorCondition));

@@ -248,6 +248,7 @@ CREATE TABLE `orders` (
   `vat_id` bigint(20) DEFAULT NULL,
   `created_at` datetime NOT NULL,
   `updated_at` datetime NOT NULL,
+  `total_price_with_vat` decimal(15,2) DEFAULT NULL,
   PRIMARY KEY (`id`),
   UNIQUE KEY `order_ref` (`order_ref`),
   KEY `operated_id` (`operated_id`),
@@ -266,9 +267,9 @@ CREATE TABLE `orders` (
 LOCK TABLES `orders` WRITE;
 /*!40000 ALTER TABLE `orders` DISABLE KEYS */;
 INSERT INTO `orders` VALUES
-(8,'Pinpype-20241219155158-UZl45Z0001-006',450000.00,NULL,'SUCCESS','CASH',0.00,'2024-12-19 15:51:00',0,1,NULL,NULL,'2024-12-19 15:51:58','2024-12-19 15:51:58'),
-(9,'Pinpype-20241219155422-ymCxvy0001-007',450000.00,NULL,'SUCCESS','CASH',500000.00,'2024-12-19 15:54:00',0,1,NULL,NULL,'2024-12-19 15:54:22','2024-12-19 15:54:22'),
-(10,'Pinpype-20241219155511-3xzyDE0002-008',450000.00,NULL,'SUCCESS','CASH',500000.00,'2024-12-19 15:55:00',0,1,NULL,NULL,'2024-12-19 15:55:11','2024-12-19 15:55:11');
+(8,'Pinpype-20241219155158-UZl45Z0001-006',450000.00,NULL,'SUCCESS','CASH',0.00,'2024-12-19 15:51:00',0,1,NULL,NULL,'2024-12-19 15:51:58','2024-12-19 15:51:58',NULL),
+(9,'Pinpype-20241219155422-ymCxvy0001-007',450000.00,NULL,'SUCCESS','CASH',500000.00,'2024-12-19 15:54:00',0,1,NULL,NULL,'2024-12-19 15:54:22','2024-12-19 15:54:22',NULL),
+(10,'Pinpype-20241219155511-3xzyDE0002-008',450000.00,NULL,'SUCCESS','CASH',500000.00,'2024-12-19 15:55:00',0,1,NULL,NULL,'2024-12-19 15:55:11','2024-12-19 15:55:11',NULL);
 /*!40000 ALTER TABLE `orders` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -426,7 +427,7 @@ INSERT INTO `sessions` VALUES
 (4,'Pinpype_d9vHJzKXx6eHxeqQIroycwVrTjSgyDcQd_kIKqrds7g','2024-11-24 09:15:00','Pinpype_fWuHgbMH40sti8udgAS-b8QQwCDanJGyXyUILZagqcg','2024-12-23 09:15:00',0,'PostmanRuntime/7.42.0','0:0:0:0:0:0:0:1',3,'2024-11-19 15:44:05','2024-11-23 09:15:37'),
 (5,'Pinpype_VmEl1k3zg_uUBFZgyGqLb24lLOJ6W7_mS_DKkxuYJHU','2024-12-03 09:14:00','Pinpype_GEfSJ4Sl5zyyMcjtjH6Yk5VVUVshoezf2qgUKQjxN9Y','2025-01-01 09:14:00',0,'Mozilla/5.0 (X11; Ubuntu; Linux x86_64; rv:133.0) Gecko/20100101 Firefox/133.0','127.0.0.1',1,'2024-12-02 09:14:13','2024-12-02 09:14:13'),
 (6,'Pinpype_L2VbX8jNcw8ofeVRQIk7cyg7e6qdXxTy4abs-bOfBVQ','2024-12-14 17:11:00','Pinpype_V0x8DtqCKMGt65Fqa-9zd8wMIBF_7hh1puGiV_3vF1k','2025-01-12 17:11:00',0,'0:0:0:0:0:0:0:1','PostmanRuntime/7.43.0',1,'2024-12-13 17:11:10','2024-12-13 17:11:10'),
-(9,'Pinpype_t1_HpF2Z4BoF_tJQ57djpkJSoWhby_zFXHHNaTxhRno','2024-12-19 17:40:00','Pinpype_BZWoQ3UL7c9tOuCUkwVStUYk07VteT_MBOuKgb73Th0','2025-01-17 17:40:00',0,'PostmanRuntime/7.43.0','0:0:0:0:0:0:0:1',1,'2024-12-14 18:18:23','2024-12-18 17:40:38');
+(9,'Pinpype_yvpro3TQoOK-bOX963_0I7ouBVOF5337X7TMlqP4QBU','2024-12-24 14:36:00','Pinpype_mgj8oNrdGVtlx5f6Xu4d3jkcXc2s8d0vdv0AYgGUOK4','2025-01-22 14:36:00',0,'PostmanRuntime/7.43.0','0:0:0:0:0:0:0:1',1,'2024-12-14 18:18:23','2024-12-23 14:36:38');
 /*!40000 ALTER TABLE `sessions` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -846,7 +847,7 @@ CREATE TABLE `users` (
 LOCK TABLES `users` WRITE;
 /*!40000 ALTER TABLE `users` DISABLE KEYS */;
 INSERT INTO `users` VALUES
-(1,'pth',NULL,'pvongnorkeo@gmail.com','$argon2id$v=19$m=8,t=2,p=4$nDSczAKWkCzM3iEsvd1rrQ$Rn1TbZR1JoNILTxjpiLsffoPWbWT+JACmKCWmvR9AYU',1,0,'2024-12-18 17:40:00','2024-11-16 16:16:14','2024-12-18 17:40:38',NULL,NULL),
+(1,'pth',NULL,'pvongnorkeo@gmail.com','$argon2id$v=19$m=8,t=2,p=4$nDSczAKWkCzM3iEsvd1rrQ$Rn1TbZR1JoNILTxjpiLsffoPWbWT+JACmKCWmvR9AYU',1,0,'2024-12-23 14:36:00','2024-11-16 16:16:14','2024-12-23 14:36:38',NULL,NULL),
 (3,'02541','ທ.  ປະສິດ ວົງໜໍ່ແກ້ວ',NULL,'$argon2id$v=19$m=8,t=2,p=4$j76xFU4yFQfksR2yX7ciZg$Aht4kPSKJMNbbe8t2dsgIT+E/UrS7G7hCo7orFyHCRM',1,0,'2024-11-23 09:15:00','2024-11-19 15:44:05','2024-11-23 09:15:37',NULL,NULL);
 /*!40000 ALTER TABLE `users` ENABLE KEYS */;
 UNLOCK TABLES;
@@ -868,7 +869,7 @@ CREATE TABLE `vats` (
   `updated_at` datetime NOT NULL,
   PRIMARY KEY (`id`),
   UNIQUE KEY `name` (`name`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -877,6 +878,8 @@ CREATE TABLE `vats` (
 
 LOCK TABLES `vats` WRITE;
 /*!40000 ALTER TABLE `vats` DISABLE KEYS */;
+INSERT INTO `vats` VALUES
+(1,'lao-vat',0.07,NULL,0,'2024-12-21 05:51:53','2024-12-21 05:51:53');
 /*!40000 ALTER TABLE `vats` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -1278,6 +1281,7 @@ CREATE DEFINER=`pth`@`localhost` PROCEDURE `create_order`(
     IN p_vat_id BIGINT,
     IN p_is_deleted TINYINT(1),
     IN p_order_details JSON,
+    IN p_total_price_with_vat DECIMAL(15,2),
     out new_order_id bigint
     
 )
@@ -1302,9 +1306,9 @@ BEGIN
    		
 	END;
 
-    	INSERT INTO orders (order_ref, total_price, description, status, payment_type, received_amount, operated_at,
+    	INSERT INTO orders (order_ref, total_price, total_price_with_vat, description, status, payment_type, received_amount, operated_at,
     	operated_id, customer_id, vat_id, is_deleted, created_at, updated_at)
-    	VALUES (p_order_ref, p_total_price, p_description, p_status, p_payment_type, p_received_amount, p_operated_at,
+    	VALUES (p_order_ref, p_total_price, p_total_price_with_vat, p_description, p_status, p_payment_type, p_received_amount, p_operated_at,
     	p_operated_id, p_customer_id, p_vat_id, p_is_deleted, NOW(), NOW());
    
        SET new_order_id = LAST_INSERT_ID();  
@@ -2522,6 +2526,8 @@ CREATE DEFINER=`pth`@`localhost` PROCEDURE `update_order`(
     IN p_clear_operated TINYINT(1),
     IN p_clear_customer TINYINT(1),
     IN p_clear_vat TINYINT(1),
+    IN p_total_price_with_vat DECIMAL(15,2),
+    IN p_clear_total_price_with_vat TINYINT(1),   
     out new_order_id bigint
     
 )
@@ -2544,6 +2550,7 @@ BEGIN
         name = COALESCE(p_name, name),
         order_ref = COALESCE(p_order_ref, order_ref),
         total_price = COALESCE(p_total_price, total_price),
+        total_price_with_vat = COALESCE(p_total_price_with_vat, total_price_with_vat),
         status = COALESCE(p_status, status),
         payment_type = CASE 
 	        WHEN p_clear_payment_type IS TRUE THEN NULL ELSE COALESCE(p_payment_type, payment_type) END,
@@ -3588,4 +3595,4 @@ DELIMITER ;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
--- Dump completed on 2024-12-20  0:27:36
+-- Dump completed on 2024-12-24  1:03:58

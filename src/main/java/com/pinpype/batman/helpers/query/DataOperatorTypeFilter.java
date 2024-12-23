@@ -8,4 +8,5 @@ public enum DataOperatorTypeFilter {
     NOT_LIKE,
     IN,
     BETWEEN,
+    CUSTOM
 }

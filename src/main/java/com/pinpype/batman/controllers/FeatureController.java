@@ -36,7 +36,6 @@ import com.pinpype.batman.dto.CreateSellProductDetailsDto;
 import com.pinpype.batman.dto.CreateSellProductsDto;
 import com.pinpype.batman.dto.CreateSubscriptionPaymentDto;
 import com.pinpype.batman.dto.CreateSubscriptionTrackingDto;
-import com.pinpype.batman.dto.CreateUserDto;
 import com.pinpype.batman.dto.CreateWalletDto;
 import com.pinpype.batman.dto.CreateWalletTransactionDto;
 import com.pinpype.batman.dto.SubscribePlanDto;
@@ -52,13 +51,13 @@ import com.pinpype.batman.helpers.query.DataFormatTypeFilter;
 import com.pinpype.batman.helpers.query.DataOperatorTypeFilter;
 import com.pinpype.batman.helpers.query.DataTypeFilter;
 import com.pinpype.batman.models.ProductStock;
-import com.pinpype.batman.models.RoleAccessor;
 import com.pinpype.batman.models.Session;
 import com.pinpype.batman.models.SubscriptionPayment;
 import com.pinpype.batman.models.SubscriptionPaymentStatus;
 import com.pinpype.batman.models.SubscriptionPlan;
 import com.pinpype.batman.models.SubscriptionTracking;
 import com.pinpype.batman.models.SubscriptionTrackingStatus;
+import com.pinpype.batman.models.Vat;
 import com.pinpype.batman.models.Wallet;
 import com.pinpype.batman.models.WalletProcessType;
 import com.pinpype.batman.models.projectors.CheckPointProjector;
@@ -71,6 +70,7 @@ import com.pinpype.batman.services.SubscriptionPaymentService;
 import com.pinpype.batman.services.SubscriptionPlanService;
 import com.pinpype.batman.services.SubscriptionTrackingService;
 import com.pinpype.batman.services.UserService;
+import com.pinpype.batman.services.VatService;
 import com.pinpype.batman.services.WalletService;
 import com.pinpype.batman.services.WalletTransactionService;
 import com.zaxxer.hikari.HikariDataSource;
@@ -90,6 +90,9 @@ public class FeatureController {
 
         @Autowired
         private UserService userService;
+
+        @Autowired
+        private VatService vatService;
 
         @Autowired
         private WalletService walletService;
@@ -114,8 +117,6 @@ public class FeatureController {
 
         @Autowired
         private ObjectMapper objectMapper;
-
-        
 
         @PostMapping("/sell-products/{activeSubscriptionTrackingId}")
         @WithAuthentication
@@ -142,7 +143,7 @@ public class FeatureController {
 
                         List<DataFilter> productStockFilters = new ArrayList<>();
 
-                        productStockFilters.add(new DataFilter("fi", "ps.id", DataTypeFilter.FILTER,
+                        productStockFilters.add(new DataFilter("feid", "ps.id", DataTypeFilter.FILTER,
                                         DataOperatorTypeFilter.ANY,
                                         DataFormatTypeFilter.STRING,
                                         Optional.of(String.format(" ps.id IN (%s) ",
@@ -202,6 +203,26 @@ public class FeatureController {
 
                                         totalPrice = totalPrice.add(subtotal);
                                 }
+                        }
+
+                        List<DataFilter> vatFilters = new ArrayList<>();
+
+                        vatFilters.add(new DataFilter("feid", "v.name", DataTypeFilter.FILTER,
+                                        DataOperatorTypeFilter.EQUAL,
+                                        DataFormatTypeFilter.STRING,
+                                        Optional.of("lao-vat")));
+
+                        List<Map<String, Object>> baseVats = this.vatService.getAll(
+                                        connection, vatFilters,
+                                        Optional.of(List.of()),
+                                        Optional.of(List.of()));
+
+                        if (baseVats.size() > 0) {
+                                Vat activeVat = objectMapper.convertValue(baseVats.get(0),
+                                                new TypeReference<Vat>() {
+                                                });
+                                createOrderDto.setTotalPriceWithVat(
+                                                totalPrice.add(totalPrice.multiply(activeVat.getRate())));
                         }
 
                         if (createDto.getReceivedAmount().compareTo(totalPrice) == -1) {

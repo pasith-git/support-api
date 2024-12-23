@@ -6,8 +6,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import java.util.Set;
-import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -30,7 +28,6 @@ import com.pinpype.batman.builders.ResponseBuilder;
 import com.pinpype.batman.connectors.HikariConnector;
 import com.pinpype.batman.dto.CreateTypeDto;
 import com.pinpype.batman.dto.UpdateTypeDto;
-import com.pinpype.batman.exceptions.HttpException;
 import com.pinpype.batman.helpers.MessageHelper;
 import com.pinpype.batman.helpers.query.DataFilter;
 import com.pinpype.batman.helpers.query.DataFormatTypeFilter;
@@ -40,7 +37,6 @@ import com.pinpype.batman.helpers.query.SeperatorFilter;
 import com.pinpype.batman.models.RoleAccessor;
 import com.pinpype.batman.models.Session;
 import com.pinpype.batman.models.projectors.CheckPointProjector;
-import com.pinpype.batman.models.projectors.ShopProjector;
 import com.pinpype.batman.services.CurrencyService;
 import com.zaxxer.hikari.HikariDataSource;
 

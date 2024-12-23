@@ -28,6 +28,10 @@ public class UpdateOrderDto {
     @Digits(integer = 15, fraction = 2, message = "Total price must be a valid decimal number with up to 13 integer digits and 2 fractional digits")
     private BigDecimal totalPrice;
 
+    @DecimalMax(value = "9999999999999.99", inclusive = true, message = "Total price with vat must be less than or equal to 9999999999999.99")
+    @Digits(integer = 15, fraction = 2, message = "Total price with vat must be a valid decimal number with up to 13 integer digits and 2 fractional digits")
+    private BigDecimal totalPriceWithVat = new BigDecimal("0.00");
+
     private String description;
 
     @ValidEnum(enumClass = OrderStatus.class, isNullable = true)
@@ -58,5 +62,6 @@ public class UpdateOrderDto {
     private Boolean clearOperated = false;
     private Boolean clearCustomer = false;
     private Boolean clearVat = false;
+    private Boolean clearTotalPriceWithVat = false;
 
 }

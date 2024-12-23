@@ -20,8 +20,8 @@ import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.pinpype.batman.builders.QueryBuilder;
 import com.pinpype.batman.builders.QueryStringBuilder;
-import com.pinpype.batman.dto.CreateTypeDto;
-import com.pinpype.batman.dto.UpdateTypeDto;
+import com.pinpype.batman.dto.CreateVatDto;
+import com.pinpype.batman.dto.UpdateVatDto;
 import com.pinpype.batman.exceptions.HttpException;
 import com.pinpype.batman.helpers.ModelField;
 import com.pinpype.batman.helpers.query.DataFilter;
@@ -145,7 +145,7 @@ public class VatService {
         return data;
     }
 
-    public Map<String, Object> createOne(Connection connection, CreateTypeDto inputDto) throws Exception {
+    public Map<String, Object> createOne(Connection connection, CreateVatDto inputDto) throws Exception {
         Long activeId = null;
 
         String sql = String.format("{CALL create_vat(%s)}", IntStream.range(0, 5)
@@ -154,12 +154,9 @@ public class VatService {
             connection.setAutoCommit(false);
 
             cs.setObject(1, inputDto.getName());
-            cs.setObject(2, inputDto.getDescription());
-            cs.setObject(3, inputDto.getIsDeleted());
-            cs.setObject(4,
-                    inputDto.getShopIds().size() > 0
-                            ? String.join(", ", inputDto.getShopIds().stream().map(v -> v.toString()).toList())
-                            : null);
+            cs.setObject(2, inputDto.getRate());
+            cs.setObject(3, inputDto.getDescription());
+            cs.setObject(4, inputDto.getIsDeleted());
             cs.registerOutParameter(5, Types.BIGINT);
 
             Boolean hasRS = cs.execute();
@@ -195,7 +192,7 @@ public class VatService {
         return data.size() > 0 ? data.get(0) : null;
     }
 
-    public Map<String, Object> updateOne(Connection connection, Long inputId, UpdateTypeDto inputDto) throws Exception {
+    public Map<String, Object> updateOne(Connection connection, Long inputId, UpdateVatDto inputDto) throws Exception {
 
         Long activeId = null;
 
@@ -206,19 +203,15 @@ public class VatService {
 
             cs.setObject(1, inputId);
             cs.setObject(2, inputDto.getName());
-            cs.setObject(3, inputDto.getDescription());
-            cs.setObject(4, inputDto.getIsDeleted());
-            cs.setObject(5,
-                    inputDto.getShopIds().size() > 0
-                            ? String.join(", ", inputDto.getShopIds().stream().map(v -> v.toString()).toList())
-                            : null);
-            cs.setObject(6, inputDto.getClearShops());
-            cs.setObject(7, inputDto.getClearDescription());
-            cs.registerOutParameter(8, Types.BIGINT);
+            cs.setObject(3, inputDto.getRate());
+            cs.setObject(4, inputDto.getDescription());
+            cs.setObject(5, inputDto.getIsDeleted());
+            cs.setObject(6, inputDto.getClearDescription());
+            cs.registerOutParameter(7, Types.BIGINT);
 
             Boolean hasRS = cs.execute();
 
-            activeId = cs.getLong(8);
+            activeId = cs.getLong(7);
 
             try (ResultSet rs = cs.getResultSet()) {
                 if (hasRS) {

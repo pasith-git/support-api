@@ -27,7 +27,6 @@ public class CreateVatDto {
     @Digits(integer = 15, fraction = 2, message = "Rate must be a valid decimal number with up to 13 integer digits and 2 fractional digits")
     private BigDecimal rate;
 
-    @NotBlank
     @Trimmed
     private String description;
 

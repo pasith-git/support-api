@@ -283,7 +283,7 @@ public class UserService {
 
         Long activeId = null;
 
-        String sql = String.format("{CALL update_user(%s)}", IntStream.range(0, 16)
+        String sql = String.format("{CALL update_user(%s)}", IntStream.range(0, 18)
                 .mapToObj(i -> "?").collect(Collectors.joining(",")));
         try (CallableStatement cs = connection.prepareCall(sql)) {
             connection.setAutoCommit(false);

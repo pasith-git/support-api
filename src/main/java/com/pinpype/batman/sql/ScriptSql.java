@@ -271,6 +271,7 @@ public class ScriptSql {
                         "    id BIGINT PRIMARY KEY AUTO_INCREMENT,\n" + //
                         "    order_ref VARCHAR(255) NOT NULL UNIQUE,\n" + //
                         "    total_price DECIMAL(15,2) NOT NULL,\n" + //
+                        "    total_price_with_vat DECIMAL(15,2),\n" + //
                         "    description TEXT,\n" + //
                         "    status ENUM('PENDING', 'SUCCESS', 'FAILED', 'DEFERRED') NOT NULL,\n" + //
                         "    payment_type ENUM('CASH', 'CREDIT_CARD', 'BANK_TRANSFER'),\n" + //

@@ -26,8 +26,8 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.pinpype.batman.aspect.WithAuthentication;
 import com.pinpype.batman.builders.ResponseBuilder;
 import com.pinpype.batman.connectors.HikariConnector;
-import com.pinpype.batman.dto.CreateTypeDto;
-import com.pinpype.batman.dto.UpdateTypeDto;
+import com.pinpype.batman.dto.CreateVatDto;
+import com.pinpype.batman.dto.UpdateVatDto;
 import com.pinpype.batman.helpers.MessageHelper;
 import com.pinpype.batman.helpers.query.DataFilter;
 import com.pinpype.batman.helpers.query.DataFormatTypeFilter;
@@ -242,11 +242,10 @@ public class VatController {
 
     }
 
-    @PostMapping("/{activeSubscriptionTrackingId}")
+    @PostMapping
     @WithAuthentication
     public ResponseEntity<Map<String, Object>> createOne(HttpServletRequest request, HttpServletResponse response,
-            @PathVariable Long activeSubscriptionTrackingId,
-            @Valid @RequestBody CreateTypeDto createDto) throws Exception {
+            @Valid @RequestBody CreateVatDto createDto) throws Exception {
 
         Session draftSession = request.getAttribute("activeSession") != null
                 ? Optional.of((Session) request.getAttribute("activeSession")).get()
@@ -300,11 +299,10 @@ public class VatController {
 
     }
 
-    @PutMapping("/{id}/{activeSubscriptionTrackingId}")
+    @PutMapping("/{id}")
     @WithAuthentication
     public ResponseEntity<Map<String, Object>> updateOne(HttpServletRequest request, @PathVariable Long id,
-            @PathVariable Long activeSubscriptionTrackingId,
-            @RequestBody UpdateTypeDto updateDto) throws Exception {
+            @RequestBody UpdateVatDto updateDto) throws Exception {
 
         Session draftSession = request.getAttribute("activeSession") != null
                 ? Optional.of((Session) request.getAttribute("activeSession")).get()

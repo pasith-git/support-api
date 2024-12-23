@@ -74,6 +74,7 @@ public class ModelField {
         public static final String[] orderFields = { "id", "order_ref", "total_price", "description", "status",
                         "payment_type",
                         "received_amount", "operated_at", "operated_id", "is_deleted", "operated_id", "customer_id",
+                        "total_price_with_vat",
                         "vat_id", "created_at",
                         "updated_at" };
 
