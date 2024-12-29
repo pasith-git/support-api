@@ -34,6 +34,7 @@ import com.pinpype.batman.aspect.WithAuthentication;
 import com.pinpype.batman.builders.ResponseBuilder;
 import com.pinpype.batman.configs.AppPropertiesConfig;
 import com.pinpype.batman.connectors.HikariConnector;
+import com.pinpype.batman.dto.UpdateShopDto;
 import com.pinpype.batman.dto.UpdateUserDto;
 import com.pinpype.batman.exceptions.HttpException;
 import com.pinpype.batman.helpers.FileHelper;
@@ -44,7 +45,12 @@ import com.pinpype.batman.helpers.query.DataFormatTypeFilter;
 import com.pinpype.batman.helpers.query.DataOperatorTypeFilter;
 import com.pinpype.batman.helpers.query.DataTypeFilter;
 import com.pinpype.batman.models.Session;
+import com.pinpype.batman.models.Shop;
 import com.pinpype.batman.models.User;
+import com.pinpype.batman.models.projectors.CheckPointProjector;
+import com.pinpype.batman.models.projectors.ShopProjector;
+import com.pinpype.batman.models.projectors.SubscriptionTrackingProjector;
+import com.pinpype.batman.services.ShopService;
 import com.pinpype.batman.services.UserService;
 import com.zaxxer.hikari.HikariDataSource;
 
@@ -73,6 +79,9 @@ public class ImageController {
     private UserService userService;
 
     @Autowired
+    private ShopService shopService;
+
+    @Autowired
     private ObjectMapper objectMapper;
 
     @GetMapping("/{prefixPath}")
@@ -99,16 +108,21 @@ public class ImageController {
         }
     }
 
-    @PostMapping("/{id}/{type}")
+    @PostMapping("/{id}/{type}/{activeSubscriptionTrackingId}")
     @WithAuthentication
     public ResponseEntity<Map<String, Object>> uploadImage(HttpServletRequest request,
+            @PathVariable Long activeSubscriptionTrackingId,
             @PathVariable("id") Long id, @PathVariable("type") String type,
             @RequestParam("image") MultipartFile file)
             throws Exception {
 
-        Session activeSession = request.getAttribute("activeSession") != null
+        Session draftSession = request.getAttribute("activeSession") != null
                 ? Optional.of((Session) request.getAttribute("activeSession")).get()
                 : new Session();
+
+        CheckPointProjector activeSession = objectMapper.convertValue(draftSession,
+                new TypeReference<CheckPointProjector>() {
+                });
 
         imageHelper.setFilename(fileHelper.generateFileName());
         if (!imageHelper.allowType(file.getContentType(), ALLOWED_LIST)) {
@@ -125,6 +139,52 @@ public class ImageController {
             connection = dataSource.getConnection();
 
             switch (type) {
+                case "shop-logo-image": {
+                    if (!activeSession.getIsSuperadmin()) {
+                        SubscriptionTrackingProjector activeSubscriptionTracking = activeSession
+                                .getIsActiveSubscriptionTracking(activeSubscriptionTrackingId);
+
+                        Optional<ShopProjector> activeShopOptional = activeSubscriptionTracking.getShops().stream()
+                                .filter(v -> v.getId().equals(id)).findFirst();
+
+                        if (!activeShopOptional.isPresent()) {
+                            throw new HttpException("Shop doesn't exist", HttpStatus.NOT_FOUND);
+                        }
+                    }
+
+                    String prefixPath = "shop-logo-images/";
+                    String resultUploadPath = appProperties.getUploadImagePath() + prefixPath;
+
+                    List<DataFilter> dataFilters = new ArrayList<>();
+                    dataFilters.add(new DataFilter("fei", "s.id",
+                            DataTypeFilter.FILTER,
+                            DataOperatorTypeFilter.EQUAL,
+                            DataFormatTypeFilter.STRING, Optional.of(id)));
+
+                    List<Map<String, Object>> activeShops = this.shopService.getAll(connection, dataFilters,
+                            Optional.of(List.of()), Optional.of(List.of()));
+
+                    if (activeShops.size() == 0) {
+                        throw new HttpException(MessageHelper.NOT_FOUND, HttpStatus.NOT_FOUND);
+                    }
+
+                    Shop activeUser = objectMapper.convertValue(activeShops.get(0), new TypeReference<Shop>() {
+                    });
+
+                    String profileImagePath = activeUser.getLogoImagePath();
+                    if (profileImagePath != null) {
+                        new File(resultUploadPath + "original_" + profileImagePath).delete();
+                        new File(resultUploadPath + "compressed_" + profileImagePath).delete();
+                    }
+
+                    String uploadedPath = imageHelper.compressAndUploadImage(file, file.getOriginalFilename(),
+                            resultUploadPath, 0.7f);
+                    imageHelper.saveOriginalImage(file, file.getOriginalFilename(), resultUploadPath);
+                    UpdateShopDto updateShopDto = new UpdateShopDto();
+                    updateShopDto.setLogoImagePath(uploadedPath);
+                    this.shopService.updateOne(connection, activeUser.getId(), updateShopDto);
+                }
+                    break;
                 case "user-profile-image": {
 
                     if (activeSession.getUserId() != id) {
@@ -201,14 +261,19 @@ public class ImageController {
 
     }
 
-    @DeleteMapping("/{id}/{type}")
+    @DeleteMapping("/{id}/{type}/{activeSubscriptionTrackingId}")
     @WithAuthentication
     public ResponseEntity<Map<String, Object>> deleteImage(HttpServletRequest request,
+            @PathVariable Long activeSubscriptionTrackingId,
             @PathVariable("id") Long id, @PathVariable("type") String type) throws Exception {
 
-        Session activeSession = request.getAttribute("activeSession") != null
+        Session draftSession = request.getAttribute("activeSession") != null
                 ? Optional.of((Session) request.getAttribute("activeSession")).get()
                 : new Session();
+
+        CheckPointProjector activeSession = objectMapper.convertValue(draftSession,
+                new TypeReference<CheckPointProjector>() {
+                });
 
         HikariDataSource dataSource = hikariConnector.connect();
         Connection connection = null;
@@ -216,6 +281,46 @@ public class ImageController {
             connection = dataSource.getConnection();
 
             switch (type) {
+                case "shop-logo-image": {
+                    if (!activeSession.getIsSuperadmin()) {
+                        SubscriptionTrackingProjector activeSubscriptionTracking = activeSession
+                                .getIsActiveSubscriptionTracking(activeSubscriptionTrackingId);
+
+                        Optional<ShopProjector> activeShopOptional = activeSubscriptionTracking.getShops().stream()
+                                .filter(v -> v.getId().equals(id)).findFirst();
+
+                        if (!activeShopOptional.isPresent()) {
+                            throw new HttpException("Shop doesn't exist", HttpStatus.NOT_FOUND);
+                        }
+                    }
+                    String prefixPath = "shop-logo-images/";
+                    String resultUploadPath = appProperties.getUploadImagePath() + prefixPath;
+
+                    List<DataFilter> dataFilters = new ArrayList<>();
+                    dataFilters.add(new DataFilter("fei", "s.id",
+                            DataTypeFilter.FILTER,
+                            DataOperatorTypeFilter.EQUAL,
+                            DataFormatTypeFilter.STRING, Optional.of(id)));
+
+                    List<Map<String, Object>> activeShops = this.shopService.getAll(connection, dataFilters,
+                            Optional.of(List.of()), Optional.of(List.of()));
+
+                    if (activeShops.size() == 0) {
+                        throw new HttpException(MessageHelper.NOT_FOUND, HttpStatus.NOT_FOUND);
+                    }
+                    Shop activeShop = objectMapper.convertValue(activeShops.get(0), new TypeReference<Shop>() {
+                    });
+
+                    String imagePath = activeShop.getLogoImagePath();
+                    new File(resultUploadPath + "original_" + imagePath).delete();
+                    new File(resultUploadPath + "compressed_" + imagePath).delete();
+                    if (imagePath != null) {
+                        UpdateShopDto updateShopDto = new UpdateShopDto();
+                        updateShopDto.setClearLogoImagePath(true);
+                        this.shopService.updateOne(connection, activeShop.getId(), updateShopDto);
+                    }
+                }
+                    break;
                 case "user-profile-image": {
 
                     if (activeSession.getUserId() != id) {

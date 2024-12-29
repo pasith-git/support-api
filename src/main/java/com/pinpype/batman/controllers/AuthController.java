@@ -98,7 +98,7 @@ public class AuthController {
             return ResponseEntity.status(HttpStatus.OK).body(new ResponseBuilder()
                     .setMethod(request.getMethod())
                     .setPath(request.getRequestURI())
-                    .setData(draftSession)
+                    .setData(activeSession)
                     .setStatus(HttpStatus.OK)
                     .getResponse());
         } catch (Exception e) {

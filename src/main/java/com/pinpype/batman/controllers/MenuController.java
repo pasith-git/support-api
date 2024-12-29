@@ -312,6 +312,8 @@ public class MenuController {
             connection = dataSource.getConnection();
             Map<String, Object> createdMenu = this.menuService.createOne(connection, createDto);
 
+            connection.commit();
+
             return ResponseEntity.status(HttpStatus.OK).body(new ResponseBuilder()
                     .setTimestamp()
                     .setMethod(request.getMethod())
@@ -366,6 +368,9 @@ public class MenuController {
         try {
             connection = dataSource.getConnection();
             Map<String, Object> menu = menuService.updateOne(connection, id, updateDto);
+
+            connection.commit();
+
             return ResponseEntity.status(HttpStatus.OK).body(new ResponseBuilder()
                     .setMethod(request.getMethod())
                     .setPath(request.getRequestURI())

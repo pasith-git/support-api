@@ -48,7 +48,7 @@ public class ModelField {
                         "created_at",
                         "updated_at" };
 
-        public static final String[] menuFields = { "id", "title", "url",
+        public static final String[] menuFields = { "id", "title", "url", "order_number", "parent_id",
                         "icon",
                         "role_id", "created_at",
                         "updated_at" };

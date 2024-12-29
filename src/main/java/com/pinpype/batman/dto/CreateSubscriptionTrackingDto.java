@@ -35,7 +35,7 @@ public class CreateSubscriptionTrackingDto {
     private BigDecimal amountPaid = new BigDecimal("0.00");
 
     @ValidEnum(enumClass = SubscriptionTrackingStatus.class)
-    private SubscriptionTrackingStatus status;
+    private String status;
 
     /*
      * @ValidDateFormat(format = DateHelper.DATE_TIME)

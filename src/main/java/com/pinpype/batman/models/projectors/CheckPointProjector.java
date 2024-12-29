@@ -1,6 +1,7 @@
 package com.pinpype.batman.models.projectors;
 
 import java.time.LocalDateTime;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -12,6 +13,7 @@ import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.pinpype.batman.exceptions.HttpException;
 import com.pinpype.batman.models.RoleAccessor;
+import com.pinpype.batman.models.SubscriptionTracking;
 import com.pinpype.batman.models.SubscriptionTrackingStatus;
 
 import lombok.AllArgsConstructor;
@@ -36,12 +38,20 @@ public class CheckPointProjector {
         return this.user;
     }
 
+    public Boolean getIsActive() {
+        return this.user.getIsActive();
+    }
+
     public Long getId() {
         return this.user.getId();
     }
 
     public String getUsername() {
         return this.user.getUsername();
+    }
+
+    public Set<SubscriptionTrackingProjector> getSubscriptionTrackings(){
+        return this.getUser().getSubscriptionTrackings();
     }
 
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
@@ -76,7 +86,7 @@ public class CheckPointProjector {
                     .getSubscriptionTrackings().stream().filter(v -> v.getId().equals(activeSubscriptionTrackingId))
                     .findFirst();
 
-            if(!activeSubscriptionTrackingOptional.isPresent()){
+            if (!activeSubscriptionTrackingOptional.isPresent()) {
                 throw new HttpException("Payment required", HttpStatus.PAYMENT_REQUIRED);
             }
 

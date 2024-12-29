@@ -1,11 +1,15 @@
 package com.pinpype.batman.controllers;
 
+import java.io.File;
 import java.sql.Connection;
 import java.sql.SQLException;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -25,6 +29,7 @@ import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.pinpype.batman.aspect.WithAuthentication;
 import com.pinpype.batman.builders.ResponseBuilder;
+import com.pinpype.batman.configs.AppPropertiesConfig;
 import com.pinpype.batman.connectors.HikariConnector;
 import com.pinpype.batman.dto.CreateShopDto;
 import com.pinpype.batman.dto.UpdateShopDto;
@@ -38,6 +43,7 @@ import com.pinpype.batman.helpers.query.DataTypeFilter;
 import com.pinpype.batman.helpers.query.SeperatorFilter;
 import com.pinpype.batman.models.RoleAccessor;
 import com.pinpype.batman.models.Session;
+import com.pinpype.batman.models.Shop;
 import com.pinpype.batman.models.projectors.CheckPointProjector;
 import com.pinpype.batman.models.projectors.ShopProjector;
 import com.pinpype.batman.models.projectors.SubscriptionTrackingProjector;
@@ -66,11 +72,15 @@ public class ShopController {
     @Autowired
     private SubscriptionTrackingService subscriptionTrackingService;
 
-    @GetMapping("/{activeSubscriptionTrackingId}")
+    @Autowired
+    private AppPropertiesConfig appProperties;
+
+    @GetMapping
     @WithAuthentication
     public ResponseEntity<Map<String, Object>> getAll(HttpServletRequest request, HttpServletResponse response,
-            @PathVariable Long activeSubscriptionTrackingId,
+            @RequestParam(name = "filter_equal_by_subscription_tracking_id", required = false) Optional<String> filterEqualBySubscriptionTrackingId,
             @RequestParam(name = "filter_global", required = false) Optional<String> filterGlobal,
+            @RequestParam(name = "filter_equal_by_is_active", required = false) Optional<String> filterEqualByIsActive,
             @RequestParam(name = "filter_like_by_name", required = false) Optional<String> filterLikeByName,
             @RequestParam(name = "filter_like_by_description", required = false) Optional<String> filterLikeByDescription,
             @RequestParam(name = "filter_like_by_address", required = false) Optional<String> filterLikeByAddress,
@@ -108,11 +118,24 @@ public class ShopController {
         List<DataFilter> dataFilters = new ArrayList<DataFilter>();
 
         if (!activeSession.getIsSuperadmin()) {
-            SubscriptionTrackingProjector activeSubscriptionTracking = activeSession
-                    .getIsActiveSubscriptionTracking(activeSubscriptionTrackingId);
+            dataFilters.add(new DataFilter("feia", "s.is_active", DataTypeFilter.FILTER,
+                    DataOperatorTypeFilter.EQUAL,
+                    DataFormatTypeFilter.BOOLEAN, Optional.of(true)));
+        }
+
+        if (filterEqualBySubscriptionTrackingId.isPresent()) {
             dataFilters.add(new DataFilter("festi", "s.subscription_tracking_id", DataTypeFilter.FILTER,
                     DataOperatorTypeFilter.EQUAL,
-                    DataFormatTypeFilter.STRING, Optional.of(activeSubscriptionTracking.getId())));
+                    DataFormatTypeFilter.STRING, filterEqualBySubscriptionTrackingId));
+            try {
+                if (!activeSession.getIsSuperadmin()) {
+                    activeSession
+                            .getIsActiveSubscriptionTracking(Long.parseLong(filterEqualBySubscriptionTrackingId.get()));
+                }
+            } catch (Exception e) {
+                throw new HttpException("Subscription tracking id is invalid number format", HttpStatus.BAD_REQUEST);
+            }
+
         }
 
         if (filterGlobal.isPresent()) {
@@ -295,10 +318,14 @@ public class ShopController {
         Connection connection = null;
         try {
             connection = dataSource.getConnection();
-            List<Map<String, Object>> data = this.shopService.getAll(connection, dataFilters, includeFields,
-                    excludeFields);
+            List<Map<String, Object>> data = new ArrayList<>();
+            Long totalCount = 0L;
 
-            Long totalCount = shopService.getCount(connection, dataFilters);
+            if (filterEqualBySubscriptionTrackingId.isPresent() || activeSession.getIsSuperadmin()) {
+                data = this.shopService.getAll(connection, dataFilters, includeFields,
+                        excludeFields);
+                totalCount = shopService.getCount(connection, dataFilters);
+            }
 
             response.addHeader("X-total-length", totalCount.toString());
 
@@ -474,6 +501,95 @@ public class ShopController {
 
     }
 
+    @DeleteMapping("/{activeSubscriptionTrackingId}")
+    @WithAuthentication
+    public ResponseEntity<Map<String, Object>> deleteMany(HttpServletRequest request,
+            @PathVariable Long activeSubscriptionTrackingId,
+            @RequestParam(name = "id", required = true) List<Long> ids) throws Exception {
+
+        Session draftSession = request.getAttribute("activeSession") != null
+                ? Optional.of((Session) request.getAttribute("activeSession")).get()
+                : new Session();
+
+        CheckPointProjector activeSession = objectMapper.convertValue(draftSession,
+                new TypeReference<CheckPointProjector>() {
+                });
+
+        if (!activeSession.getIsSuperadmin()) {
+            activeSession.getIsActiveShops(activeSubscriptionTrackingId, new HashSet<>(ids));
+        }
+
+        HikariDataSource dataSource = hikariConnector.connect();
+        Connection connection = null;
+        try {
+            connection = dataSource.getConnection();
+            shopService.deleteMany(connection, ids);
+
+            String prefixPath = "shop-logo-images/";
+            String resultUploadPath = appProperties.getUploadImagePath() + prefixPath;
+
+            List<DataFilter> dataFilters = new ArrayList<>();
+            dataFilters.add(new DataFilter("fei", "s.id", DataTypeFilter.FILTER,
+                    DataOperatorTypeFilter.ANY,
+                    DataFormatTypeFilter.STRING,
+                    Optional.of(String.format(" sh.id IN (%s) ",
+                            ids.stream()
+                                    .map(v -> String.valueOf(v))
+                                    .collect(Collectors.joining(", "))))));
+
+            List<Map<String, Object>> baseActiveShops = this.shopService.getAll(connection, dataFilters,
+                    Optional.of(List.of()), Optional.of(List.of()));
+
+            if (baseActiveShops.size() == 0) {
+                throw new HttpException(MessageHelper.NOT_FOUND, HttpStatus.NOT_FOUND);
+            }
+            Set<Shop> activeShops = objectMapper.convertValue(baseActiveShops, new TypeReference<Set<Shop>>() {
+            });
+
+            for (Shop activeShop : activeShops) {
+                String imagePath = activeShop.getLogoImagePath();
+                new File(resultUploadPath + "original_" + imagePath).delete();
+                new File(resultUploadPath + "compressed_" + imagePath).delete();
+                if (imagePath != null) {
+                    UpdateShopDto updateShopDto = new UpdateShopDto();
+                    updateShopDto.setClearLogoImagePath(true);
+                    this.shopService.updateOne(connection, activeShop.getId(), updateShopDto);
+                }
+            }
+
+            connection.commit();
+
+            return ResponseEntity.status(HttpStatus.OK).body(new ResponseBuilder()
+                    .setMethod(request.getMethod())
+                    .setPath(request.getRequestURI())
+                    .setStatus(HttpStatus.OK)
+                    .setMessage(MessageHelper.DELETED_SUCCESSFULLY)
+                    .getResponse());
+
+        } catch (Exception e) {
+            if (connection != null) {
+                try {
+                    connection.rollback();
+                    throw e;
+                } catch (SQLException rollbackEx) {
+                    rollbackEx.printStackTrace();
+                    throw e;
+                }
+            }
+            e.printStackTrace();
+            throw e;
+        } finally {
+            if (connection != null) {
+                try {
+                    connection.close();
+                } catch (SQLException closeEx) {
+                    closeEx.printStackTrace();
+                }
+            }
+        }
+
+    }
+
     @DeleteMapping("/forever")
     @WithAuthentication(roles = { RoleAccessor.SUPERADMIN })
     public ResponseEntity<Map<String, Object>> deleteManyForever(HttpServletRequest request,
@@ -483,6 +599,7 @@ public class ShopController {
         try {
             connection = dataSource.getConnection();
             shopService.deleteManyForever(connection, ids);
+            connection.commit();
 
             return ResponseEntity.status(HttpStatus.OK).body(new ResponseBuilder()
                     .setMethod(request.getMethod())

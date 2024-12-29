@@ -261,7 +261,7 @@ public class ShopService {
 
     public void deleteMany(Connection connection, List<Long> inputIds) throws Exception {
 
-        String sql = "UPDATE shops SET is_deleted = ? WHERE id = ?";
+        String sql = "UPDATE shops SET is_active = ? WHERE id = ?";
 
         try (PreparedStatement ps = connection.prepareStatement(sql)) {
 

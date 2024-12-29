@@ -105,12 +105,24 @@ public class SessionService {
                 + new QueryStringBuilder().setPrefix("sh").setColumn(shopFields).getQueryJoinColumnSafetyAsJsonArray()
                 : "";
 
+        String[] subscriptionPaymentFields = ModelField.subscriptionPaymentFields;
+
+        Boolean subscriptionPaymentColumns = excludeFields.isPresent()
+                ? !excludeFields.get().contains("subscription_payment")
+                : includeFields.isPresent() ? includeFields.get().contains("subscription_payment") : true;
+
+        String querySubscriptionPaymentColumns = subscriptionPaymentColumns ? "'subscription_payment', "
+                + new QueryStringBuilder().setPrefix("spm2").setColumn(subscriptionPaymentFields)
+                        .getQueryJoinColumnSafetyAsJson()
+                : "";
+
         QueryStringBuilder querySubscriptionTrackingColumnsStringBuilder = new QueryStringBuilder()
                 .setPrefix("st2")
                 .setColumn(subscriptionTrackingFields);
 
         String resultSubscriptionTrackingColumns = String.join(", ",
-                List.of(querySubscriptionTrackingColumnsStringBuilder.getQueryColumns(), queryShopColumns)
+                List.of(querySubscriptionTrackingColumnsStringBuilder.getQueryColumns(), queryShopColumns,
+                        querySubscriptionPaymentColumns)
                         .stream()
                         .filter(value -> !value.isEmpty()).collect(Collectors.toList()));
 
@@ -121,6 +133,7 @@ public class SessionService {
                         "JSON_ARRAYAGG(JSON_OBJECT(%s))",
                         resultSubscriptionTrackingColumns))
                 .join("LEFT JOIN shops sh2 ON sh2.subscription_tracking_id = st2.id")
+                .join("LEFT JOIN subscription_payments spm2 ON spm2.id = st2.subscription_payment_id")
                 .where("st2.id = st.id")
                 .from("subscription_trackings st2");
 
@@ -159,6 +172,7 @@ public class SessionService {
                 .join("LEFT JOIN roles r ON ur.role_id = r.id")
                 .join("LEFT JOIN subscription_trackings st ON st.user_id = u.id")
                 .join("LEFT JOIN shops sh ON sh.subscription_tracking_id = st.id")
+                .join("LEFT JOIN subscription_payments spm ON spm.id = st.subscription_payment_id")
                 .groupBy("s.id")
                 .from("sessions s");
 
@@ -203,13 +217,13 @@ public class SessionService {
 
         queryBuilder
                 .select(String.format(
-                        "COUNT(*)"))
+                        "COUNT(DISTINCT s.id)"))
                 .join("LEFT JOIN users u ON u.id = s.user_id")
                 .join("LEFT JOIN user_roles ur ON ur.user_id = u.id")
                 .join("LEFT JOIN roles r ON ur.role_id = r.id")
                 .join("LEFT JOIN subscription_trackings st ON st.user_id = u.id")
                 .join("LEFT JOIN shops sh ON sh.subscription_tracking_id = st.id")
-                .groupBy("s.id")
+                .join("LEFT JOIN subscription_payments spm ON spm.id = st.subscription_payment_id")
                 .from("sessions s");
 
         DataQueryFilter dataQueryFilter = new DataQueryFilter();

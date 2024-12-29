@@ -3,6 +3,7 @@ package com.pinpype.batman.controllers;
 import java.sql.Connection;
 import java.sql.SQLException;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -361,6 +362,60 @@ public class BrandController {
                     .setMessage(MessageHelper.UPDATED_SUCCESSFULLY)
                     .setData(updatedBrand)
                     .getResponse());
+        } catch (Exception e) {
+            if (connection != null) {
+                try {
+                    connection.rollback();
+                    throw e;
+                } catch (SQLException rollbackEx) {
+                    rollbackEx.printStackTrace();
+                    throw e;
+                }
+            }
+            e.printStackTrace();
+            throw e;
+        } finally {
+            if (connection != null) {
+                try {
+                    connection.close();
+                } catch (SQLException closeEx) {
+                    closeEx.printStackTrace();
+                }
+            }
+        }
+
+    }
+
+    @DeleteMapping("/forever/{activeSubscriptionTrackingId}")
+    @WithAuthentication(roles = { RoleAccessor.SUPERADMIN })
+    public ResponseEntity<Map<String, Object>> deleteMany(HttpServletRequest request,
+            @PathVariable Long activeSubscriptionTrackingId,
+            @RequestParam(name = "id", required = true) List<Long> ids) throws Exception {
+
+        Session draftSession = request.getAttribute("activeSession") != null
+                ? Optional.of((Session) request.getAttribute("activeSession")).get()
+                : new Session();
+
+        CheckPointProjector activeSession = objectMapper.convertValue(draftSession,
+                new TypeReference<CheckPointProjector>() {
+                });
+
+        if (!activeSession.getIsSuperadmin()) {
+            activeSession.getIsActiveShops(activeSubscriptionTrackingId, new HashSet<>(ids));
+        }
+
+        HikariDataSource dataSource = hikariConnector.connect();
+        Connection connection = null;
+        try {
+            connection = dataSource.getConnection();
+            brandService.deleteMany(connection, ids);
+            return ResponseEntity.status(HttpStatus.OK).body(new ResponseBuilder()
+                    .setMethod(request.getMethod())
+                    .setPath(request.getRequestURI())
+                    .setStatus(HttpStatus.OK)
+                    .setMessage(MessageHelper.DELETED_SUCCESSFULLY)
+                    .getResponse());
+
         } catch (Exception e) {
             if (connection != null) {
                 try {

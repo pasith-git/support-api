@@ -88,6 +88,7 @@ public class UserController {
         @GetMapping
         @WithAuthentication
         public ResponseEntity<Map<String, Object>> getAll(HttpServletRequest request, HttpServletResponse response,
+                        @RequestParam(name = "filter_equal_by_subscription_tracking_id", required = false) Optional<String> filterEqualBySubscriptionTrackingId,
                         @RequestParam(name = "filter_equal_by_id", required = false) Optional<String> filterEqualById,
                         @RequestParam(name = "filter_global", required = false) Optional<String> filterGlobal,
                         @RequestParam(name = "filter_like_by_username", required = false) Optional<String> filterLikeByUsername,
@@ -137,6 +138,12 @@ public class UserController {
                                         DataOperatorTypeFilter.LIKE,
                                         DataFormatTypeFilter.STRING, SeperatorFilter.OR, filterGlobal));
 
+                }
+
+                if (filterEqualBySubscriptionTrackingId.isPresent()) {
+                        dataFilters.add(new DataFilter("festid", "u.subscription_tracking_id", DataTypeFilter.FILTER,
+                                        DataOperatorTypeFilter.EQUAL,
+                                        DataFormatTypeFilter.STRING, filterEqualBySubscriptionTrackingId));
                 }
 
                 if (filterEqualById.isPresent()) {
@@ -236,6 +243,7 @@ public class UserController {
                 List<String> excludeFieldList = new ArrayList<>(List.of("password"));
 
                 if (!activeSession.getIsSuperadmin()) {
+
                         excludeFieldList.add("roles");
                         excludeFieldList.add("is_deleted");
                         excludeFieldList.add("is_active");
@@ -243,13 +251,17 @@ public class UserController {
 
                 try {
                         connection = dataSource.getConnection();
-                        List<Map<String, Object>> data = this.userService.getAll(connection, dataFilters, includeFields,
-                                        excludeFields.map(v -> {
-                                                v.addAll(excludeFieldList);
-                                                return v;
-                                        }).or(() -> Optional.of(excludeFieldList)));
+                        List<Map<String, Object>> data = new ArrayList<>();
+                        Long totalCount = 0L;
 
-                        Long totalCount = userService.getCount(connection, dataFilters);
+                        if (filterEqualBySubscriptionTrackingId.isPresent() || activeSession.getIsSuperadmin()) {
+                                data = this.userService.getAll(connection, dataFilters, includeFields,
+                                                excludeFields.map(v -> {
+                                                        v.addAll(excludeFieldList);
+                                                        return v;
+                                                }).or(() -> Optional.of(excludeFieldList)));
+                                totalCount = userService.getCount(connection, dataFilters);
+                        }
 
                         response.addHeader("X-total-length", totalCount.toString());
 

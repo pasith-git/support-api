@@ -54,6 +54,7 @@ public class SubscriptionPlanController {
         @GetMapping
         public ResponseEntity<Map<String, Object>> getAll(HttpServletRequest request, HttpServletResponse response,
                         @RequestParam(name = "filter_global", required = false) Optional<String> filterGlobal,
+                        @RequestParam(name = "filter_equal_by_id", required = false) Optional<String> filterEqualById,
                         @RequestParam(name = "filter_like_by_name", required = false) Optional<String> filterLikeByName,
                         @RequestParam(name = "filter_like_by_price", required = false) Optional<String> filterLikeByPrice,
                         @RequestParam(name = "filter_like_by_description", required = false) Optional<String> filterLikeByDescription,
@@ -104,6 +105,12 @@ public class SubscriptionPlanController {
                                         DataTypeFilter.FILTER,
                                         DataOperatorTypeFilter.LIKE,
                                         DataFormatTypeFilter.STRING, SeperatorFilter.OR, filterGlobal));
+                }
+
+                if (filterEqualById.isPresent()) {
+                        dataFilters.add(new DataFilter("febid", "sp.id", DataTypeFilter.FILTER,
+                                        DataOperatorTypeFilter.EQUAL,
+                                        DataFormatTypeFilter.STRING, filterEqualById));
                 }
 
                 if (filterLikeByName.isPresent()) {

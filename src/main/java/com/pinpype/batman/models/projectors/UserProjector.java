@@ -6,6 +6,7 @@ import java.util.Set;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.pinpype.batman.models.SubscriptionPayment;
 
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -22,6 +23,7 @@ import lombok.ToString;
 public class UserProjector {
     private Long id;
     private String username;
+    private Boolean isActive;
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private LocalDateTime lastLogin;
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
@@ -30,4 +32,5 @@ public class UserProjector {
     private LocalDateTime updatedAt;
     private Set<RoleProjector> roles = new LinkedHashSet<>();
     private Set<SubscriptionTrackingProjector> subscriptionTrackings = new LinkedHashSet<>();
+
 }

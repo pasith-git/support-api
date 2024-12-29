@@ -20,6 +20,7 @@ import lombok.ToString;
 @JsonIgnoreProperties(ignoreUnknown = true)
 public class MyWalletProjector {
     private Long id;
+    private String name;
     private BigDecimal amount;
     private Set<MyWalletTransactionProjector> histories = new LinkedHashSet<>();
 }

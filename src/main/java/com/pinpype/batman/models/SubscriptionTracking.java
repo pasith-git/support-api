@@ -32,6 +32,7 @@ public class SubscriptionTracking {
     private Integer currentUserCount;
 
     private Set<Shop> shops = new HashSet<>();
+    private SubscriptionPayment subscriptionPayment = new SubscriptionPayment();
 
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private LocalDateTime startDate;

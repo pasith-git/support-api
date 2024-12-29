@@ -18,4 +18,6 @@ public class SubscribePlanDto {
 
     @NotBlank
     private Long walletId;
+    
+    private String type;
 }

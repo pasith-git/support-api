@@ -23,6 +23,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.fasterxml.jackson.core.type.TypeReference;
@@ -40,6 +41,8 @@ import com.pinpype.batman.dto.CreateWalletDto;
 import com.pinpype.batman.dto.CreateWalletTransactionDto;
 import com.pinpype.batman.dto.SubscribePlanDto;
 import com.pinpype.batman.dto.UpdateProductStockDto;
+import com.pinpype.batman.dto.UpdateSubscriptionTrackingDto;
+import com.pinpype.batman.dto.UpdateUserDto;
 import com.pinpype.batman.dto.UpdateWalletDto;
 import com.pinpype.batman.exceptions.HttpException;
 import com.pinpype.batman.helpers.DateHelper;
@@ -63,7 +66,6 @@ import com.pinpype.batman.models.WalletProcessType;
 import com.pinpype.batman.models.projectors.CheckPointProjector;
 import com.pinpype.batman.models.projectors.MyPlanProjector;
 import com.pinpype.batman.models.projectors.MyWalletProjector;
-import com.pinpype.batman.models.projectors.MyWalletTransactionProjector;
 import com.pinpype.batman.services.OrderService;
 import com.pinpype.batman.services.ProductStockService;
 import com.pinpype.batman.services.SubscriptionPaymentService;
@@ -351,7 +353,9 @@ public class FeatureController {
         @GetMapping("/my-wallet")
         @WithAuthentication
         public ResponseEntity<Map<String, Object>> getMyWallet(HttpServletRequest request,
-                        HttpServletResponse response) throws Exception {
+                        HttpServletResponse response,
+                        @RequestParam(name = "filter_equal_by_name", required = true) Optional<String> filterEqualByName)
+                        throws Exception {
                 Session draftSession = request.getAttribute("activeSession") != null
                                 ? Optional.of((Session) request.getAttribute("activeSession")).get()
                                 : new Session();
@@ -370,6 +374,11 @@ public class FeatureController {
                         dataFilters.add(new DataFilter("feuid", "w.user_id", DataTypeFilter.FILTER,
                                         DataOperatorTypeFilter.EQUAL,
                                         DataFormatTypeFilter.STRING, Optional.of(activeSession.getUserId())));
+                        if (filterEqualByName.isPresent()) {
+                                dataFilters.add(new DataFilter("fen", "w.name", DataTypeFilter.FILTER,
+                                                DataOperatorTypeFilter.EQUAL,
+                                                DataFormatTypeFilter.STRING, filterEqualByName));
+                        }
 
                         List<Map<String, Object>> actionWallets = this.walletService.getAll(connection, dataFilters,
                                         Optional.of(List.of()),
@@ -379,29 +388,34 @@ public class FeatureController {
                                 throw new HttpException("You have to connect your wallet first", HttpStatus.NOT_FOUND);
                         }
 
-                        MyWalletProjector activeWallet = objectMapper.convertValue(actionWallets.get(0),
-                                        new TypeReference<MyWalletProjector>() {
+                        Set<MyWalletProjector> activeWallet = objectMapper.convertValue(actionWallets,
+                                        new TypeReference<Set<MyWalletProjector>>() {
 
                                         });
 
-                        List<DataFilter> walletTransactionDataFilters = new ArrayList<>();
-
-                        walletTransactionDataFilters.add(new DataFilter("fewid", "wt.wallet_id", DataTypeFilter.FILTER,
-                                        DataOperatorTypeFilter.EQUAL,
-                                        DataFormatTypeFilter.STRING, Optional.of(activeWallet.getId())));
-
-                        List<Map<String, Object>> baseActionWalletTransactions = this.walletTransactionService.getAll(
-                                        connection,
-                                        walletTransactionDataFilters,
-                                        Optional.of(List.of()),
-                                        Optional.of(List.of()));
-
-                        Set<MyWalletTransactionProjector> activeWalletTransactions = objectMapper.convertValue(
-                                        baseActionWalletTransactions,
-                                        new TypeReference<Set<MyWalletTransactionProjector>>() {
-                                        });
-
-                        activeWallet.setHistories(activeWalletTransactions);
+                        /*
+                         * List<DataFilter> walletTransactionDataFilters = new ArrayList<>();
+                         * 
+                         * walletTransactionDataFilters.add(new DataFilter("fewid", "wt.wallet_id",
+                         * DataTypeFilter.FILTER,
+                         * DataOperatorTypeFilter.EQUAL,
+                         * DataFormatTypeFilter.STRING, Optional.of(activeWallet.getId())));
+                         * 
+                         * List<Map<String, Object>> baseActionWalletTransactions =
+                         * this.walletTransactionService.getAll(
+                         * connection,
+                         * walletTransactionDataFilters,
+                         * Optional.of(List.of()),
+                         * Optional.of(List.of()));
+                         * 
+                         * Set<MyWalletTransactionProjector> activeWalletTransactions =
+                         * objectMapper.convertValue(
+                         * baseActionWalletTransactions,
+                         * new TypeReference<Set<MyWalletTransactionProjector>>() {
+                         * });
+                         * 
+                         * activeWallet.setHistories(activeWalletTransactions);
+                         */
 
                         return ResponseEntity.status(HttpStatus.OK).body(new ResponseBuilder()
                                         .setTimestamp()
@@ -503,11 +517,15 @@ public class FeatureController {
         @PostMapping("/subscribe-plan")
         @WithAuthentication
         public ResponseEntity<Map<String, Object>> subscribePlan(HttpServletRequest request,
-                        @RequestBody SubscribePlanDto subscribePlanDto) throws Exception {
+                        @RequestBody SubscribePlanDto inputDto) throws Exception {
 
-                Session activeSession = request.getAttribute("activeSession") != null
+                Session draftSession = request.getAttribute("activeSession") != null
                                 ? Optional.of((Session) request.getAttribute("activeSession")).get()
                                 : new Session();
+
+                CheckPointProjector activeSession = objectMapper.convertValue(draftSession,
+                                new TypeReference<CheckPointProjector>() {
+                                });
 
                 HikariDataSource dataSource = hikariConnector.connect();
                 Connection connection = null;
@@ -517,10 +535,10 @@ public class FeatureController {
 
                         List<DataFilter> walletDataQueryFilters = new ArrayList<>();
 
-                        walletDataQueryFilters.add(new DataFilter("fei", "u.id",
+                        walletDataQueryFilters.add(new DataFilter("fei", "w.id",
                                         DataTypeFilter.FILTER,
                                         DataOperatorTypeFilter.EQUAL,
-                                        DataFormatTypeFilter.STRING, Optional.of(subscribePlanDto.getWalletId())));
+                                        DataFormatTypeFilter.STRING, Optional.of(inputDto.getWalletId())));
 
                         List<Map<String, Object>> activeWallets = this.walletService.getAll(connection,
                                         walletDataQueryFilters,
@@ -538,37 +556,16 @@ public class FeatureController {
                                 throw new HttpException("Wallet is unactivated", HttpStatus.BAD_REQUEST);
                         }
 
-                        List<DataFilter> subscriptionTrackingDataQueryFilters = new ArrayList<>();
-
-                        subscriptionTrackingDataQueryFilters.add(new DataFilter("fei", "st.id",
-                                        DataTypeFilter.FILTER,
-                                        DataOperatorTypeFilter.EQUAL,
-                                        DataFormatTypeFilter.STRING, Optional.of(subscribePlanDto.getWalletId())));
-
-                        List<Map<String, Object>> activeSubscriptionTrackings = this.subscriptionTrackingService.getAll(
-                                        connection,
-                                        subscriptionTrackingDataQueryFilters,
-                                        Optional.of(List.of()), Optional.of(List.of()));
-
-                        if (activeSubscriptionTrackings.size() > 0) {
-                                throw new HttpException("User is already subscribed", HttpStatus.BAD_REQUEST);
-                        }
-
-                        SubscriptionTracking activeSubscriptionTracking = objectMapper.convertValue(
-                                        activeSubscriptionTrackings.get(0),
-                                        new TypeReference<SubscriptionTracking>() {
-                                        });
-
                         List<DataFilter> subscriptionPlanDataQueryFilters = new ArrayList<>();
 
-                        subscriptionPlanDataQueryFilters.add(new DataFilter("fei", "st.id",
+                        subscriptionPlanDataQueryFilters.add(new DataFilter("fei", "sp.id",
                                         DataTypeFilter.FILTER,
                                         DataOperatorTypeFilter.EQUAL,
-                                        DataFormatTypeFilter.STRING, Optional.of(subscribePlanDto.getPlanId())));
+                                        DataFormatTypeFilter.STRING, Optional.of(inputDto.getPlanId())));
 
                         List<Map<String, Object>> activeSubscriptionPlans = this.subscriptionPlanService.getAll(
                                         connection,
-                                        subscriptionTrackingDataQueryFilters,
+                                        subscriptionPlanDataQueryFilters,
                                         Optional.of(List.of()), Optional.of(List.of()));
 
                         if (activeSubscriptionPlans.size() == 0) {
@@ -587,9 +584,10 @@ public class FeatureController {
 
                         CreateSubscriptionPaymentDto createSubscriptionPaymentDto = new CreateSubscriptionPaymentDto();
 
-                        createSubscriptionPaymentDto.setSubscriptionPlanId(subscribePlanDto.getPlanId());
+                        createSubscriptionPaymentDto.setSubscriptionPlanId(inputDto.getPlanId());
                         createSubscriptionPaymentDto.setAmountPaid(activeSubscriptionPlan.getPrice());
-                        createSubscriptionPaymentDto.setDescription("Paid a plan");
+                        createSubscriptionPaymentDto
+                                        .setDescription(String.format("%s||%s", "Paid a plan", inputDto.getType()));
                         createSubscriptionPaymentDto.setStatus(SubscriptionPaymentStatus.NORMAL);
                         createSubscriptionPaymentDto.setUserId(activeSession.getUserId());
 
@@ -600,25 +598,132 @@ public class FeatureController {
                                         baseActiveSubscriptionPayment, new TypeReference<SubscriptionPayment>() {
                                         });
 
-                        CreateSubscriptionTrackingDto createSubscriptionTrackingDto = new CreateSubscriptionTrackingDto();
+                        switch (inputDto.getType()) {
+                                case "new": {
+                                        if (draftSession.getUser().getSubscriptionTrackings().size() > 0) {
+                                                throw new HttpException(
+                                                                "Unable to obtain a new one. Contact the administrator for more details",
+                                                                HttpStatus.NOT_FOUND);
+                                        }
 
-                        createSubscriptionTrackingDto.setUserId(activeSession.getUserId());
-                        createSubscriptionTrackingDto.setSubscriptionPaymentId(activeSubscriptionPayment.getId());
-                        createSubscriptionTrackingDto.setAmountPaid(activeSubscriptionPlan.getPrice());
-                        createSubscriptionPaymentDto.setDescription("Paid a plan");
-                        createSubscriptionTrackingDto.setStatus(SubscriptionTrackingStatus.ACTIVE);
-                        createSubscriptionTrackingDto.setStartDate(DateHelper
-                                        .convertLocalDateTimeToString(LocalDateTime.now(), DateHelper.DATE_TIME));
-                        createSubscriptionTrackingDto.setAutoRenew(false);
-                        createSubscriptionTrackingDto.setEndDate(
-                                        DateHelper
-                                                        .convertLocalDateTimeToString(
-                                                                        LocalDateTime.now().plusDays(
-                                                                                        activeSubscriptionPlan
-                                                                                                        .getDurationInDays()),
+                                        SubscriptionTracking activeSubscriptionTrackingForNew = objectMapper
+                                                        .convertValue(new ArrayList<>(draftSession.getUser()
+                                                                        .getSubscriptionTrackings()).get(0),
+                                                                        new TypeReference<SubscriptionTracking>() {
+                                                                        });
+                                        try {
+                                                activeSession.getIsActiveSubscriptionTracking(
+                                                                activeSubscriptionTrackingForNew.getId());
+                                                throw new HttpException(
+                                                                "Your current plan is still active and running. Contact the administrator for more details",
+                                                                HttpStatus.CONFLICT);
+                                        } catch (Exception e) {
+                                                ;
+                                        }
+
+                                        CreateSubscriptionTrackingDto createSubscriptionTrackingDto = new CreateSubscriptionTrackingDto();
+
+                                        createSubscriptionTrackingDto.setUserId(activeSession.getUserId());
+                                        createSubscriptionTrackingDto
+                                                        .setSubscriptionPaymentId(activeSubscriptionPayment.getId());
+                                        createSubscriptionTrackingDto.setAmountPaid(activeSubscriptionPlan.getPrice());
+                                        createSubscriptionPaymentDto.setDescription("Get a new plan");
+                                        createSubscriptionTrackingDto
+                                                        .setStatus(SubscriptionTrackingStatus.ACTIVE.toString());
+                                        createSubscriptionTrackingDto.setStartDate(DateHelper
+                                                        .convertLocalDateTimeToString(LocalDateTime.now(),
                                                                         DateHelper.DATE_TIME));
+                                        createSubscriptionTrackingDto.setAutoRenew(false);
+                                        createSubscriptionTrackingDto.setEndDate(
+                                                        DateHelper
+                                                                        .convertLocalDateTimeToString(
+                                                                                        LocalDateTime.now().plusDays(
+                                                                                                        activeSubscriptionPlan
+                                                                                                                        .getDurationInDays()),
+                                                                                        DateHelper.DATE_TIME));
 
-                        this.subscriptionTrackingService.createOne(connection, createSubscriptionTrackingDto);
+                                        Map<String, Object> baseCreatedSubscriptionTracking = this.subscriptionTrackingService
+                                                        .createOne(connection,
+                                                                        createSubscriptionTrackingDto);
+
+                                        SubscriptionTracking createdSubscriptionTracking = objectMapper
+                                                        .convertValue(baseCreatedSubscriptionTracking,
+                                                                        new TypeReference<SubscriptionTracking>() {
+                                                                        });
+
+                                        UpdateUserDto updateUserDto = new UpdateUserDto();
+                                        updateUserDto.setSubscriptionTrackingId(createdSubscriptionTracking.getId());
+                                        this.userService.updateOne(connection, activeSession.getUserId(),
+                                                        updateUserDto);
+
+                                }
+                                        break;
+
+                                case "renew": {
+                                        if (draftSession.getUser().getSubscriptionTrackings().size() == 0) {
+                                                throw new HttpException("No subscription found to renew",
+                                                                HttpStatus.NOT_FOUND);
+                                        }
+
+                                        SubscriptionTracking activeSubscriptionTrackingForRenewal = objectMapper
+                                                        .convertValue(new ArrayList<>(draftSession.getUser()
+                                                                        .getSubscriptionTrackings()).get(0),
+                                                                        new TypeReference<SubscriptionTracking>() {
+                                                                        });
+
+                                        if (activeSubscriptionTrackingForRenewal.getAmountPaid()
+                                                        .compareTo(activeSubscriptionPlan.getPrice()) == 1) {
+                                                throw new HttpException("Unable to downgrade a plan",
+                                                                HttpStatus.CONFLICT);
+                                        }
+
+                                        try {
+                                                activeSession.getIsActiveSubscriptionTracking(
+                                                                activeSubscriptionTrackingForRenewal.getId());
+                                                throw new HttpException(
+                                                                "Your current plan is still active and running. Contact the administrator for more details",
+                                                                HttpStatus.CONFLICT);
+                                        } catch (Exception e) {
+                                                ;
+                                        }
+
+                                        /*
+                                         * if
+                                         * (!activeSubscriptionPlan.getId().equals(activeSubscriptionTrackingForRenewal
+                                         * .getSubscriptionPayment().getSubscriptionPlanId())) {
+                                         * throw new HttpException(
+                                         * "Unable to renew. Contact the administrator for more details",
+                                         * HttpStatus.NOT_FOUND);
+                                         * }
+                                         */
+
+                                        UpdateSubscriptionTrackingDto updateSubscriptionTrackingDto = new UpdateSubscriptionTrackingDto();
+                                        updateSubscriptionTrackingDto.setAmountPaid(activeSubscriptionPlan.getPrice());
+                                        updateSubscriptionTrackingDto.setDescription("Renew a plan");
+                                        updateSubscriptionTrackingDto
+                                                        .setSubscriptionPaymentId(activeSubscriptionPayment.getId());
+                                        updateSubscriptionTrackingDto
+                                                        .setStatus(SubscriptionTrackingStatus.ACTIVE.toString());
+                                        updateSubscriptionTrackingDto.setStartDate(DateHelper
+                                                        .convertLocalDateTimeToString(LocalDateTime.now(),
+                                                                        DateHelper.DATE_TIME));
+                                        updateSubscriptionTrackingDto.setEndDate(
+                                                        DateHelper
+                                                                        .convertLocalDateTimeToString(
+                                                                                        LocalDateTime.now().plusDays(
+                                                                                                        activeSubscriptionPlan
+                                                                                                                        .getDurationInDays()),
+                                                                                        DateHelper.DATE_TIME));
+                                        this.subscriptionTrackingService.updateOne(connection,
+                                                        activeSubscriptionTrackingForRenewal.getId(),
+                                                        updateSubscriptionTrackingDto);
+
+                                }
+
+                                        break;
+                                default:
+                                        throw new HttpException("Wrong given type", HttpStatus.BAD_REQUEST);
+                        }
 
                         UpdateWalletDto updateWalletDto = new UpdateWalletDto();
                         updateWalletDto.setAction(WalletProcessType.DEDUCT.toString());
@@ -627,7 +732,7 @@ public class FeatureController {
                         this.walletService.updateOne(connection, activeWallet.getId(), updateWalletDto);
 
                         CreateWalletTransactionDto createWalletTransactionDto = new CreateWalletTransactionDto();
-                        createWalletTransactionDto.setWalletId(subscribePlanDto.getWalletId());
+                        createWalletTransactionDto.setWalletId(inputDto.getWalletId());
                         createWalletTransactionDto.setDescription("Paid a plan");
                         createWalletTransactionDto.setAmount(activeSubscriptionPlan.getPrice());
                         createWalletTransactionDto.setTransactionType(WalletProcessType.DEDUCT.toString());
