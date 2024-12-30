@@ -41,7 +41,7 @@ CREATE TABLE `brands` (
 LOCK TABLES `brands` WRITE;
 /*!40000 ALTER TABLE `brands` DISABLE KEYS */;
 INSERT INTO `brands` VALUES
-(1,'Adil',NULL,0,'2024-12-16 17:34:21','2024-12-16 17:34:21');
+(1,'Adil','test',0,'2024-12-16 17:34:21','2024-12-30 17:09:07');
 /*!40000 ALTER TABLE `brands` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -60,7 +60,7 @@ CREATE TABLE `categories` (
   `created_at` datetime NOT NULL,
   `updated_at` datetime NOT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=10 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=11 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -70,7 +70,8 @@ CREATE TABLE `categories` (
 LOCK TABLES `categories` WRITE;
 /*!40000 ALTER TABLE `categories` DISABLE KEYS */;
 INSERT INTO `categories` VALUES
-(5,'test',NULL,0,'2024-12-15 17:34:32','2024-12-15 17:34:32');
+(5,'test',NULL,0,'2024-12-15 17:34:32','2024-12-15 17:34:32'),
+(10,'Electronics',NULL,0,'2024-12-30 17:22:21','2024-12-30 17:22:21');
 /*!40000 ALTER TABLE `categories` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -163,7 +164,7 @@ CREATE TABLE `menus` (
   KEY `role_id` (`role_id`),
   CONSTRAINT `menus_ibfk_1` FOREIGN KEY (`parent_id`) REFERENCES `menus` (`id`) ON DELETE SET NULL,
   CONSTRAINT `menus_ibfk_2` FOREIGN KEY (`role_id`) REFERENCES `roles` (`id`) ON DELETE SET NULL
-) ENGINE=InnoDB AUTO_INCREMENT=30 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=43 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -173,22 +174,17 @@ CREATE TABLE `menus` (
 LOCK TABLES `menus` WRITE;
 /*!40000 ALTER TABLE `menus` DISABLE KEYS */;
 INSERT INTO `menus` VALUES
-(7,'ph:sidebar-fill',0,'menus','/management/menus',20,1,0,'2024-10-15 02:57:53','2024-10-30 12:13:57'),
-(8,'mingcute:department-line',0,'loan departments','/management/loan-departments',18,NULL,0,'2024-10-15 03:03:02','2024-10-21 03:34:16'),
-(9,'ph:currency-dollar-fill',0,'currencies','/management/currencies',20,1,0,'2024-10-15 03:04:53','2024-10-21 03:44:10'),
-(10,'ri:progress-6-fill',0,'loan progress types','/management/loan-progress-types',18,NULL,0,'2024-10-15 03:06:23','2024-10-21 03:34:16'),
-(11,'iconoir:privacy-policy',0,'loan types','/management/loan-types',18,3,0,'2024-10-15 03:08:32','2024-10-21 03:34:16'),
-(12,'mingcute:user-4-fill',79,'users','/management/users',NULL,NULL,0,'2024-10-15 03:13:33','2024-11-02 12:31:34'),
-(16,'solar:document-add-bold',0,'loans','/management/loans',NULL,1,0,'2024-10-18 02:24:09','2024-10-21 03:34:16'),
-(18,'ion:file-tray-stacked-sharp',89,'Loan parts',NULL,NULL,NULL,0,'2024-10-21 03:34:16','2024-10-29 14:48:21'),
-(20,'hugeicons:validation-approval',0,'Loan approvals','/management/loan-approvals',NULL,NULL,0,'2024-10-22 08:16:59','2024-10-22 08:17:22'),
-(22,'mdi:todo-auto',0,'Approval lists','/my-tasks/approval-lists',NULL,1,0,'2024-10-23 02:00:06','2024-10-23 02:01:23'),
-(24,'tabler:report-analytics',999,'Reports','/reports',NULL,NULL,0,'2024-10-23 09:37:16','2024-10-23 09:37:50'),
-(25,'ic:baseline-home',999,'home','/',NULL,3,0,'2024-11-03 09:35:51','2024-11-03 09:35:51'),
-(26,'fluent-mdl2:permissions',0,'Permissions','/management/permissions',NULL,1,0,'2024-11-04 14:47:28','2024-11-04 14:47:28'),
-(27,'oui:app-users-roles',0,'Roles','/management/roles',NULL,3,0,'2024-11-04 14:48:25','2024-11-04 14:48:25'),
-(28,'grommet-icons:group',0,'Groups','/management/groups',NULL,1,0,'2024-11-04 14:49:12','2024-11-04 14:49:12'),
-(29,'material-symbols:overview',0,'loan (overview)','/loan-overview',NULL,NULL,0,'2024-12-02 09:20:04','2024-12-02 09:22:44');
+(7,'ph:sidebar-fill',989,'Menus','/management/menus',NULL,1,0,'2024-10-15 02:57:53','2024-12-29 04:05:15'),
+(12,'mingcute:user-4-fill',999,'Users','/management/users',NULL,NULL,0,'2024-10-15 03:13:33','2024-12-29 04:05:00'),
+(27,'oui:app-users-roles',989,'Roles','/management/roles',NULL,3,0,'2024-11-04 14:48:25','2024-12-29 03:46:55'),
+(33,'basil:bag-solid',979,'Brands','/management/brands',NULL,NULL,0,'2024-12-29 03:44:16','2024-12-29 03:47:16'),
+(34,'bi:boxes',969,'Categories','/management/categories',NULL,NULL,0,'2024-12-29 03:46:34','2024-12-29 03:47:23'),
+(35,'fluent:box-multiple-20-regular',959,'Types','/management/types',NULL,NULL,0,'2024-12-29 03:49:32','2024-12-29 03:49:32'),
+(36,'icon-park-outline:weight',949,'Sizes','/management/sizes',NULL,NULL,0,'2024-12-29 03:51:55','2024-12-29 03:51:55'),
+(39,'solar:shop-bold',988,'Shops','/management/shops',NULL,NULL,0,'2024-12-29 03:52:57','2024-12-29 03:52:57'),
+(40,'ri:product-hunt-fill',939,'Product-group','',NULL,NULL,0,'2024-12-29 03:56:32','2024-12-29 03:57:57'),
+(41,'fluent-mdl2:product-variant',99,'Products','/management/products',40,NULL,0,'2024-12-29 03:58:27','2024-12-29 03:58:27'),
+(42,'system-uicons:box-open',89,'Stocks','/management/stocks',40,NULL,0,'2024-12-29 03:59:53','2024-12-29 03:59:53');
 /*!40000 ALTER TABLE `menus` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -413,7 +409,7 @@ CREATE TABLE `sessions` (
   UNIQUE KEY `ip_address` (`ip_address`,`user_agent`,`user_id`),
   KEY `user_id` (`user_id`),
   CONSTRAINT `sessions_ibfk_1` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE
-) ENGINE=InnoDB AUTO_INCREMENT=10 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=18 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -425,9 +421,9 @@ LOCK TABLES `sessions` WRITE;
 INSERT INTO `sessions` VALUES
 (2,'Pinpype_EWp0Y-R8lipoQWHopWpcFAz9XBEt6xtbhd-6B_qBUhs','2024-12-11 16:09:00','Pinpype_Je0hf8DWy6Rbx9pwZ-aq9pNjoWFVypdVqb6DJSSO-kk','2025-01-09 16:09:00',0,'PostmanRuntime/7.42.0','0:0:0:0:0:0:0:1',1,'2024-11-17 15:02:05','2024-12-10 16:09:40'),
 (4,'Pinpype_d9vHJzKXx6eHxeqQIroycwVrTjSgyDcQd_kIKqrds7g','2024-11-24 09:15:00','Pinpype_fWuHgbMH40sti8udgAS-b8QQwCDanJGyXyUILZagqcg','2024-12-23 09:15:00',0,'PostmanRuntime/7.42.0','0:0:0:0:0:0:0:1',3,'2024-11-19 15:44:05','2024-11-23 09:15:37'),
-(5,'Pinpype_VmEl1k3zg_uUBFZgyGqLb24lLOJ6W7_mS_DKkxuYJHU','2024-12-03 09:14:00','Pinpype_GEfSJ4Sl5zyyMcjtjH6Yk5VVUVshoezf2qgUKQjxN9Y','2025-01-01 09:14:00',0,'Mozilla/5.0 (X11; Ubuntu; Linux x86_64; rv:133.0) Gecko/20100101 Firefox/133.0','127.0.0.1',1,'2024-12-02 09:14:13','2024-12-02 09:14:13'),
 (6,'Pinpype_L2VbX8jNcw8ofeVRQIk7cyg7e6qdXxTy4abs-bOfBVQ','2024-12-14 17:11:00','Pinpype_V0x8DtqCKMGt65Fqa-9zd8wMIBF_7hh1puGiV_3vF1k','2025-01-12 17:11:00',0,'0:0:0:0:0:0:0:1','PostmanRuntime/7.43.0',1,'2024-12-13 17:11:10','2024-12-13 17:11:10'),
-(9,'Pinpype_yvpro3TQoOK-bOX963_0I7ouBVOF5337X7TMlqP4QBU','2024-12-24 14:36:00','Pinpype_mgj8oNrdGVtlx5f6Xu4d3jkcXc2s8d0vdv0AYgGUOK4','2025-01-22 14:36:00',0,'PostmanRuntime/7.43.0','0:0:0:0:0:0:0:1',1,'2024-12-14 18:18:23','2024-12-23 14:36:38');
+(9,'Pinpype_xJnbrQo0EfhUkTYI7HMYaqmeGWzPYcxRLCxL16-bqFs','2024-12-29 07:05:00','Pinpype_2s6hn5xjCTwFOkswCGp9ZFuBlbJCyZjm5vBC0Ee8DVQ','2025-01-27 07:05:00',0,'PostmanRuntime/7.43.0','0:0:0:0:0:0:0:1',1,'2024-12-14 18:18:23','2024-12-28 07:05:39'),
+(17,'Pinpype_tYZaNHM-ZRquttOvY4zBka1B2HnWRh9qI_E4nqCNKS8','2024-12-31 15:15:00','Pinpype_O9uwZYYfRB-TFW7j3QYp8VdSzo_0QWkRFddMwMzs6M8','2025-01-27 09:28:00',0,'Mozilla/5.0 (X11; Ubuntu; Linux x86_64; rv:133.0) Gecko/20100101 Firefox/133.0','127.0.0.1',1,'2024-12-28 09:28:12','2024-12-30 15:15:19');
 /*!40000 ALTER TABLE `sessions` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -483,7 +479,8 @@ CREATE TABLE `shop_categories` (
 LOCK TABLES `shop_categories` WRITE;
 /*!40000 ALTER TABLE `shop_categories` DISABLE KEYS */;
 INSERT INTO `shop_categories` VALUES
-(5,6);
+(5,6),
+(10,6);
 /*!40000 ALTER TABLE `shop_categories` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -606,7 +603,7 @@ CREATE TABLE `shops` (
 LOCK TABLES `shops` WRITE;
 /*!40000 ALTER TABLE `shops` DISABLE KEYS */;
 INSERT INTO `shops` VALUES
-(6,1,'Pinpype-shop',NULL,NULL,NULL,NULL,NULL,NULL,1,'2024-12-15 17:06:38','2024-12-15 17:06:38');
+(6,1,'Pinpype-shop',NULL,NULL,NULL,NULL,NULL,'Screenshot from 2024-09-20 22-16-58_20241229_171232_8907c21c2d9e490683d090980954ea8f.png',1,'2024-12-15 17:06:38','2024-12-29 17:12:32');
 /*!40000 ALTER TABLE `shops` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -660,7 +657,7 @@ CREATE TABLE `subscription_payments` (
   KEY `subscription_plan_id` (`subscription_plan_id`),
   CONSTRAINT `subscription_payments_ibfk_1` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`),
   CONSTRAINT `subscription_payments_ibfk_2` FOREIGN KEY (`subscription_plan_id`) REFERENCES `subscription_plans` (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=20 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -670,7 +667,20 @@ CREATE TABLE `subscription_payments` (
 LOCK TABLES `subscription_payments` WRITE;
 /*!40000 ALTER TABLE `subscription_payments` DISABLE KEYS */;
 INSERT INTO `subscription_payments` VALUES
-(2,61,1,300.00,'NORMAL','Paid a plan','2024-11-12 17:45:27','2024-11-12 17:45:27');
+(2,61,1,300.00,'NORMAL','Paid a plan','2024-11-12 17:45:27','2024-11-12 17:45:27'),
+(3,1,1,300.00,'NORMAL','Paid a plan||renew','2024-12-28 16:59:37','2024-12-28 16:59:37'),
+(4,1,1,300.00,'NORMAL','Paid a plan||renew','2024-12-28 17:14:03','2024-12-28 17:14:03'),
+(5,1,1,300.00,'NORMAL','Paid a plan||renew','2024-12-28 17:19:05','2024-12-28 17:19:05'),
+(6,1,1,300.00,'NORMAL','Paid a plan||renew','2024-12-28 17:20:38','2024-12-28 17:20:38'),
+(7,1,1,300.00,'NORMAL','Paid a plan||renew','2024-12-28 17:26:00','2024-12-28 17:26:00'),
+(8,1,1,300.00,'NORMAL','Paid a plan||renew','2024-12-28 17:48:18','2024-12-28 17:48:18'),
+(9,1,1,300.00,'NORMAL','Paid a plan||renew','2024-12-28 17:51:08','2024-12-28 17:51:08'),
+(10,1,1,300.00,'NORMAL','Paid a plan||renew','2024-12-28 17:53:28','2024-12-28 17:53:28'),
+(11,1,1,300.00,'NORMAL','Paid a plan||renew','2024-12-28 17:54:30','2024-12-28 17:54:30'),
+(12,1,1,300.00,'NORMAL','Paid a plan||renew','2024-12-28 17:56:07','2024-12-28 17:56:07'),
+(13,1,1,300.00,'NORMAL','Paid a plan||renew','2024-12-28 17:59:31','2024-12-28 17:59:31'),
+(14,1,1,300.00,'NORMAL','Paid a plan||renew','2024-12-28 18:04:08','2024-12-28 18:04:08'),
+(19,1,5,7140.00,'NORMAL','Paid a plan||renew','2024-12-28 18:10:11','2024-12-28 18:10:11');
 /*!40000 ALTER TABLE `subscription_payments` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -695,7 +705,7 @@ CREATE TABLE `subscription_plans` (
   UNIQUE KEY `name` (`name`,`duration_in_days`),
   CONSTRAINT `shop_limit` CHECK (`shop_limit` >= 1),
   CONSTRAINT `subscription_plans_check` CHECK (`user_limit` >= 1)
-) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=7 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -705,7 +715,12 @@ CREATE TABLE `subscription_plans` (
 LOCK TABLES `subscription_plans` WRITE;
 /*!40000 ALTER TABLE `subscription_plans` DISABLE KEYS */;
 INSERT INTO `subscription_plans` VALUES
-(1,'basic',300.00,NULL,31,'2024-11-10 15:28:19','2024-11-10 15:28:19',3,20);
+(1,'basic',300.00,NULL,31,'2024-11-10 15:28:19','2024-11-10 15:28:19',3,20),
+(2,'standard',700.00,NULL,31,'2024-11-10 15:28:19','2024-11-10 15:28:19',10,50),
+(3,'pro',850.00,NULL,31,'2024-11-10 15:28:19','2024-11-10 15:28:19',15,100),
+(4,'basic',3060.00,NULL,365,'2024-11-10 15:28:19','2024-11-10 15:28:19',3,20),
+(5,'standard',7140.00,NULL,365,'2024-11-10 15:28:19','2024-11-10 15:28:19',10,50),
+(6,'pro',8670.00,NULL,365,'2024-11-10 15:28:19','2024-11-10 15:28:19',15,100);
 /*!40000 ALTER TABLE `subscription_plans` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -750,7 +765,7 @@ CREATE TABLE `subscription_trackings` (
 LOCK TABLES `subscription_trackings` WRITE;
 /*!40000 ALTER TABLE `subscription_trackings` DISABLE KEYS */;
 INSERT INTO `subscription_trackings` VALUES
-(1,1,2,300.00,NULL,'ACTIVE',0,'2024-11-12 17:45:27',3,'2024-12-29 17:45:27','2024-11-12 17:45:27','2024-12-15 17:06:38',1,20,0);
+(1,1,19,7140.00,'Renew a plan','ACTIVE',0,'2024-12-28 18:10:00',3,'2025-12-28 18:10:00','2024-11-12 17:45:27','2024-12-28 18:10:11',1,20,0);
 /*!40000 ALTER TABLE `subscription_trackings` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -779,7 +794,7 @@ CREATE TABLE `types` (
 LOCK TABLES `types` WRITE;
 /*!40000 ALTER TABLE `types` DISABLE KEYS */;
 INSERT INTO `types` VALUES
-(1,'bd',NULL,0,'2024-12-17 16:30:04','2024-12-17 16:30:04');
+(1,'Televisions','ewfwePGJWRPGOJ',0,'2024-12-17 16:30:04','2024-12-30 17:46:08');
 /*!40000 ALTER TABLE `types` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -847,7 +862,7 @@ CREATE TABLE `users` (
 LOCK TABLES `users` WRITE;
 /*!40000 ALTER TABLE `users` DISABLE KEYS */;
 INSERT INTO `users` VALUES
-(1,'pth',NULL,'pvongnorkeo@gmail.com','$argon2id$v=19$m=8,t=2,p=4$nDSczAKWkCzM3iEsvd1rrQ$Rn1TbZR1JoNILTxjpiLsffoPWbWT+JACmKCWmvR9AYU',1,0,'2024-12-23 14:36:00','2024-11-16 16:16:14','2024-12-23 14:36:38',NULL,NULL),
+(1,'pth',NULL,'pvongnorkeo@gmail.com','$argon2id$v=19$m=8,t=2,p=4$nDSczAKWkCzM3iEsvd1rrQ$Rn1TbZR1JoNILTxjpiLsffoPWbWT+JACmKCWmvR9AYU',1,0,'2024-12-28 09:28:00','2024-11-16 16:16:14','2024-12-28 09:28:12',NULL,1),
 (3,'02541','ທ.  ປະສິດ ວົງໜໍ່ແກ້ວ',NULL,'$argon2id$v=19$m=8,t=2,p=4$j76xFU4yFQfksR2yX7ciZg$Aht4kPSKJMNbbe8t2dsgIT+E/UrS7G7hCo7orFyHCRM',1,0,'2024-11-23 09:15:00','2024-11-19 15:44:05','2024-11-23 09:15:37',NULL,NULL);
 /*!40000 ALTER TABLE `users` ENABLE KEYS */;
 UNLOCK TABLES;
@@ -901,7 +916,7 @@ CREATE TABLE `wallet_transactions` (
   PRIMARY KEY (`id`),
   KEY `wallet_id` (`wallet_id`),
   CONSTRAINT `wallet_transactions_ibfk_1` FOREIGN KEY (`wallet_id`) REFERENCES `wallets` (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=31 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=44 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -940,7 +955,20 @@ INSERT INTO `wallet_transactions` VALUES
 (27,1,'DEPOSIT',1.00,'test by Pth','2024-11-10 10:58:29','2024-11-10 10:58:29'),
 (28,1,'DEPOSIT',1.00,'test by Pth','2024-11-10 10:59:44','2024-11-10 10:59:44'),
 (29,1,'DEPOSIT',1.00,'test by Pth','2024-11-10 11:01:45','2024-11-10 11:01:45'),
-(30,1,'DEDUCT',300.00,'Paid a plan','2024-11-12 17:45:27','2024-11-12 17:45:27');
+(30,1,'DEDUCT',300.00,'Paid a plan','2024-11-12 17:45:27','2024-11-12 17:45:27'),
+(31,6,'DEDUCT',300.00,'Paid a plan','2024-12-28 16:59:37','2024-12-28 16:59:37'),
+(32,6,'DEDUCT',300.00,'Paid a plan','2024-12-28 17:14:03','2024-12-28 17:14:03'),
+(33,6,'DEDUCT',300.00,'Paid a plan','2024-12-28 17:19:05','2024-12-28 17:19:05'),
+(34,6,'DEDUCT',300.00,'Paid a plan','2024-12-28 17:20:38','2024-12-28 17:20:38'),
+(35,6,'DEDUCT',300.00,'Paid a plan','2024-12-28 17:26:00','2024-12-28 17:26:00'),
+(36,6,'DEDUCT',300.00,'Paid a plan','2024-12-28 17:48:18','2024-12-28 17:48:18'),
+(37,6,'DEDUCT',300.00,'Paid a plan','2024-12-28 17:51:08','2024-12-28 17:51:08'),
+(38,6,'DEDUCT',300.00,'Paid a plan','2024-12-28 17:53:28','2024-12-28 17:53:28'),
+(39,6,'DEDUCT',300.00,'Paid a plan','2024-12-28 17:54:30','2024-12-28 17:54:30'),
+(40,6,'DEDUCT',300.00,'Paid a plan','2024-12-28 17:56:07','2024-12-28 17:56:07'),
+(41,6,'DEDUCT',300.00,'Paid a plan','2024-12-28 17:59:31','2024-12-28 17:59:31'),
+(42,6,'DEDUCT',300.00,'Paid a plan','2024-12-28 18:04:08','2024-12-28 18:04:08'),
+(43,6,'DEDUCT',7140.00,'Paid a plan','2024-12-28 18:10:11','2024-12-28 18:10:11');
 /*!40000 ALTER TABLE `wallet_transactions` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -966,7 +994,7 @@ CREATE TABLE `wallets` (
   UNIQUE KEY `name` (`name`,`user_id`),
   KEY `user_id` (`user_id`),
   CONSTRAINT `wallets_ibfk_1` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE
-) ENGINE=InnoDB AUTO_INCREMENT=6 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=7 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -978,7 +1006,8 @@ LOCK TABLES `wallets` WRITE;
 INSERT INTO `wallets` VALUES
 (1,'default','default-0000001-20241110085338-0A44065F',61,'2024-11-10 08:53:38','2024-11-13 14:13:27',1,0,1399703.00),
 (3,'default','default-0000002-20241124151806-332A7797',67,'2024-11-24 15:18:06','2024-11-24 15:18:06',1,0,0.00),
-(5,'default','default-0000002-20241210161451-5FB710EB',1,'2024-12-10 16:14:51','2024-12-10 16:14:51',1,0,0.00);
+(5,'default','default-0000002-20241210161451-5FB710EB',1,'2024-12-10 16:14:51','2024-12-10 16:14:51',1,0,0.00),
+(6,'vip','vip-0000001-20241110085338-0A44065F',1,'2024-11-10 08:53:38','2024-12-28 18:10:11',1,0,1388963.00);
 /*!40000 ALTER TABLE `wallets` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -2191,16 +2220,16 @@ BEGIN
     
     	IF p_clear_shops IS TRUE THEN
     		SELECT COUNT(*) INTO shop_brand_exists
-        	FROM shop_categories WHERE brand_id = p_brand_id;
+        	FROM shop_brands WHERE brand_id = p_brand_id;
         	IF shop_brand_exists > 0 THEN
-        		DELETE FROM shop_categories WHERE brand_id = p_brand_id;
+        		DELETE FROM shop_brands WHERE brand_id = p_brand_id;
         	END IF;
     	ELSE
     		IF p_shop_ids IS NOT NULL THEN
     			SELECT COUNT(*) INTO shop_brand_exists
-        		FROM shop_categories WHERE brand_id = p_brand_id;
+        		FROM shop_brands WHERE brand_id = p_brand_id;
         		IF shop_brand_exists > 0 THEN
-        			DELETE FROM shop_categories WHERE brand_id = p_brand_id;
+        			DELETE FROM shop_brands WHERE brand_id = p_brand_id;
         		END IF;
            		SET shop_id_exists = LENGTH(p_shop_ids) - LENGTH(REPLACE(p_shop_ids, ',', '')) + 1;
        
@@ -2645,16 +2674,16 @@ BEGIN
     
     	IF p_clear_shops IS TRUE THEN
     		SELECT COUNT(*) INTO shop_product_exists
-        	FROM shop_categories WHERE product_id = p_product_id;
+        	FROM shop_products WHERE product_id = p_product_id;
         	IF shop_product_exists > 0 THEN
-        		DELETE FROM shop_categories WHERE product_id = p_product_id;
+        		DELETE FROM shop_products WHERE product_id = p_product_id;
         	END IF;
     	ELSE
     		IF p_shop_ids IS NOT NULL THEN
     			SELECT COUNT(*) INTO shop_product_exists
-        		FROM shop_categories WHERE product_id = p_product_id;
+        		FROM shop_products WHERE product_id = p_product_id;
         		IF shop_product_exists > 0 THEN
-        			DELETE FROM shop_categories WHERE product_id = p_product_id;
+        			DELETE FROM shop_products WHERE product_id = p_product_id;
         		END IF;
            		SET shop_id_exists = LENGTH(p_shop_ids) - LENGTH(REPLACE(p_shop_ids, ',', '')) + 1;
        
@@ -2917,10 +2946,9 @@ BEGIN
 	        WHEN p_clear_website IS TRUE THEN NULL ELSE COALESCE(p_website, website) END,
         description = CASE 
 	        WHEN p_clear_description IS TRUE THEN NULL ELSE COALESCE(p_description, description) END,
-        is_active = COALESCE(p_is_active, is_deleted),
         logo_image_path = CASE 
 	        WHEN p_clear_logo_image_path IS TRUE THEN NULL ELSE COALESCE(p_logo_image_path, logo_image_path) END,
-        is_active = COALESCE(p_is_active, is_deleted),
+        is_active = COALESCE(p_is_active, is_active),
         updated_at = NOW()
     	WHERE id = p_shop_id;
    
@@ -2985,16 +3013,16 @@ BEGIN
     
     	IF p_clear_shops IS TRUE THEN
     		SELECT COUNT(*) INTO shop_size_exists
-        	FROM shop_categories WHERE size_id = p_size_id;
+        	FROM shop_sizes WHERE size_id = p_size_id;
         	IF shop_size_exists > 0 THEN
-        		DELETE FROM shop_categories WHERE size_id = p_size_id;
+        		DELETE FROM shop_sizes WHERE size_id = p_size_id;
         	END IF;
     	ELSE
     		IF p_shop_ids IS NOT NULL THEN
     			SELECT COUNT(*) INTO shop_size_exists
-        		FROM shop_categories WHERE size_id = p_size_id;
+        		FROM shop_sizes WHERE size_id = p_size_id;
         		IF shop_size_exists > 0 THEN
-        			DELETE FROM shop_categories WHERE size_id = p_size_id;
+        			DELETE FROM shop_sizes WHERE size_id = p_size_id;
         		END IF;
            		SET shop_id_exists = LENGTH(p_shop_ids) - LENGTH(REPLACE(p_shop_ids, ',', '')) + 1;
        
@@ -3272,16 +3300,16 @@ BEGIN
     
     	IF p_clear_shops IS TRUE THEN
     		SELECT COUNT(*) INTO shop_type_exists
-        	FROM shop_categories WHERE type_id = p_type_id;
+        	FROM shop_types WHERE type_id = p_type_id;
         	IF shop_type_exists > 0 THEN
-        		DELETE FROM shop_categories WHERE type_id = p_type_id;
+        		DELETE FROM shop_types WHERE type_id = p_type_id;
         	END IF;
     	ELSE
     		IF p_shop_ids IS NOT NULL THEN
     			SELECT COUNT(*) INTO shop_type_exists
-        		FROM shop_categories WHERE type_id = p_type_id;
+        		FROM shop_types WHERE type_id = p_type_id;
         		IF shop_type_exists > 0 THEN
-        			DELETE FROM shop_categories WHERE type_id = p_type_id;
+        			DELETE FROM shop_types WHERE type_id = p_type_id;
         		END IF;
            		SET shop_id_exists = LENGTH(p_shop_ids) - LENGTH(REPLACE(p_shop_ids, ',', '')) + 1;
        
@@ -3595,4 +3623,4 @@ DELIMITER ;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
--- Dump completed on 2024-12-24  1:03:58
+-- Dump completed on 2024-12-31  1:16:06
