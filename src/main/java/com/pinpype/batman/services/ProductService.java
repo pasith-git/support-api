@@ -64,10 +64,55 @@ public class ProductService {
         String queryMainColumns = new QueryStringBuilder().setPrefix("p").setColumn(mainColumns)
                 .getQueryColumns();
 
+        String[] shopColums = { "id", "name" };
+
+        Boolean roleFieldExists = excludeFields.isPresent()
+                ? !excludeFields.get().contains("shops")
+                : includeFields.isPresent() ? includeFields.get().contains("shops") : true;
+
+        String queryShopColumns = roleFieldExists ? "'shops', "
+                + new QueryStringBuilder().setPrefix("sh").setColumn(shopColums)
+                        .getQueryJoinColumnSafetyAsJsonArray()
+                : "";
+
+        String[] brandColums = { "id", "name" };
+
+        Boolean brandFieldExists = excludeFields.isPresent()
+                ? !excludeFields.get().contains("brand")
+                : includeFields.isPresent() ? includeFields.get().contains("brand") : true;
+
+        String queryBrandColumns = brandFieldExists ? "'brand', "
+                + new QueryStringBuilder().setPrefix("b").setColumn(brandColums)
+                        .getQueryJoinColumnSafetyAsJson()
+                : "";
+
+        String[] categoryColums = { "id", "name" };
+
+        Boolean categoryFieldExists = excludeFields.isPresent()
+                ? !excludeFields.get().contains("category")
+                : includeFields.isPresent() ? includeFields.get().contains("category") : true;
+
+        String queryCategoryColumns = categoryFieldExists ? "'category', "
+                + new QueryStringBuilder().setPrefix("c").setColumn(categoryColums)
+                        .getQueryJoinColumnSafetyAsJson()
+                : "";
+
+        String[] typeColums = { "id", "name" };
+
+        Boolean typeFieldExists = excludeFields.isPresent()
+                ? !excludeFields.get().contains("type")
+                : includeFields.isPresent() ? includeFields.get().contains("type") : true;
+
+        String queryTypeColumns = typeFieldExists ? "'type', "
+                + new QueryStringBuilder().setPrefix("t").setColumn(typeColums)
+                        .getQueryJoinColumnSafetyAsJson()
+                : "";
+
         QueryBuilder queryBuilder = new QueryBuilder();
 
         String resultColumns = String.join(", ",
-                List.of(queryMainColumns).stream()
+                List.of(queryMainColumns, queryShopColumns, queryCategoryColumns, queryTypeColumns, queryBrandColumns)
+                        .stream()
                         .filter(value -> !value.isEmpty()).collect(Collectors.toList()));
 
         queryBuilder
@@ -76,6 +121,10 @@ public class ProductService {
                         resultColumns))
                 .join("LEFT JOIN shop_products sp ON sp.product_id = p.id")
                 .join("LEFT JOIN shops sh ON sh.id = sp.shop_id")
+                .join("LEFT JOIN brands b ON b.id = p.brand_id")
+                .join("LEFT JOIN categories c ON c.id = p.category_id")
+                .join("LEFT JOIN types t ON t.id = p.type_id")
+                .groupBy("p.id")
                 .from("products p");
 
         DataQueryFilter dataQueryFilter = new DataQueryFilter();
@@ -110,7 +159,7 @@ public class ProductService {
 
     }
 
-        public Product getOneByIdAndShopIds(Connection connection, Long id, Set<ShopProjector> shops) throws Exception {
+    public Product getOneByIdAndShopIds(Connection connection, Long id, Set<ShopProjector> shops) throws Exception {
         List<DataFilter> productDataFilters = new ArrayList<DataFilter>();
 
         productDataFilters.add(new DataFilter("p1", "p.id", DataTypeFilter.FILTER,
@@ -118,7 +167,7 @@ public class ProductService {
                 DataFormatTypeFilter.STRING,
                 Optional.of(id)));
 
-                productDataFilters.add(new DataFilter("p2", "sh.id", DataTypeFilter.FILTER,
+        productDataFilters.add(new DataFilter("p2", "sh.id", DataTypeFilter.FILTER,
                 DataOperatorTypeFilter.ANY,
                 DataFormatTypeFilter.STRING,
                 Optional.of(String.format(" sh.id IN (%s) ",
@@ -142,7 +191,7 @@ public class ProductService {
 
                 });
 
-        return activeProduct ;
+        return activeProduct;
     }
 
     public Long getCount(Connection connection, List<DataFilter> dataFilters) throws Exception {
@@ -157,6 +206,9 @@ public class ProductService {
                         "COUNT(DISTINCT p.id)"))
                 .join("LEFT JOIN shop_products sp ON sp.product_id = p.id")
                 .join("LEFT JOIN shops sh ON sh.id = sp.shop_id")
+                .join("LEFT JOIN brands b ON b.id = p.brand_id")
+                .join("LEFT JOIN categories c ON c.id = p.category_id")
+                .join("LEFT JOIN types t ON t.id = p.type_id")
                 .from("products p");
 
         DataQueryFilter dataQueryFilter = new DataQueryFilter();

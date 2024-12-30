@@ -62,10 +62,10 @@ public class SizeController {
     @Autowired
     private ObjectMapper objectMapper;
 
-    @GetMapping("/{activeSubscriptionTrackingId}")
+    @GetMapping
     @WithAuthentication
     public ResponseEntity<Map<String, Object>> getAll(HttpServletRequest request, HttpServletResponse response,
-            @PathVariable Long activeSubscriptionTrackingId,
+            @RequestParam(name = "filter_equal_by_subscription_tracking_id", required = false) Optional<String> filterEqualBySubscriptionTrackingId,
             @RequestParam(name = "filter_global", required = false) Optional<String> filterGlobal,
             @RequestParam(name = "filter_like_by_name", required = false) Optional<String> filterLikeByName,
             @RequestParam(name = "filter_like_by_description", required = false) Optional<String> filterLikeByDescription,
@@ -95,22 +95,29 @@ public class SizeController {
                 new TypeReference<CheckPointProjector>() {
                 });
 
-        if (!activeSession.getIsSuperadmin()) {
+        if (filterEqualBySubscriptionTrackingId.isPresent()) {
+            try {
+                if (!activeSession.getIsSuperadmin()) {
+                    Set<ShopProjector> activeShops = activeSession
+                            .getIsActiveSubscriptionTracking(Long.parseLong(filterEqualBySubscriptionTrackingId.get()))
+                            .getShops();
 
-            Set<ShopProjector> activeShops = activeSession
-                    .getIsActiveSubscriptionTracking(activeSubscriptionTrackingId).getShops();
-
-            if (activeShops
-                    .size() == 0) {
-                throw new HttpException("Shop doesn't exist", HttpStatus.NOT_FOUND);
+                    if (activeShops
+                            .size() == 0) {
+                        throw new HttpException("Shop doesn't exist", HttpStatus.NOT_FOUND);
+                    }
+                    dataFilters.add(new DataFilter("shid", "sh.id", DataTypeFilter.FILTER,
+                            DataOperatorTypeFilter.ANY,
+                            DataFormatTypeFilter.STRING,
+                            Optional.of(String.format(" sh.id IN (%s) ",
+                                    activeShops.stream()
+                                            .map(shop -> String.valueOf(shop.getId()))
+                                            .collect(Collectors.joining(", "))))));
+                }
+            } catch (Exception e) {
+                throw new HttpException("Subscription tracking id is invalid number format", HttpStatus.BAD_REQUEST);
             }
-            dataFilters.add(new DataFilter("shid", "sh.id", DataTypeFilter.FILTER,
-                    DataOperatorTypeFilter.ANY,
-                    DataFormatTypeFilter.STRING,
-                    Optional.of(String.format(" sh.id IN (%s) ",
-                            activeShops.stream()
-                                    .map(shop -> String.valueOf(shop.getId()))
-                                    .collect(Collectors.joining(", "))))));
+
         }
 
         if (filterGlobal.isPresent()) {
@@ -222,11 +229,14 @@ public class SizeController {
         Connection connection = null;
         try {
             connection = dataSource.getConnection();
-            List<Map<String, Object>> data = this.sizeService.getAll(connection, dataFilters, includeFields,
-                    excludeFields);
+            List<Map<String, Object>> data = new ArrayList<>();
+            Long totalCount = 0L;
 
-            Long totalCount = sizeService.getCount(connection, dataFilters);
-
+            if (filterEqualBySubscriptionTrackingId.isPresent() || activeSession.getIsSuperadmin()) {
+                data = this.sizeService.getAll(connection, dataFilters, includeFields,
+                        excludeFields);
+                totalCount = sizeService.getCount(connection, dataFilters);
+            }
             response.addHeader("X-total-length", totalCount.toString());
 
             return ResponseEntity.status(HttpStatus.OK).body(new ResponseBuilder()

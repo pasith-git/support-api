@@ -62,10 +62,10 @@ public class TypeController {
         @Autowired
         private ObjectMapper objectMapper;
 
-        @GetMapping("/{activeSubscriptionTrackingId}")
+        @GetMapping
         @WithAuthentication
         public ResponseEntity<Map<String, Object>> getAll(HttpServletRequest request, HttpServletResponse response,
-                        @PathVariable Long activeSubscriptionTrackingId,
+                        @RequestParam(name = "filter_equal_by_subscription_tracking_id", required = false) Optional<String> filterEqualBySubscriptionTrackingId,
                         @RequestParam(name = "filter_global", required = false) Optional<String> filterGlobal,
                         @RequestParam(name = "filter_like_by_name", required = false) Optional<String> filterLikeByName,
                         @RequestParam(name = "filter_like_by_description", required = false) Optional<String> filterLikeByDescription,
@@ -95,22 +95,33 @@ public class TypeController {
                                 new TypeReference<CheckPointProjector>() {
                                 });
 
-                if (!activeSession.getIsSuperadmin()) {
+                if (filterEqualBySubscriptionTrackingId.isPresent()) {
+                        try {
+                                if (!activeSession.getIsSuperadmin()) {
+                                        Set<ShopProjector> activeShops = activeSession
+                                                        .getIsActiveSubscriptionTracking(Long.parseLong(
+                                                                        filterEqualBySubscriptionTrackingId.get()))
+                                                        .getShops();
 
-                        Set<ShopProjector> activeShops = activeSession
-                                        .getIsActiveSubscriptionTracking(activeSubscriptionTrackingId).getShops();
-
-                        if (activeShops
-                                        .size() == 0) {
-                                throw new HttpException("Shop doesn't exist", HttpStatus.NOT_FOUND);
+                                        if (activeShops
+                                                        .size() == 0) {
+                                                throw new HttpException("Shop doesn't exist", HttpStatus.NOT_FOUND);
+                                        }
+                                        dataFilters.add(new DataFilter("shid", "sh.id", DataTypeFilter.FILTER,
+                                                        DataOperatorTypeFilter.ANY,
+                                                        DataFormatTypeFilter.STRING,
+                                                        Optional.of(String.format(" sh.id IN (%s) ",
+                                                                        activeShops.stream()
+                                                                                        .map(shop -> String.valueOf(
+                                                                                                        shop.getId()))
+                                                                                        .collect(Collectors.joining(
+                                                                                                        ", "))))));
+                                }
+                        } catch (Exception e) {
+                                throw new HttpException("Subscription tracking id is invalid number format",
+                                                HttpStatus.BAD_REQUEST);
                         }
-                        dataFilters.add(new DataFilter("shid", "sh.id", DataTypeFilter.FILTER,
-                                        DataOperatorTypeFilter.ANY,
-                                        DataFormatTypeFilter.STRING,
-                                        Optional.of(String.format(" sh.id IN (%s) ",
-                                                        activeShops.stream()
-                                                                        .map(shop -> String.valueOf(shop.getId()))
-                                                                        .collect(Collectors.joining(", "))))));
+
                 }
 
                 if (filterGlobal.isPresent()) {
@@ -222,10 +233,14 @@ public class TypeController {
                 Connection connection = null;
                 try {
                         connection = dataSource.getConnection();
-                        List<Map<String, Object>> data = this.typeService.getAll(connection, dataFilters, includeFields,
-                                        excludeFields);
+                        List<Map<String, Object>> data = new ArrayList<>();
+                        Long totalCount = 0L;
 
-                        Long totalCount = typeService.getCount(connection, dataFilters);
+                        if (filterEqualBySubscriptionTrackingId.isPresent() || activeSession.getIsSuperadmin()) {
+                                data = this.typeService.getAll(connection, dataFilters, includeFields,
+                                                excludeFields);
+                                totalCount = typeService.getCount(connection, dataFilters);
+                        }
 
                         response.addHeader("X-total-length", totalCount.toString());
 

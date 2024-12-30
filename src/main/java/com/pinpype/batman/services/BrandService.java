@@ -64,10 +64,21 @@ public class BrandService {
         String queryMainColumns = new QueryStringBuilder().setPrefix("b").setColumn(mainColumns)
                 .getQueryColumns();
 
+        String[] shopColums = { "id", "name" };
+
+        Boolean roleFieldExists = excludeFields.isPresent()
+                ? !excludeFields.get().contains("shops")
+                : includeFields.isPresent() ? includeFields.get().contains("shops") : true;
+
+        String queryShopColumns = roleFieldExists ? "'shops', "
+                + new QueryStringBuilder().setPrefix("sh").setColumn(shopColums)
+                        .getQueryJoinColumnSafetyAsJsonArray()
+                : "";
+
         QueryBuilder queryBuilder = new QueryBuilder();
 
         String resultColumns = String.join(", ",
-                List.of(queryMainColumns).stream()
+                List.of(queryMainColumns, queryShopColumns).stream()
                         .filter(value -> !value.isEmpty()).collect(Collectors.toList()));
 
         queryBuilder
@@ -76,6 +87,7 @@ public class BrandService {
                         resultColumns))
                 .join("LEFT JOIN shop_brands sb ON sb.brand_id = b.id")
                 .join("LEFT JOIN shops sh ON sh.id = sb.shop_id")
+                .groupBy("b.id")
                 .from("brands b");
 
         DataQueryFilter dataQueryFilter = new DataQueryFilter();
@@ -118,7 +130,7 @@ public class BrandService {
                 DataFormatTypeFilter.STRING,
                 Optional.of(id)));
 
-                brandDataFilters.add(new DataFilter("b2", "sh.id", DataTypeFilter.FILTER,
+        brandDataFilters.add(new DataFilter("b2", "sh.id", DataTypeFilter.FILTER,
                 DataOperatorTypeFilter.ANY,
                 DataFormatTypeFilter.STRING,
                 Optional.of(String.format(" sh.id IN (%s) ",

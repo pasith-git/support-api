@@ -30,7 +30,6 @@ import com.pinpype.batman.helpers.query.DataFormatTypeFilter;
 import com.pinpype.batman.helpers.query.DataOperatorTypeFilter;
 import com.pinpype.batman.helpers.query.DataQueryFilter;
 import com.pinpype.batman.helpers.query.DataTypeFilter;
-import com.pinpype.batman.models.Brand;
 import com.pinpype.batman.models.Size;
 import com.pinpype.batman.models.projectors.ShopProjector;
 
@@ -65,10 +64,21 @@ public class SizeService {
         String queryMainColumns = new QueryStringBuilder().setPrefix("s").setColumn(mainColumns)
                 .getQueryColumns();
 
+        String[] shopColums = { "id", "name" };
+
+        Boolean roleFieldExists = excludeFields.isPresent()
+                ? !excludeFields.get().contains("shops")
+                : includeFields.isPresent() ? includeFields.get().contains("shops") : true;
+
+        String queryShopColumns = roleFieldExists ? "'shops', "
+                + new QueryStringBuilder().setPrefix("sh").setColumn(shopColums)
+                        .getQueryJoinColumnSafetyAsJsonArray()
+                : "";
+
         QueryBuilder queryBuilder = new QueryBuilder();
 
         String resultColumns = String.join(", ",
-                List.of(queryMainColumns).stream()
+                List.of(queryMainColumns, queryShopColumns).stream()
                         .filter(value -> !value.isEmpty()).collect(Collectors.toList()));
 
         queryBuilder
@@ -77,6 +87,7 @@ public class SizeService {
                         resultColumns))
                 .join("LEFT JOIN shop_sizes ss ON ss.size_id = s.id")
                 .join("LEFT JOIN shops sh ON sh.id = ss.shop_id")
+                .groupBy("s.id")
                 .from("sizes s");
 
         DataQueryFilter dataQueryFilter = new DataQueryFilter();
@@ -111,7 +122,7 @@ public class SizeService {
 
     }
 
-        public Size getOneByIdAndShopIds(Connection connection, Long id, Set<ShopProjector> shops) throws Exception {
+    public Size getOneByIdAndShopIds(Connection connection, Long id, Set<ShopProjector> shops) throws Exception {
         List<DataFilter> sizeDataFilters = new ArrayList<DataFilter>();
 
         sizeDataFilters.add(new DataFilter("s1", "s.id", DataTypeFilter.FILTER,
@@ -119,7 +130,7 @@ public class SizeService {
                 DataFormatTypeFilter.STRING,
                 Optional.of(id)));
 
-                sizeDataFilters.add(new DataFilter("s2", "sh.id", DataTypeFilter.FILTER,
+        sizeDataFilters.add(new DataFilter("s2", "sh.id", DataTypeFilter.FILTER,
                 DataOperatorTypeFilter.ANY,
                 DataFormatTypeFilter.STRING,
                 Optional.of(String.format(" sh.id IN (%s) ",

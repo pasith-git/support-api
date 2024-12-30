@@ -1,6 +1,5 @@
 package com.pinpype.batman.controllers;
 
-import java.io.File;
 import java.sql.Connection;
 import java.sql.SQLException;
 import java.util.ArrayList;
@@ -450,6 +449,7 @@ public class ShopController {
                 });
 
         if (!activeSession.getIsSuperadmin()) {
+            updateDto.setIsActive(true);
             SubscriptionTrackingProjector activeSubscriptionTracking = activeSession
                     .getIsActiveSubscriptionTracking(activeSubscriptionTrackingId);
 
@@ -546,16 +546,24 @@ public class ShopController {
             Set<Shop> activeShops = objectMapper.convertValue(baseActiveShops, new TypeReference<Set<Shop>>() {
             });
 
-            for (Shop activeShop : activeShops) {
-                String imagePath = activeShop.getLogoImagePath();
-                new File(resultUploadPath + "original_" + imagePath).delete();
-                new File(resultUploadPath + "compressed_" + imagePath).delete();
-                if (imagePath != null) {
-                    UpdateShopDto updateShopDto = new UpdateShopDto();
-                    updateShopDto.setClearLogoImagePath(true);
-                    this.shopService.updateOne(connection, activeShop.getId(), updateShopDto);
-                }
-            }
+            /*
+             * for (Shop activeShop : activeShops) {
+             * String imagePath = activeShop.getLogoImagePath();
+             * new File(resultUploadPath + "original_" + imagePath).delete();
+             * new File(resultUploadPath + "compressed_" + imagePath).delete();
+             * if (imagePath != null) {
+             * UpdateShopDto updateShopDto = new UpdateShopDto();
+             * updateShopDto.setClearLogoImagePath(true);
+             * this.shopService.updateOne(connection, activeShop.getId(), updateShopDto);
+             * }
+             * }
+             */
+            UpdateSubscriptionTrackingDto updateSubscriptionTrackingDto = new UpdateSubscriptionTrackingDto();
+            updateSubscriptionTrackingDto.setCurrentShopCountAction("DECREASE");
+            updateSubscriptionTrackingDto.setCurrentShopCount(activeShops.size());
+
+            this.subscriptionTrackingService.updateOne(connection, activeSubscriptionTrackingId,
+                    updateSubscriptionTrackingDto);
 
             connection.commit();
 

@@ -64,10 +64,21 @@ public class CategoryService {
         String queryMainColumns = new QueryStringBuilder().setPrefix("c").setColumn(mainColumns)
                 .getQueryColumns();
 
+        String[] shopColums = { "id", "name" };
+
+        Boolean roleFieldExists = excludeFields.isPresent()
+                ? !excludeFields.get().contains("shops")
+                : includeFields.isPresent() ? includeFields.get().contains("shops") : true;
+
+        String queryShopColumns = roleFieldExists ? "'shops', "
+                + new QueryStringBuilder().setPrefix("sh").setColumn(shopColums)
+                        .getQueryJoinColumnSafetyAsJsonArray()
+                : "";
+
         QueryBuilder queryBuilder = new QueryBuilder();
 
         String resultColumns = String.join(", ",
-                List.of(queryMainColumns).stream()
+                List.of(queryMainColumns, queryShopColumns).stream()
                         .filter(value -> !value.isEmpty()).collect(Collectors.toList()));
 
         queryBuilder
@@ -76,6 +87,7 @@ public class CategoryService {
                         resultColumns))
                 .join("LEFT JOIN shop_categories sc ON sc.category_id = c.id")
                 .join("LEFT JOIN shops sh ON sh.id = sc.shop_id")
+                .groupBy("c.id")
                 .from("categories c");
 
         DataQueryFilter dataQueryFilter = new DataQueryFilter();

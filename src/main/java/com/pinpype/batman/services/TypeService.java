@@ -64,10 +64,21 @@ public class TypeService {
         String queryMainColumns = new QueryStringBuilder().setPrefix("t").setColumn(mainColumns)
                 .getQueryColumns();
 
+        String[] shopColums = { "id", "name" };
+
+        Boolean roleFieldExists = excludeFields.isPresent()
+                ? !excludeFields.get().contains("shops")
+                : includeFields.isPresent() ? includeFields.get().contains("shops") : true;
+
+        String queryShopColumns = roleFieldExists ? "'shops', "
+                + new QueryStringBuilder().setPrefix("sh").setColumn(shopColums)
+                        .getQueryJoinColumnSafetyAsJsonArray()
+                : "";
+
         QueryBuilder queryBuilder = new QueryBuilder();
 
         String resultColumns = String.join(", ",
-                List.of(queryMainColumns).stream()
+                List.of(queryMainColumns, queryShopColumns).stream()
                         .filter(value -> !value.isEmpty()).collect(Collectors.toList()));
 
         queryBuilder
@@ -76,6 +87,7 @@ public class TypeService {
                         resultColumns))
                 .join("LEFT JOIN shop_types st ON st.type_id = t.id")
                 .join("LEFT JOIN shops sh ON sh.id = st.shop_id")
+                .groupBy("t.id")
                 .from("types t");
 
         DataQueryFilter dataQueryFilter = new DataQueryFilter();
@@ -118,7 +130,7 @@ public class TypeService {
                 DataFormatTypeFilter.STRING,
                 Optional.of(id)));
 
-                typeDataFilters.add(new DataFilter("t2", "sh.id", DataTypeFilter.FILTER,
+        typeDataFilters.add(new DataFilter("t2", "sh.id", DataTypeFilter.FILTER,
                 DataOperatorTypeFilter.ANY,
                 DataFormatTypeFilter.STRING,
                 Optional.of(String.format(" sh.id IN (%s) ",

@@ -61,7 +61,7 @@ public class ProductController {
         private HikariConnector hikariConnector;
 
         @Autowired
-        private ProductService roleService;
+        private ProductService productService;
 
         @Autowired
         private ObjectMapper objectMapper;
@@ -78,10 +78,10 @@ public class ProductController {
         @Autowired
         private SizeService sizeService;
 
-        @GetMapping("/{activeSubscriptionTrackingId}")
+        @GetMapping
         @WithAuthentication()
         public ResponseEntity<Map<String, Object>> getAll(HttpServletRequest request, HttpServletResponse response,
-                        @PathVariable Long activeSubscriptionTrackingId,
+                        @RequestParam(name = "filter_equal_by_subscription_tracking_id", required = false) Optional<String> filterEqualBySubscriptionTrackingId,
                         @RequestParam(name = "filter_global", required = false) Optional<String> filterGlobal,
                         @RequestParam(name = "filter_like_by_name", required = false) Optional<String> filterLikeByName,
                         @RequestParam(name = "filter_like_by_description", required = false) Optional<String> filterLikeByDescription,
@@ -111,23 +111,35 @@ public class ProductController {
                                 new TypeReference<CheckPointProjector>() {
                                 });
 
-                if (!activeSession.getIsSuperadmin()) {
+                if (filterEqualBySubscriptionTrackingId.isPresent()) {
+                        try {
+                                if (!activeSession.getIsSuperadmin()) {
+                                        Set<ShopProjector> activeShops = activeSession
+                                                        .getIsActiveSubscriptionTracking(Long.parseLong(
+                                                                        filterEqualBySubscriptionTrackingId.get()))
+                                                        .getShops();
 
-                        Set<ShopProjector> activeShops = activeSession
-                                        .getIsActiveSubscriptionTracking(activeSubscriptionTrackingId).getShops();
-
-                        if (activeShops
-                                        .size() == 0) {
-                                throw new HttpException("Shop doesn't exist", HttpStatus.NOT_FOUND);
+                                        if (activeShops
+                                                        .size() == 0) {
+                                                throw new HttpException("Shop doesn't exist", HttpStatus.NOT_FOUND);
+                                        }
+                                        dataFilters.add(new DataFilter("shid", "sh.id", DataTypeFilter.FILTER,
+                                                        DataOperatorTypeFilter.ANY,
+                                                        DataFormatTypeFilter.STRING,
+                                                        Optional.of(String.format(" sh.id IN (%s) ",
+                                                                        activeShops.stream()
+                                                                                        .map(shop -> String.valueOf(
+                                                                                                        shop.getId()))
+                                                                                        .collect(Collectors.joining(
+                                                                                                        ", "))))));
+                                }
+                        } catch (Exception e) {
+                                throw new HttpException("Subscription tracking id is invalid number format",
+                                                HttpStatus.BAD_REQUEST);
                         }
-                        dataFilters.add(new DataFilter("shid", "sh.id", DataTypeFilter.FILTER,
-                                        DataOperatorTypeFilter.ANY,
-                                        DataFormatTypeFilter.STRING,
-                                        Optional.of(String.format(" sh.id IN (%s) ",
-                                                        activeShops.stream()
-                                                                        .map(shop -> String.valueOf(shop.getId()))
-                                                                        .collect(Collectors.joining(", "))))));
+
                 }
+
                 if (filterGlobal.isPresent()) {
 
                         dataFilters.add(new DataFilter("filter_global_like_by_name", "p.name",
@@ -237,11 +249,15 @@ public class ProductController {
                 Connection connection = null;
                 try {
                         connection = dataSource.getConnection();
-                        List<Map<String, Object>> data = this.roleService.getAll(connection, dataFilters, includeFields,
-                                        excludeFields);
-
-                        Long totalCount = roleService.getCount(connection, dataFilters);
-
+                        List<Map<String, Object>> data = new ArrayList<>();
+                        Long totalCount = 0L;
+            
+                        if (filterEqualBySubscriptionTrackingId.isPresent() || activeSession.getIsSuperadmin()) {
+                            data = this.productService.getAll(connection, dataFilters, includeFields,
+                                    excludeFields);
+                            totalCount = this.productService.getCount(connection, dataFilters);
+                        }
+            
                         response.addHeader("X-total-length", totalCount.toString());
 
                         return ResponseEntity.status(HttpStatus.OK).body(new ResponseBuilder()
@@ -324,7 +340,7 @@ public class ProductController {
 
                         }
 
-                        Map<String, Object> createdProduct = this.roleService.createOne(connection, createDto);
+                        Map<String, Object> createdProduct = this.productService.createOne(connection, createDto);
 
                         connection.commit();
 
@@ -412,7 +428,7 @@ public class ProductController {
 
                         }
 
-                        Map<String, Object> updatedProduct = roleService.updateOne(connection, id, updateDto);
+                        Map<String, Object> updatedProduct = this.productService.updateOne(connection, id, updateDto);
 
                         connection.commit();
 
@@ -455,7 +471,7 @@ public class ProductController {
                 Connection connection = null;
                 try {
                         connection = dataSource.getConnection();
-                        roleService.deleteManyForever(connection, ids);
+                        productService.deleteManyForever(connection, ids);
                         return ResponseEntity.status(HttpStatus.OK).body(new ResponseBuilder()
                                         .setMethod(request.getMethod())
                                         .setPath(request.getRequestURI())
