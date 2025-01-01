@@ -4,6 +4,8 @@ import java.time.LocalDateTime;
 import java.util.HashSet;
 import java.util.Set;
 
+import org.checkerframework.checker.units.qual.C;
+
 import com.fasterxml.jackson.annotation.JsonFormat;
 
 import lombok.AllArgsConstructor;
@@ -32,5 +34,8 @@ public class Product {
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private LocalDateTime updatedAt;
     private Set<User> users = new HashSet<>();
+    private Category category = new Category();
+    private Brand brand = new Brand();
+    private Type type = new Type(); 
     private Set<Shop> shops = new HashSet<>();
 }

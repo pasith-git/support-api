@@ -11,6 +11,8 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.io.Resource;
@@ -34,6 +36,7 @@ import com.pinpype.batman.aspect.WithAuthentication;
 import com.pinpype.batman.builders.ResponseBuilder;
 import com.pinpype.batman.configs.AppPropertiesConfig;
 import com.pinpype.batman.connectors.HikariConnector;
+import com.pinpype.batman.dto.UpdateProductDto;
 import com.pinpype.batman.dto.UpdateShopDto;
 import com.pinpype.batman.dto.UpdateUserDto;
 import com.pinpype.batman.exceptions.HttpException;
@@ -44,12 +47,14 @@ import com.pinpype.batman.helpers.query.DataFilter;
 import com.pinpype.batman.helpers.query.DataFormatTypeFilter;
 import com.pinpype.batman.helpers.query.DataOperatorTypeFilter;
 import com.pinpype.batman.helpers.query.DataTypeFilter;
+import com.pinpype.batman.models.Product;
 import com.pinpype.batman.models.Session;
 import com.pinpype.batman.models.Shop;
 import com.pinpype.batman.models.User;
 import com.pinpype.batman.models.projectors.CheckPointProjector;
 import com.pinpype.batman.models.projectors.ShopProjector;
 import com.pinpype.batman.models.projectors.SubscriptionTrackingProjector;
+import com.pinpype.batman.services.ProductService;
 import com.pinpype.batman.services.ShopService;
 import com.pinpype.batman.services.UserService;
 import com.zaxxer.hikari.HikariDataSource;
@@ -80,6 +85,9 @@ public class ImageController {
 
     @Autowired
     private ShopService shopService;
+
+    @Autowired
+    private ProductService productService;
 
     @Autowired
     private ObjectMapper objectMapper;
@@ -225,6 +233,69 @@ public class ImageController {
                 }
                     break;
 
+                case "product-main-image": {
+
+                    if (!activeSession.getIsSuperadmin()) {
+
+                    }
+
+                    String prefixPath = "product-main-images/";
+                    String resultUploadPath = appProperties.getUploadImagePath() + prefixPath;
+
+                    List<DataFilter> dataFilters = new ArrayList<>();
+                    dataFilters.add(new DataFilter("fei", "p.id",
+                            DataTypeFilter.FILTER,
+                            DataOperatorTypeFilter.EQUAL,
+                            DataFormatTypeFilter.STRING, Optional.of(id)));
+
+                    if (!activeSession.getIsSuperadmin()) {
+                        Set<ShopProjector> activeShops = activeSession
+                                .getIsActiveSubscriptionTracking(
+                                        activeSubscriptionTrackingId)
+                                .getShops();
+
+                        if (activeShops
+                                .size() == 0) {
+                            throw new HttpException("Shop doesn't exist", HttpStatus.NOT_FOUND);
+                        }
+                        dataFilters.add(new DataFilter("shid", "sh.id", DataTypeFilter.FILTER,
+                                DataOperatorTypeFilter.ANY,
+                                DataFormatTypeFilter.STRING,
+                                Optional.of(String.format(" sh.id IN (%s) ",
+                                        activeShops.stream()
+                                                .map(shop -> String.valueOf(
+                                                        shop.getId()))
+                                                .collect(Collectors.joining(
+                                                        ", "))))));
+                    }
+
+                    List<Map<String, Object>> activeProducts = this.productService.getAll(connection, dataFilters,
+                            Optional.of(List.of()), Optional.of(List.of()));
+
+                    if (activeProducts.size() == 0) {
+                        throw new HttpException(MessageHelper.NOT_FOUND, HttpStatus.NOT_FOUND);
+                    }
+
+                    Product activeProduct = objectMapper.convertValue(activeProducts.get(0),
+                            new TypeReference<Product>() {
+                            });
+
+                    String originalMainImageFileName = activeProduct.getOriginalMainImageFileName();
+                    if (originalMainImageFileName != null) {
+                        new File(resultUploadPath + "original_" + originalMainImageFileName).delete();
+                        new File(resultUploadPath + "compressed_" + originalMainImageFileName).delete();
+                    }
+
+                    String uploadedPath = imageHelper.compressAndUploadImage(file, file.getOriginalFilename(),
+                            resultUploadPath, 0.7f);
+                    imageHelper.saveOriginalImage(file, file.getOriginalFilename(), resultUploadPath);
+                    UpdateProductDto updateProductDto = new UpdateProductDto();
+                    updateProductDto.setOriginalMainImageFileName(file.getOriginalFilename());
+                    updateProductDto.setMainImagePath(uploadedPath);
+                    this.productService.updateOne(connection, activeProduct.getId(), updateProductDto);
+                }
+                    break;
+
                 default:
                     throw new HttpException(MessageHelper.NOT_FOUND, HttpStatus.BAD_REQUEST);
             }
@@ -352,6 +423,60 @@ public class ImageController {
                         UpdateUserDto updateUserDto = new UpdateUserDto();
                         updateUserDto.setClearProfileImagePath(true);
                         this.userService.updateOne(connection, activeUser.getId(), updateUserDto);
+                    }
+                }
+                    break;
+
+                case "product-main-image": {
+
+                    String prefixPath = "product-main-images/";
+                    String resultUploadPath = appProperties.getUploadImagePath() + prefixPath;
+
+                    List<DataFilter> dataFilters = new ArrayList<>();
+                    dataFilters.add(new DataFilter("fei", "p.id",
+                            DataTypeFilter.FILTER,
+                            DataOperatorTypeFilter.EQUAL,
+                            DataFormatTypeFilter.STRING, Optional.of(id)));
+
+                    if (!activeSession.getIsSuperadmin()) {
+                        Set<ShopProjector> activeShops = activeSession
+                                .getIsActiveSubscriptionTracking(
+                                        activeSubscriptionTrackingId)
+                                .getShops();
+
+                        if (activeShops
+                                .size() == 0) {
+                            throw new HttpException("Shop doesn't exist", HttpStatus.NOT_FOUND);
+                        }
+                        dataFilters.add(new DataFilter("shid", "sh.id", DataTypeFilter.FILTER,
+                                DataOperatorTypeFilter.ANY,
+                                DataFormatTypeFilter.STRING,
+                                Optional.of(String.format(" sh.id IN (%s) ",
+                                        activeShops.stream()
+                                                .map(shop -> String.valueOf(
+                                                        shop.getId()))
+                                                .collect(Collectors.joining(
+                                                        ", "))))));
+                    }
+
+                    List<Map<String, Object>> activeProducts = this.productService.getAll(connection, dataFilters,
+                            Optional.of(List.of()), Optional.of(List.of()));
+
+                    if (activeProducts.size() == 0) {
+                        throw new HttpException(MessageHelper.NOT_FOUND, HttpStatus.NOT_FOUND);
+                    }
+                    Product activeProduct = objectMapper.convertValue(activeProducts.get(0),
+                            new TypeReference<Product>() {
+                            });
+
+                    String mainImagePath = activeProduct.getMainImagePath();
+                    new File(resultUploadPath + "original_" + mainImagePath).delete();
+                    new File(resultUploadPath + "compressed_" + mainImagePath).delete();
+                    if (mainImagePath != null) {
+                        UpdateProductDto updateProductDto = new UpdateProductDto();
+                        updateProductDto.setClearMainImagePath(true);
+                        updateProductDto.setClearOriginalMainImageFileName(true);
+                        this.productService.updateOne(connection, activeProduct.getId(), updateProductDto);
                     }
                 }
                     break;

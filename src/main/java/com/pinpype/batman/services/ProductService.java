@@ -299,33 +299,33 @@ public class ProductService {
 
         Long activeId = null;
 
-        String sql = String.format("{CALL update_product(%s)}", IntStream.range(0, 15)
+        String sql = String.format("{CALL update_product(%s)}", IntStream.range(0, 16)
                 .mapToObj(i -> "?").collect(Collectors.joining(",")));
         try (CallableStatement cs = connection.prepareCall(sql)) {
             connection.setAutoCommit(false);
 
             cs.setObject(1, inputId);
-            cs.setObject(1, inputDto.getName());
-            cs.setObject(2, inputDto.getOriginalMainImageFileName());
-            cs.setObject(3, inputDto.getMainImagePath());
-            cs.setObject(4, inputDto.getCategoryId());
-            cs.setObject(5, inputDto.getTypeId());
-            cs.setObject(6, inputDto.getBrandId());
-            cs.setObject(7, inputDto.getDescription());
-            cs.setObject(8, inputDto.getIsDeleted());
-            cs.setObject(9, inputDto.getShopIds().size() > 0
+            cs.setObject(2, inputDto.getName());
+            cs.setObject(3, inputDto.getOriginalMainImageFileName());
+            cs.setObject(4, inputDto.getMainImagePath());
+            cs.setObject(5, inputDto.getCategoryId());
+            cs.setObject(6, inputDto.getTypeId());
+            cs.setObject(7, inputDto.getBrandId());
+            cs.setObject(8, inputDto.getDescription());
+            cs.setObject(9, inputDto.getIsDeleted());
+            cs.setObject(10, inputDto.getShopIds().size() > 0
                     ? String.join(", ", inputDto.getShopIds().stream().map(v -> v.toString()).toList())
                     : null);
-            cs.setObject(10, inputDto.getClearShops());
-            cs.setObject(11, inputDto.getClearDescription());
-            cs.setObject(12, inputDto.getClearOriginalMainImageFileName());
-            cs.setObject(13, inputDto.getClearMainImagePath());
-            cs.setObject(14, inputDto.getClearBrand());
-            cs.registerOutParameter(15, Types.BIGINT);
+            cs.setObject(11, inputDto.getClearShops());
+            cs.setObject(12, inputDto.getClearDescription());
+            cs.setObject(13, inputDto.getClearOriginalMainImageFileName());
+            cs.setObject(14, inputDto.getClearMainImagePath());
+            cs.setObject(15, inputDto.getClearBrand());
+            cs.registerOutParameter(16, Types.BIGINT);
 
             Boolean hasRS = cs.execute();
 
-            activeId = cs.getLong(15);
+            activeId = cs.getLong(16);
 
             try (ResultSet rs = cs.getResultSet()) {
                 if (hasRS) {

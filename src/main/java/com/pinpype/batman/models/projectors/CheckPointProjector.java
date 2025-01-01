@@ -126,4 +126,25 @@ public class CheckPointProjector {
         }
     }
 
+    public Set<ShopProjector> getIsActiveShop(Long activeSubscriptionTrackingId, Long activeShopId)
+            throws Exception {
+        try {
+
+            Set<ShopProjector> activeShop = this.getIsActiveSubscriptionTracking(activeSubscriptionTrackingId)
+                    .getShops().stream()
+                    .filter(v -> activeShopId.equals(v.getId()))
+                    .collect(Collectors.toSet());
+            ;
+
+            if (activeShopId != null && activeShop.size() == 0) {
+                throw new HttpException("Your Shop doesn't exist", HttpStatus.NOT_FOUND);
+            }
+
+            return activeShop;
+
+        } catch (Exception e) {
+            throw e;
+        }
+    }
+
 }

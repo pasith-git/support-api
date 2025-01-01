@@ -35,6 +35,9 @@ public class CreateProductStockDto {
 
     private String description;
 
+    @NotNull
+    private Long shopId;
+
     private Boolean isDeleted = false;
 
 }

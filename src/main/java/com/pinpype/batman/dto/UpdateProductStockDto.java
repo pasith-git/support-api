@@ -4,6 +4,7 @@ import java.math.BigDecimal;
 
 import jakarta.validation.constraints.DecimalMax;
 import jakarta.validation.constraints.Digits;
+import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -29,11 +30,14 @@ public class UpdateProductStockDto {
 
     private Long sizeId;
 
+    private Long shopId;
+
     private String description;
 
     private Boolean clearDescription = false;
 
     private String action;
+
 
     private Boolean isDeleted;
 

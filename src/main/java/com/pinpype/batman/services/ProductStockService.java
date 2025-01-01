@@ -58,6 +58,17 @@ public class ProductStockService {
                 })
                 .toArray(String[]::new);
 
+        String[] shppColums = { "id", "name" };
+
+        Boolean shopFieldExists = excludeFields.isPresent()
+                ? !excludeFields.get().contains("shop")
+                : includeFields.isPresent() ? includeFields.get().contains("shop") : true;
+
+        String queryShopColumns = shopFieldExists ? "'shop', "
+                + new QueryStringBuilder().setPrefix("sh").setColumn(shppColums)
+                        .getQueryJoinColumnSafetyAsJson()
+                : "";
+
         String queryMainColumns = new QueryStringBuilder().setPrefix("ps").setColumn(mainColumns)
                 .getQueryColumns();
 
@@ -70,10 +81,11 @@ public class ProductStockService {
         queryBuilder
                 .select(String.format(
                         "JSON_OBJECT(%s)",
-                        resultColumns))
+                        resultColumns, queryShopColumns))
                 .join("LEFT JOIN products p ON p.id = ps.product_id")
                 .join("LEFT JOIN shop_products sp ON sp.product_id = p.id")
                 .join("LEFT JOIN shops sh ON sh.id = sp.shop_id")
+                .groupBy("ps.id")
                 .from("product_stocks ps");
 
         DataQueryFilter dataQueryFilter = new DataQueryFilter();
@@ -154,7 +166,7 @@ public class ProductStockService {
     public Map<String, Object> createOne(Connection connection, CreateProductStockDto inputDto) throws Exception {
         Long activeId = null;
 
-        String sql = String.format("{CALL create_product_stock(%s)}", IntStream.range(0, 8)
+        String sql = String.format("{CALL create_product_stock(%s)}", IntStream.range(0, 9)
                 .mapToObj(i -> "?").collect(Collectors.joining(",")));
         try (CallableStatement cs = connection.prepareCall(sql)) {
             connection.setAutoCommit(false);
@@ -166,11 +178,12 @@ public class ProductStockService {
             cs.setObject(5, inputDto.getSizeId());
             cs.setObject(6, inputDto.getDescription());
             cs.setObject(7, inputDto.getIsDeleted());
-            cs.registerOutParameter(8, Types.BIGINT);
+            cs.setObject(8, inputDto.getShopId());
+            cs.registerOutParameter(9, Types.BIGINT);
 
             Boolean hasRS = cs.execute();
 
-            activeId = cs.getLong(8);
+            activeId = cs.getLong(9);
 
             try (ResultSet rs = cs.getResultSet()) {
                 if (hasRS) {
@@ -206,7 +219,7 @@ public class ProductStockService {
 
         Long activeId = null;
 
-        String sql = String.format("{CALL update_product_stock(%s)}", IntStream.range(0, 11)
+        String sql = String.format("{CALL update_product_stock(%s)}", IntStream.range(0, 12)
                 .mapToObj(i -> "?").collect(Collectors.joining(",")));
         try (CallableStatement cs = connection.prepareCall(sql)) {
             connection.setAutoCommit(false);
@@ -221,11 +234,12 @@ public class ProductStockService {
             cs.setObject(8, inputDto.getIsDeleted());
             cs.setObject(9, inputDto.getClearDescription());
             cs.setObject(10, inputDto.getAction());
-            cs.registerOutParameter(11, Types.BIGINT);
+            cs.setObject(11, inputDto.getShopId());
+            cs.registerOutParameter(12, Types.BIGINT);
 
             Boolean hasRS = cs.execute();
 
-            activeId = cs.getLong(11);
+            activeId = cs.getLong(12);
 
             try (ResultSet rs = cs.getResultSet()) {
                 if (hasRS) {

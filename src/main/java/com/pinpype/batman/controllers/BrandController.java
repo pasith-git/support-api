@@ -402,7 +402,7 @@ public class BrandController {
 
     }
 
-    @DeleteMapping("/forever/{activeSubscriptionTrackingId}")
+    @DeleteMapping("/{activeSubscriptionTrackingId}")
     @WithAuthentication(roles = { RoleAccessor.SUPERADMIN })
     public ResponseEntity<Map<String, Object>> deleteMany(HttpServletRequest request,
             @PathVariable Long activeSubscriptionTrackingId,
@@ -415,10 +415,6 @@ public class BrandController {
         CheckPointProjector activeSession = objectMapper.convertValue(draftSession,
                 new TypeReference<CheckPointProjector>() {
                 });
-
-        if (!activeSession.getIsSuperadmin()) {
-            activeSession.getIsActiveShops(activeSubscriptionTrackingId, new HashSet<>(ids));
-        }
 
         HikariDataSource dataSource = hikariConnector.connect();
         Connection connection = null;

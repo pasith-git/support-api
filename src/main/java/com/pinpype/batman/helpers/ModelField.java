@@ -67,6 +67,7 @@ public class ModelField {
                         "updated_at" };
 
         public static final String[] productStockFields = { "id", "price", "quantity", "product_id", "currency_id",
+                        "shop_id",
                         "size_id",
                         "description", "is_deleted", "created_at",
                         "updated_at" };

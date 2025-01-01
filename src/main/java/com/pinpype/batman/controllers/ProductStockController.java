@@ -3,6 +3,7 @@ package com.pinpype.batman.controllers;
 import java.sql.Connection;
 import java.sql.SQLException;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -226,7 +227,8 @@ public class ProductStockController {
                 Connection connection = null;
                 try {
                         connection = dataSource.getConnection();
-                        List<Map<String, Object>> data = this.productStockService.getAll(connection, dataFilters, includeFields,
+                        List<Map<String, Object>> data = this.productStockService.getAll(connection, dataFilters,
+                                        includeFields,
                                         excludeFields);
 
                         Long totalCount = productStockService.getCount(connection, dataFilters);
@@ -269,7 +271,7 @@ public class ProductStockController {
         @WithAuthentication
         public ResponseEntity<Map<String, Object>> createOne(HttpServletRequest request, HttpServletResponse response,
                         @PathVariable Long activeSubscriptionTrackingId,
-                        @Valid @RequestBody CreateProductStockDto createDto) throws Exception {
+                        @Valid @RequestBody CreateProductStockDto inputDto) throws Exception {
 
                 Session draftSession = request.getAttribute("activeSession") != null
                                 ? Optional.of((Session) request.getAttribute("activeSession")).get()
@@ -279,15 +281,9 @@ public class ProductStockController {
                                 new TypeReference<CheckPointProjector>() {
                                 });
 
-                /*
-                 * if (!activeSession.getIsSuperadmin()) {
-                 * if (createDto.getShopIds().size() == 0) {
-                 * throw new HttpException("Shop id is required", HttpStatus.BAD_REQUEST);
-                 * }
-                 * activeSession.getIsActiveShops(activeSubscriptionTrackingId,
-                 * createDto.getShopIds());
-                 * }
-                 */
+                if (!activeSession.getIsSuperadmin()) {
+                        activeSession.getIsActiveShop(activeSubscriptionTrackingId, inputDto.getShopId());
+                }
 
                 HikariDataSource dataSource = hikariConnector.connect();
                 Connection connection = null;
@@ -306,15 +302,16 @@ public class ProductStockController {
                                 }
 
                                 {
-                                        if (createDto.getProductId() != null) {
+                                        if (inputDto.getProductId() != null) {
                                                 this.productService.getOneByIdAndShopIds(connection,
-                                                                createDto.getProductId(), activeShops);
+                                                                inputDto.getProductId(), activeShops);
                                         }
                                 }
 
                         }
 
-                        Map<String, Object> createdProductStock = this.productStockService.createOne(connection, createDto);
+                        Map<String, Object> createdProductStock = this.productStockService.createOne(connection,
+                                        inputDto);
 
                         connection.commit();
 
@@ -355,7 +352,7 @@ public class ProductStockController {
         @WithAuthentication
         public ResponseEntity<Map<String, Object>> updateOne(HttpServletRequest request, @PathVariable Long id,
                         @PathVariable Long activeSubscriptionTrackingId,
-                        @RequestBody UpdateProductStockDto updateDto) throws Exception {
+                        @RequestBody UpdateProductStockDto inputDto) throws Exception {
 
                 Session draftSession = request.getAttribute("activeSession") != null
                                 ? Optional.of((Session) request.getAttribute("activeSession")).get()
@@ -365,17 +362,9 @@ public class ProductStockController {
                                 new TypeReference<CheckPointProjector>() {
                                 });
 
-                /*
-                 * if (updateDto.getShopIds().size() == 0) {
-                 * if (!activeSession.getIsSuperadmin()) {
-                 * if (updateDto.getShopIds().size() == 0) {
-                 * throw new HttpException("Shop id is required", HttpStatus.BAD_REQUEST);
-                 * }
-                 * activeSession.getIsActiveShops(activeSubscriptionTrackingId,
-                 * updateDto.getShopIds());
-                 * }
-                 * }
-                 */
+                if (!activeSession.getIsSuperadmin()) {
+                        activeSession.getIsActiveShop(activeSubscriptionTrackingId, inputDto.getShopId());
+                }
 
                 HikariDataSource dataSource = hikariConnector.connect();
                 Connection connection = null;
@@ -384,7 +373,7 @@ public class ProductStockController {
 
                         if (!activeSession.getIsSuperadmin()) {
 
-                                if (updateDto.getProductId() != null) {
+                                if (inputDto.getProductId() != null) {
                                         Set<ShopProjector> activeShops = activeSession
                                                         .getIsActiveSubscriptionTracking(activeSubscriptionTrackingId)
                                                         .getShops();
@@ -395,16 +384,17 @@ public class ProductStockController {
                                         }
 
                                         {
-                                                if (updateDto.getProductId() != null) {
+                                                if (inputDto.getProductId() != null) {
                                                         this.productService.getOneByIdAndShopIds(connection,
-                                                                        updateDto.getProductId(), activeShops);
+                                                                        inputDto.getProductId(), activeShops);
                                                 }
                                         }
                                 }
 
                         }
 
-                        Map<String, Object> updatedProductStock = productStockService.updateOne(connection, id, updateDto);
+                        Map<String, Object> updatedProductStock = productStockService.updateOne(connection, id,
+                                        inputDto);
 
                         connection.commit();
 
@@ -415,6 +405,56 @@ public class ProductStockController {
                                         .setMessage(MessageHelper.UPDATED_SUCCESSFULLY)
                                         .setData(updatedProductStock)
                                         .getResponse());
+                } catch (Exception e) {
+                        if (connection != null) {
+                                try {
+                                        connection.rollback();
+                                        throw e;
+                                } catch (SQLException rollbackEx) {
+                                        rollbackEx.printStackTrace();
+                                        throw e;
+                                }
+                        }
+                        e.printStackTrace();
+                        throw e;
+                } finally {
+                        if (connection != null) {
+                                try {
+                                        connection.close();
+                                } catch (SQLException closeEx) {
+                                        closeEx.printStackTrace();
+                                }
+                        }
+                }
+
+        }
+
+        @DeleteMapping("/{activeSubscriptionTrackingId}")
+        @WithAuthentication
+        public ResponseEntity<Map<String, Object>> deleteMany(HttpServletRequest request,
+                        @PathVariable Long activeSubscriptionTrackingId,
+                        @RequestParam(name = "id", required = true) List<Long> ids) throws Exception {
+
+                Session draftSession = request.getAttribute("activeSession") != null
+                                ? Optional.of((Session) request.getAttribute("activeSession")).get()
+                                : new Session();
+
+                CheckPointProjector activeSession = objectMapper.convertValue(draftSession,
+                                new TypeReference<CheckPointProjector>() {
+                                });
+
+                HikariDataSource dataSource = hikariConnector.connect();
+                Connection connection = null;
+                try {
+                        connection = dataSource.getConnection();
+                        productStockService.deleteMany(connection, ids);
+                        return ResponseEntity.status(HttpStatus.OK).body(new ResponseBuilder()
+                                        .setMethod(request.getMethod())
+                                        .setPath(request.getRequestURI())
+                                        .setStatus(HttpStatus.OK)
+                                        .setMessage(MessageHelper.DELETED_SUCCESSFULLY)
+                                        .getResponse());
+
                 } catch (Exception e) {
                         if (connection != null) {
                                 try {
