@@ -58,10 +58,9 @@ public class CurrencyController {
     @Autowired
     private ObjectMapper objectMapper;
 
-    @GetMapping("/{activeSubscriptionTrackingId}")
+    @GetMapping
     @WithAuthentication
     public ResponseEntity<Map<String, Object>> getAll(HttpServletRequest request, HttpServletResponse response,
-            @PathVariable Long activeSubscriptionTrackingId,
             @RequestParam(name = "filter_global", required = false) Optional<String> filterGlobal,
             @RequestParam(name = "filter_like_by_name", required = false) Optional<String> filterLikeByName,
             @RequestParam(name = "filter_like_by_description", required = false) Optional<String> filterLikeByDescription,

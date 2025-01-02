@@ -67,10 +67,10 @@ public class ProductStockController {
         @Autowired
         private ProductService productService;
 
-        @GetMapping("/{activeSubscriptionTrackingId}")
+        @GetMapping
         @WithAuthentication
         public ResponseEntity<Map<String, Object>> getAll(HttpServletRequest request, HttpServletResponse response,
-                        @PathVariable Long activeSubscriptionTrackingId,
+                        @RequestParam(name = "filter_equal_by_subscription_tracking_id", required = false) Optional<String> filterEqualBySubscriptionTrackingId,
                         @RequestParam(name = "filter_global", required = false) Optional<String> filterGlobal,
                         @RequestParam(name = "filter_like_by_price", required = false) Optional<String> filterLikeByPrice,
                         @RequestParam(name = "filter_like_by_description", required = false) Optional<String> filterLikeByDescription,
@@ -103,7 +103,8 @@ public class ProductStockController {
                 if (!activeSession.getIsSuperadmin()) {
 
                         Set<ShopProjector> activeShops = activeSession
-                                        .getIsActiveSubscriptionTracking(activeSubscriptionTrackingId).getShops();
+                                        .getIsActiveSubscriptionTracking(Long.parseLong(
+                                                filterEqualBySubscriptionTrackingId.get())).getShops();
 
                         if (activeShops
                                         .size() == 0) {

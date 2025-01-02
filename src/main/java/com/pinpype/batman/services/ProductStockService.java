@@ -58,16 +58,47 @@ public class ProductStockService {
                 })
                 .toArray(String[]::new);
 
-        String[] shppColums = { "id", "name" };
+        String[] shopColums = { "id", "name" };
 
         Boolean shopFieldExists = excludeFields.isPresent()
                 ? !excludeFields.get().contains("shop")
                 : includeFields.isPresent() ? includeFields.get().contains("shop") : true;
 
         String queryShopColumns = shopFieldExists ? "'shop', "
-                + new QueryStringBuilder().setPrefix("sh").setColumn(shppColums)
+                + new QueryStringBuilder().setPrefix("sh").setColumn(shopColums)
                         .getQueryJoinColumnSafetyAsJson()
                 : "";
+
+        String[] sizeColums = { "id", "name" };
+
+        Boolean sizeFieldExists = excludeFields.isPresent()
+                ? !excludeFields.get().contains("size")
+                : includeFields.isPresent() ? includeFields.get().contains("size") : true;
+
+        String querySizeColumns = sizeFieldExists
+                ? "'size', " + new QueryStringBuilder().setPrefix("sz").setColumn(sizeColums)
+                        .getQueryJoinColumnSafetyAsJson()
+                : "";
+
+        String[] currencyColumns = { "id", "name", "symbol" };
+
+        Boolean currencyFieldExists = excludeFields.isPresent()
+                ? !excludeFields.get().contains("currency")
+                : includeFields.isPresent() ? includeFields.get().contains("currency") : true;
+
+        String queryCurrencyColumns = currencyFieldExists ? "'currency', "
+                + new QueryStringBuilder().setPrefix("c").setColumn(currencyColumns)
+                        .getQueryJoinColumnSafetyAsJson()
+                : "";
+
+        String[] productColumns = { "id", "name" };
+
+        Boolean productFieldExists = excludeFields.isPresent()
+                ? !excludeFields.get().contains("product")
+                : includeFields.isPresent() ? includeFields.get().contains("product") : true;
+
+        String queryProductColumns = productFieldExists ? "'product', " + new QueryStringBuilder().setPrefix("p")
+                .setColumn(productColumns).getQueryJoinColumnSafetyAsJson() : "";
 
         String queryMainColumns = new QueryStringBuilder().setPrefix("ps").setColumn(mainColumns)
                 .getQueryColumns();
@@ -75,16 +106,19 @@ public class ProductStockService {
         QueryBuilder queryBuilder = new QueryBuilder();
 
         String resultColumns = String.join(", ",
-                List.of(queryMainColumns).stream()
+                List.of(queryMainColumns, querySizeColumns, queryShopColumns, queryCurrencyColumns, queryProductColumns)
+                        .stream()
                         .filter(value -> !value.isEmpty()).collect(Collectors.toList()));
 
         queryBuilder
                 .select(String.format(
                         "JSON_OBJECT(%s)",
-                        resultColumns, queryShopColumns))
+                        resultColumns))
                 .join("LEFT JOIN products p ON p.id = ps.product_id")
                 .join("LEFT JOIN shop_products sp ON sp.product_id = p.id")
                 .join("LEFT JOIN shops sh ON sh.id = sp.shop_id")
+                .join("LEFT JOIN sizes sz ON sz.id = ps.size_id")
+                .join("LEFT JOIN currencies c ON c.id = ps.currency_id")
                 .groupBy("ps.id")
                 .from("product_stocks ps");
 
