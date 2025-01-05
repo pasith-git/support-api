@@ -1,14 +1,15 @@
 package com.pinpype.batman.controllers;
 
+import java.io.File;
 import java.sql.Connection;
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
-import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -40,7 +41,6 @@ import com.pinpype.batman.helpers.query.DataFormatTypeFilter;
 import com.pinpype.batman.helpers.query.DataOperatorTypeFilter;
 import com.pinpype.batman.helpers.query.DataTypeFilter;
 import com.pinpype.batman.helpers.query.SeperatorFilter;
-import com.pinpype.batman.models.RoleAccessor;
 import com.pinpype.batman.models.Session;
 import com.pinpype.batman.models.Shop;
 import com.pinpype.batman.models.projectors.CheckPointProjector;
@@ -503,9 +503,12 @@ public class ShopController {
 
     @DeleteMapping("/{activeSubscriptionTrackingId}")
     @WithAuthentication
-    public ResponseEntity<Map<String, Object>> deleteMany(HttpServletRequest request,
+    public ResponseEntity<Map<String, Object>> deleteManyForever(HttpServletRequest request,
             @PathVariable Long activeSubscriptionTrackingId,
-            @RequestParam(name = "id", required = true) List<Long> ids) throws Exception {
+            @RequestParam(name = "id", required = true) Set<Long> ids) throws Exception {
+
+        String prefixPath = "shop-logo-images/";
+        String resultUploadPath = appProperties.getUploadImagePath() + prefixPath;
 
         Session draftSession = request.getAttribute("activeSession") != null
                 ? Optional.of((Session) request.getAttribute("activeSession")).get()
@@ -515,99 +518,41 @@ public class ShopController {
                 new TypeReference<CheckPointProjector>() {
                 });
 
-        if (!activeSession.getIsSuperadmin()) {
-            activeSession.getIsActiveShops(activeSubscriptionTrackingId, new HashSet<>(ids));
-        }
-
         HikariDataSource dataSource = hikariConnector.connect();
         Connection connection = null;
         try {
             connection = dataSource.getConnection();
-            shopService.deleteMany(connection, ids);
 
-            String prefixPath = "shop-logo-images/";
-            String resultUploadPath = appProperties.getUploadImagePath() + prefixPath;
+            Set<ShopProjector> activeShops = new LinkedHashSet<>();
 
-            List<DataFilter> dataFilters = new ArrayList<>();
-            dataFilters.add(new DataFilter("fei", "s.id", DataTypeFilter.FILTER,
-                    DataOperatorTypeFilter.ANY,
-                    DataFormatTypeFilter.STRING,
-                    Optional.of(String.format(" sh.id IN (%s) ",
-                            ids.stream()
-                                    .map(v -> String.valueOf(v))
-                                    .collect(Collectors.joining(", "))))));
+            if (!activeSession.getIsSuperadmin()) {
+                activeShops = activeSession
+                        .getIsActiveShops(activeSubscriptionTrackingId, ids);
 
-            List<Map<String, Object>> baseActiveShops = this.shopService.getAll(connection, dataFilters,
-                    Optional.of(List.of()), Optional.of(List.of()));
-
-            if (baseActiveShops.size() == 0) {
-                throw new HttpException(MessageHelper.NOT_FOUND, HttpStatus.NOT_FOUND);
+                if (activeShops.size() != ids.size()) {
+                    throw new HttpException("Some shops are not found", HttpStatus.NOT_FOUND);
+                }
             }
-            Set<Shop> activeShops = objectMapper.convertValue(baseActiveShops, new TypeReference<Set<Shop>>() {
-            });
 
-            /*
-             * for (Shop activeShop : activeShops) {
-             * String imagePath = activeShop.getLogoImagePath();
-             * new File(resultUploadPath + "original_" + imagePath).delete();
-             * new File(resultUploadPath + "compressed_" + imagePath).delete();
-             * if (imagePath != null) {
-             * UpdateShopDto updateShopDto = new UpdateShopDto();
-             * updateShopDto.setClearLogoImagePath(true);
-             * this.shopService.updateOne(connection, activeShop.getId(), updateShopDto);
-             * }
-             * }
-             */
+            shopService.deleteManyForever(connection, ids);
+
             UpdateSubscriptionTrackingDto updateSubscriptionTrackingDto = new UpdateSubscriptionTrackingDto();
             updateSubscriptionTrackingDto.setCurrentShopCountAction("DECREASE");
-            updateSubscriptionTrackingDto.setCurrentShopCount(activeShops.size());
+            updateSubscriptionTrackingDto.setCurrentShopCount(ids.size());
 
             this.subscriptionTrackingService.updateOne(connection, activeSubscriptionTrackingId,
                     updateSubscriptionTrackingDto);
 
             connection.commit();
 
-            return ResponseEntity.status(HttpStatus.OK).body(new ResponseBuilder()
-                    .setMethod(request.getMethod())
-                    .setPath(request.getRequestURI())
-                    .setStatus(HttpStatus.OK)
-                    .setMessage(MessageHelper.DELETED_SUCCESSFULLY)
-                    .getResponse());
-
-        } catch (Exception e) {
-            if (connection != null) {
-                try {
-                    connection.rollback();
-                    throw e;
-                } catch (SQLException rollbackEx) {
-                    rollbackEx.printStackTrace();
-                    throw e;
+            for (ShopProjector activeShop : activeShops) {
+                if (activeShop.getLogoImagePath() != null) {
+                    new File(resultUploadPath + "original_" + activeShop.getLogoImagePath()).delete();
+                    new File(resultUploadPath + "compressed_" + activeShop.getLogoImagePath()).delete();
                 }
             }
-            e.printStackTrace();
-            throw e;
-        } finally {
-            if (connection != null) {
-                try {
-                    connection.close();
-                } catch (SQLException closeEx) {
-                    closeEx.printStackTrace();
-                }
-            }
-        }
 
-    }
-
-    @DeleteMapping("/forever")
-    @WithAuthentication(roles = { RoleAccessor.SUPERADMIN })
-    public ResponseEntity<Map<String, Object>> deleteManyForever(HttpServletRequest request,
-            @RequestParam(name = "id", required = true) List<Long> ids) throws Exception {
-        HikariDataSource dataSource = hikariConnector.connect();
-        Connection connection = null;
-        try {
-            connection = dataSource.getConnection();
-            shopService.deleteManyForever(connection, ids);
-            connection.commit();
+            this.shopService.clearManyLogoImage(connection, ids);
 
             return ResponseEntity.status(HttpStatus.OK).body(new ResponseBuilder()
                     .setMethod(request.getMethod())

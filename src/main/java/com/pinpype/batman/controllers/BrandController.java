@@ -38,6 +38,7 @@ import com.pinpype.batman.helpers.query.DataFormatTypeFilter;
 import com.pinpype.batman.helpers.query.DataOperatorTypeFilter;
 import com.pinpype.batman.helpers.query.DataTypeFilter;
 import com.pinpype.batman.helpers.query.SeperatorFilter;
+import com.pinpype.batman.models.Brand;
 import com.pinpype.batman.models.RoleAccessor;
 import com.pinpype.batman.models.Session;
 import com.pinpype.batman.models.projectors.CheckPointProjector;
@@ -403,10 +404,10 @@ public class BrandController {
     }
 
     @DeleteMapping("/{activeSubscriptionTrackingId}")
-    @WithAuthentication(roles = { RoleAccessor.SUPERADMIN })
-    public ResponseEntity<Map<String, Object>> deleteMany(HttpServletRequest request,
+    @WithAuthentication
+    public ResponseEntity<Map<String, Object>> deleteManyForever(HttpServletRequest request,
             @PathVariable Long activeSubscriptionTrackingId,
-            @RequestParam(name = "id", required = true) List<Long> ids) throws Exception {
+            @RequestParam(name = "id", required = true) Set<Long> ids) throws Exception {
 
         Session draftSession = request.getAttribute("activeSession") != null
                 ? Optional.of((Session) request.getAttribute("activeSession")).get()
@@ -416,50 +417,26 @@ public class BrandController {
                 new TypeReference<CheckPointProjector>() {
                 });
 
+        activeSession.getIsActiveSubscriptionTracking(activeSubscriptionTrackingId);
+
         HikariDataSource dataSource = hikariConnector.connect();
         Connection connection = null;
         try {
             connection = dataSource.getConnection();
-            brandService.deleteMany(connection, ids);
-            return ResponseEntity.status(HttpStatus.OK).body(new ResponseBuilder()
-                    .setMethod(request.getMethod())
-                    .setPath(request.getRequestURI())
-                    .setStatus(HttpStatus.OK)
-                    .setMessage(MessageHelper.DELETED_SUCCESSFULLY)
-                    .getResponse());
 
-        } catch (Exception e) {
-            if (connection != null) {
-                try {
-                    connection.rollback();
-                    throw e;
-                } catch (SQLException rollbackEx) {
-                    rollbackEx.printStackTrace();
-                    throw e;
+            if (!activeSession.getIsSuperadmin()) {
+                Set<ShopProjector> activeShops = activeSession
+                        .getIsActiveSubscriptionTracking(activeSubscriptionTrackingId)
+                        .getShops();
+                Set<Brand> activeBrands = this.brandService.getManyByIdsAndShopIds(connection, ids,
+                        activeShops.stream().map(shop -> shop.getId())
+                                .collect(Collectors.toSet()));
+
+                if (activeBrands.size() != ids.size()) {
+                    throw new HttpException("Brand doesn't exist", HttpStatus.NOT_FOUND);
                 }
             }
-            e.printStackTrace();
-            throw e;
-        } finally {
-            if (connection != null) {
-                try {
-                    connection.close();
-                } catch (SQLException closeEx) {
-                    closeEx.printStackTrace();
-                }
-            }
-        }
 
-    }
-
-    @DeleteMapping("/forever")
-    @WithAuthentication(roles = { RoleAccessor.SUPERADMIN })
-    public ResponseEntity<Map<String, Object>> deleteManyForever(HttpServletRequest request,
-            @RequestParam(name = "id", required = true) List<Long> ids) throws Exception {
-        HikariDataSource dataSource = hikariConnector.connect();
-        Connection connection = null;
-        try {
-            connection = dataSource.getConnection();
             brandService.deleteManyForever(connection, ids);
             return ResponseEntity.status(HttpStatus.OK).body(new ResponseBuilder()
                     .setMethod(request.getMethod())

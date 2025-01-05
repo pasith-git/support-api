@@ -38,12 +38,14 @@ import com.pinpype.batman.helpers.query.DataFormatTypeFilter;
 import com.pinpype.batman.helpers.query.DataOperatorTypeFilter;
 import com.pinpype.batman.helpers.query.DataTypeFilter;
 import com.pinpype.batman.helpers.query.SeperatorFilter;
+import com.pinpype.batman.models.ProductStock;
 import com.pinpype.batman.models.RoleAccessor;
 import com.pinpype.batman.models.Session;
 import com.pinpype.batman.models.projectors.CheckPointProjector;
 import com.pinpype.batman.models.projectors.ShopProjector;
 import com.pinpype.batman.services.ProductService;
 import com.pinpype.batman.services.ProductStockService;
+import com.pinpype.batman.services.SizeService;
 import com.zaxxer.hikari.HikariDataSource;
 
 import jakarta.servlet.http.HttpServletRequest;
@@ -66,6 +68,9 @@ public class ProductStockController {
 
         @Autowired
         private ProductService productService;
+
+        @Autowired
+        private SizeService sizeService;
 
         @GetMapping
         @WithAuthentication
@@ -104,7 +109,8 @@ public class ProductStockController {
 
                         Set<ShopProjector> activeShops = activeSession
                                         .getIsActiveSubscriptionTracking(Long.parseLong(
-                                                filterEqualBySubscriptionTrackingId.get())).getShops();
+                                                        filterEqualBySubscriptionTrackingId.get()))
+                                        .getShops();
 
                         if (activeShops
                                         .size() == 0) {
@@ -307,6 +313,8 @@ public class ProductStockController {
                                                 this.productService.getOneByIdAndShopIds(connection,
                                                                 inputDto.getProductId(), activeShops);
                                         }
+
+                                        
                                 }
 
                         }
@@ -389,7 +397,14 @@ public class ProductStockController {
                                                         this.productService.getOneByIdAndShopIds(connection,
                                                                         inputDto.getProductId(), activeShops);
                                                 }
+
+                                                if (inputDto.getSizeId() != null) {
+                                                        this.sizeService.getOneByIdAndShopIds(connection,
+                                                                        inputDto.getSizeId(),
+                                                                        activeShops);
+                                                }
                                         }
+
                                 }
 
                         }
@@ -432,9 +447,9 @@ public class ProductStockController {
 
         @DeleteMapping("/{activeSubscriptionTrackingId}")
         @WithAuthentication
-        public ResponseEntity<Map<String, Object>> deleteMany(HttpServletRequest request,
+        public ResponseEntity<Map<String, Object>> deleteManyForever(HttpServletRequest request,
                         @PathVariable Long activeSubscriptionTrackingId,
-                        @RequestParam(name = "id", required = true) List<Long> ids) throws Exception {
+                        @RequestParam(name = "id", required = true) Set<Long> ids) throws Exception {
 
                 Session draftSession = request.getAttribute("activeSession") != null
                                 ? Optional.of((Session) request.getAttribute("activeSession")).get()
@@ -444,50 +459,29 @@ public class ProductStockController {
                                 new TypeReference<CheckPointProjector>() {
                                 });
 
+                activeSession.getIsActiveSubscriptionTracking(activeSubscriptionTrackingId);
+
                 HikariDataSource dataSource = hikariConnector.connect();
                 Connection connection = null;
                 try {
                         connection = dataSource.getConnection();
-                        productStockService.deleteMany(connection, ids);
-                        return ResponseEntity.status(HttpStatus.OK).body(new ResponseBuilder()
-                                        .setMethod(request.getMethod())
-                                        .setPath(request.getRequestURI())
-                                        .setStatus(HttpStatus.OK)
-                                        .setMessage(MessageHelper.DELETED_SUCCESSFULLY)
-                                        .getResponse());
 
-                } catch (Exception e) {
-                        if (connection != null) {
-                                try {
-                                        connection.rollback();
-                                        throw e;
-                                } catch (SQLException rollbackEx) {
-                                        rollbackEx.printStackTrace();
-                                        throw e;
+                        if (!activeSession.getIsSuperadmin()) {
+                                Set<ShopProjector> activeShops = activeSession
+                                                .getIsActiveSubscriptionTracking(activeSubscriptionTrackingId)
+                                                .getShops();
+                                Set<ProductStock> activeProductStocks = this.productStockService.getManyByIdsAndShopIds(
+                                                connection,
+                                                ids,
+                                                activeShops.stream().map(shop -> shop.getId())
+                                                                .collect(Collectors.toSet()));
+
+                                if (activeProductStocks.size() != ids.size()) {
+                                        throw new HttpException("Product stock doesn't exist", HttpStatus.NOT_FOUND);
                                 }
-                        }
-                        e.printStackTrace();
-                        throw e;
-                } finally {
-                        if (connection != null) {
-                                try {
-                                        connection.close();
-                                } catch (SQLException closeEx) {
-                                        closeEx.printStackTrace();
-                                }
-                        }
-                }
 
-        }
+                        }
 
-        @DeleteMapping("/forever")
-        @WithAuthentication(roles = { RoleAccessor.SUPERADMIN })
-        public ResponseEntity<Map<String, Object>> deleteManyForever(HttpServletRequest request,
-                        @RequestParam(name = "id", required = true) List<Long> ids) throws Exception {
-                HikariDataSource dataSource = hikariConnector.connect();
-                Connection connection = null;
-                try {
-                        connection = dataSource.getConnection();
                         productStockService.deleteManyForever(connection, ids);
                         return ResponseEntity.status(HttpStatus.OK).body(new ResponseBuilder()
                                         .setMethod(request.getMethod())

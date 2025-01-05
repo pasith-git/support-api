@@ -418,7 +418,7 @@ public class UserController {
 
         }
 
-        @DeleteMapping
+        @DeleteMapping("/temp")
         @WithAuthentication(roles = { RoleAccessor.SUPERADMIN })
         public ResponseEntity<Map<String, Object>> deleteMany(HttpServletRequest request,
                         @RequestParam(name = "id", required = true) List<Long> ids)
@@ -459,7 +459,7 @@ public class UserController {
 
         }
 
-        @DeleteMapping("/forever")
+        @DeleteMapping
         @WithAuthentication(roles = { RoleAccessor.SUPERADMIN })
         public ResponseEntity<Map<String, Object>> deleteManyForever(HttpServletRequest request,
                         @RequestParam(name = "id", required = true) List<Long> ids) throws Exception {

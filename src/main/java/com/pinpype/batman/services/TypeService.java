@@ -156,6 +156,44 @@ public class TypeService {
 
         return activeType;
     }
+    
+
+    public Set<Type> getManyByIdsAndShopIds(Connection connection, Set<Long> ids, Set<Long> shopIds)
+            throws Exception {
+
+        List<DataFilter> typeDataFilters = new ArrayList<DataFilter>();
+
+        typeDataFilters.add(new DataFilter("t1", "t.id", DataTypeFilter.FILTER,
+                DataOperatorTypeFilter.ANY,
+                DataFormatTypeFilter.STRING,
+                Optional.of(String.format(" t.id IN (%s) ",
+                        ids.stream()
+                                .map(id -> String
+                                        .valueOf(id))
+                                .collect(Collectors.joining(
+                                        ", "))))));
+
+        typeDataFilters.add(new DataFilter("t2", "sh.id", DataTypeFilter.FILTER,
+                DataOperatorTypeFilter.ANY,
+                DataFormatTypeFilter.STRING,
+                Optional.of(String.format(" sh.id IN (%s) ",
+                        shopIds.stream()
+                                .map(shopId -> String
+                                        .valueOf(shopId))
+                                .collect(Collectors.joining(
+                                        ", "))))));
+
+        List<Map<String, Object>> activeTypes = this.getAll(
+                connection, typeDataFilters,
+                Optional.of(List.of()),
+                Optional.of(List.of()));
+
+        Set<Type> result = objectMapper.convertValue(activeTypes,
+                new TypeReference<Set<Type>>() {
+
+                });
+        return result;
+    }
 
     public Long getCount(Connection connection, List<DataFilter> dataFilters) throws Exception {
 
@@ -322,7 +360,7 @@ public class TypeService {
         }
     }
 
-    public void deleteManyForever(Connection connection, List<Long> inputIds) throws Exception {
+    public void deleteManyForever(Connection connection, Set<Long> inputIds) throws Exception {
 
         String sql = "DELETE FROM types WHERE id = ?";
 

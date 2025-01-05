@@ -9,6 +9,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
@@ -29,6 +30,7 @@ import com.pinpype.batman.helpers.query.DataFormatTypeFilter;
 import com.pinpype.batman.helpers.query.DataOperatorTypeFilter;
 import com.pinpype.batman.helpers.query.DataQueryFilter;
 import com.pinpype.batman.helpers.query.DataTypeFilter;
+import com.pinpype.batman.models.Shop;
 
 @Service
 public class ShopService {
@@ -104,6 +106,53 @@ public class ShopService {
         return data;
 
     }
+
+    public Shop getOneById(Connection connection, Long id) throws Exception {
+        List<DataFilter> shopDataFilters = new ArrayList<DataFilter>();
+
+        shopDataFilters.add(new DataFilter("sh", "sh.id", DataTypeFilter.FILTER,
+                DataOperatorTypeFilter.LIKE,
+                DataFormatTypeFilter.STRING,
+                Optional.of(id)));
+    
+        List<Map<String, Object>> activeShops = this.getAll(
+                connection, shopDataFilters,
+                Optional.of(List.of()),
+                Optional.of(List.of()));
+
+        if (activeShops.size() == 0) {
+            throw new HttpException("Shop not found`", HttpStatus.NOT_FOUND);
+        }
+
+        Shop result = objectMapper.convertValue(activeShops.get(0),
+                new TypeReference<Shop>() {
+
+                });
+
+        return result;
+
+            }
+
+        public Set<Shop> getManyByIds(Connection connection, Set<Long> ids) throws Exception {
+        List<DataFilter> shopDataFilters = new ArrayList<DataFilter>();
+        shopDataFilters.add(new DataFilter("sh", "sh.id", DataTypeFilter.FILTER,
+                DataOperatorTypeFilter.ANY,
+                DataFormatTypeFilter.STRING,
+                Optional.of(String.format(" sh.id IN (%s) ",
+                ids.stream().map(v -> v.toString()).collect(Collectors.joining(", "))))));
+
+        List<Map<String, Object>> activeShops = this.getAll(connection, shopDataFilters,
+                Optional.of(List.of()),
+                Optional.of(List.of()));
+
+                Set<Shop> result = objectMapper.convertValue(activeShops,
+                new TypeReference<Set<Shop>>() {
+
+                });
+        return result;
+        
+        }
+
 
         public Long getCount(Connection connection, List<DataFilter> dataFilters) throws Exception {
 
@@ -259,7 +308,29 @@ public class ShopService {
         return data.size() > 0 ? data.get(0) : null;
     }
 
-    public void deleteMany(Connection connection, List<Long> inputIds) throws Exception {
+    public void clearManyLogoImage(Connection connection, Set<Long> inputIds) throws Exception {
+
+        String sql = "UPDATE shops SET logo_image_path = ? WHERE id = ?";
+
+        try (PreparedStatement ps = connection.prepareStatement(sql)) {
+
+            for (Long inputId : inputIds) {
+                ps.setNull(1, Types.VARCHAR);
+                ps.setLong(2, inputId);
+                ps.addBatch();
+
+            }
+
+            ps.executeBatch();
+
+        } catch (Exception e) {
+            throw e;
+        }
+
+        
+    }
+
+    public void deleteMany(Connection connection, Set<Long> inputIds) throws Exception {
 
         String sql = "UPDATE shops SET is_active = ? WHERE id = ?";
 
@@ -278,7 +349,7 @@ public class ShopService {
         }
     }
 
-    public void deleteManyForever(Connection connection, List<Long> inputIds) throws Exception {
+    public void deleteManyForever(Connection connection, Set<Long> inputIds) throws Exception {
 
         String sql = "DELETE FROM shops WHERE id = ?";
 

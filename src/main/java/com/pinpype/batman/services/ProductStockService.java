@@ -9,6 +9,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
@@ -29,6 +30,7 @@ import com.pinpype.batman.helpers.query.DataFormatTypeFilter;
 import com.pinpype.batman.helpers.query.DataOperatorTypeFilter;
 import com.pinpype.batman.helpers.query.DataQueryFilter;
 import com.pinpype.batman.helpers.query.DataTypeFilter;
+import com.pinpype.batman.models.ProductStock;
 
 @Service
 public class ProductStockService {
@@ -80,7 +82,7 @@ public class ProductStockService {
                         .getQueryJoinColumnSafetyAsJson()
                 : "";
 
-        String[] currencyColumns = { "id", "name", "symbol" };
+        String[] currencyColumns = { "id", "name", "symbol", "code" };
 
         Boolean currencyFieldExists = excludeFields.isPresent()
                 ? !excludeFields.get().contains("currency")
@@ -91,7 +93,7 @@ public class ProductStockService {
                         .getQueryJoinColumnSafetyAsJson()
                 : "";
 
-        String[] productColumns = { "id", "name" };
+        String[] productColumns = { "id", "name", "original_main_image_file_name", "main_image_path"  };
 
         Boolean productFieldExists = excludeFields.isPresent()
                 ? !excludeFields.get().contains("product")
@@ -154,6 +156,65 @@ public class ProductStockService {
 
     }
 
+    public ProductStock getOneById(Connection connection, Long id) throws Exception {
+        List<DataFilter> productStockDataFilters = new ArrayList<DataFilter>();
+
+        productStockDataFilters.add(new DataFilter("p1", "ps.id", DataTypeFilter.FILTER,
+                DataOperatorTypeFilter.LIKE,
+                DataFormatTypeFilter.STRING,
+                Optional.of(id)));
+
+        List<Map<String, Object>> activeProductStocks = this.getAll(
+                connection, productStockDataFilters,
+                Optional.of(List.of()),
+                Optional.of(List.of()));
+
+        if (activeProductStocks.size() == 0) {
+            throw new HttpException("Product stock not found`", HttpStatus.NOT_FOUND);
+        }
+
+        ProductStock result = objectMapper.convertValue(activeProductStocks.get(0),
+                new TypeReference<ProductStock>() {
+
+                });
+
+        return result;
+    }
+
+    public Set<ProductStock> getManyByIdsAndShopIds(Connection connection, Set<Long> ids, Set<Long> shopIds) throws Exception {
+        List<DataFilter> productStockDataFilters = new ArrayList<DataFilter>();
+
+        productStockDataFilters.add(new DataFilter("p1", "ps.id", DataTypeFilter.FILTER,
+                DataOperatorTypeFilter.ANY,
+                DataFormatTypeFilter.STRING,
+                Optional.of(String.format(" ps.id IN (%s) ",
+                        ids.stream()
+                                .map(id -> String
+                                        .valueOf(id))
+                                .collect(Collectors.joining(
+                                        ", "))))));
+
+        productStockDataFilters.add(new DataFilter("p2", "sh.id", DataTypeFilter.FILTER,
+                DataOperatorTypeFilter.ANY,
+                DataFormatTypeFilter.STRING,
+                Optional.of(String.format(" sh.id IN (%s) ",
+                        shopIds.stream()
+                                .map(id -> String
+                                        .valueOf(id))
+                                .collect(Collectors.joining(
+                                        ", "))))));
+
+        List<Map<String, Object>> activeProductStocks = this.getAll(connection, productStockDataFilters,
+                Optional.of(List.of()),
+                Optional.of(List.of()));
+
+        Set<ProductStock> result = objectMapper.convertValue(activeProductStocks,
+                new TypeReference<Set<ProductStock>>() {
+
+                });
+        return result;
+    }
+
     public Long getCount(Connection connection, List<DataFilter> dataFilters) throws Exception {
 
         dataFilters.removeIf(
@@ -208,8 +269,8 @@ public class ProductStockService {
             cs.setObject(1, inputDto.getPrice());
             cs.setObject(2, inputDto.getQuantity());
             cs.setObject(3, inputDto.getProductId());
-            cs.setObject(4, inputDto.getCurrencyId());
-            cs.setObject(5, inputDto.getSizeId());
+            cs.setObject(4, inputDto.getSizeId());
+            cs.setObject(5, inputDto.getCurrencyId());
             cs.setObject(6, inputDto.getDescription());
             cs.setObject(7, inputDto.getIsDeleted());
             cs.setObject(8, inputDto.getShopId());
@@ -262,8 +323,8 @@ public class ProductStockService {
             cs.setObject(2, inputDto.getPrice());
             cs.setObject(3, inputDto.getQuantity());
             cs.setObject(4, inputDto.getProductId());
-            cs.setObject(5, inputDto.getCurrencyId());
-            cs.setObject(6, inputDto.getSizeId());
+            cs.setObject(5, inputDto.getSizeId());
+            cs.setObject(6, inputDto.getCurrencyId());
             cs.setObject(7, inputDto.getDescription());
             cs.setObject(8, inputDto.getIsDeleted());
             cs.setObject(9, inputDto.getClearDescription());
@@ -323,7 +384,7 @@ public class ProductStockService {
         }
     }
 
-    public void deleteManyForever(Connection connection, List<Long> inputIds) throws Exception {
+    public void deleteManyForever(Connection connection, Set<Long> inputIds) throws Exception {
 
         String sql = "DELETE FROM product_stocks WHERE id = ?";
 

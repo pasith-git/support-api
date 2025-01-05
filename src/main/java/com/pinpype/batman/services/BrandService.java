@@ -157,6 +157,46 @@ public class BrandService {
         return activeBrand;
     }
 
+    public Set<Brand> getManyByIdsAndShopIds(Connection connection, Set<Long> ids, Set<Long> shopIds) throws Exception {
+        List<DataFilter> brandDataFilters = new ArrayList<DataFilter>();
+
+        brandDataFilters.add(new DataFilter("b1", "b.id", DataTypeFilter.FILTER,
+                DataOperatorTypeFilter.ANY,
+                DataFormatTypeFilter.STRING,
+                Optional.of(String.format(" b.id IN (%s) ",
+                ids.stream()
+                                .map(brandId -> String
+                                        .valueOf(brandId))
+                                .collect(Collectors.joining(
+                                        ", "))))));
+
+        brandDataFilters.add(new DataFilter("b2", "sh.id", DataTypeFilter.FILTER,
+                DataOperatorTypeFilter.ANY,
+                DataFormatTypeFilter.STRING,
+                Optional.of(String.format(" sh.id IN (%s) ",
+                        shopIds.stream()
+                                .map(shopId -> String
+                                        .valueOf(shopId))
+                                .collect(Collectors.joining(
+                                        ", "))))));
+
+        List<Map<String, Object>> activeBrands = this.getAll(
+                connection, brandDataFilters,
+                Optional.of(List.of()),
+                Optional.of(List.of()));
+
+        if (activeBrands.size() == 0) {
+            throw new HttpException("Brand not found`", HttpStatus.NOT_FOUND);
+        }
+
+        Set<Brand> activeBrand = objectMapper.convertValue(activeBrands,
+                new TypeReference<Set<Brand>>() {
+
+                });
+
+        return activeBrand;
+    }
+
     public Long getCount(Connection connection, List<DataFilter> dataFilters) throws Exception {
 
         dataFilters.removeIf(
@@ -323,7 +363,7 @@ public class BrandService {
         }
     }
 
-    public void deleteManyForever(Connection connection, List<Long> inputIds) throws Exception {
+    public void deleteManyForever(Connection connection, Set<Long> inputIds) throws Exception {
 
         String sql = "DELETE FROM brands WHERE id = ?";
 

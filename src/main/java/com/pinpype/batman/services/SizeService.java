@@ -157,6 +157,42 @@ public class SizeService {
         return activeSize;
     }
 
+    public Set<Size> getManyByIdsAndShopIds(Connection connection, Set<Long> ids, Set<Long> shopIds) throws Exception {
+        List<DataFilter> sizeDataFilters = new ArrayList<DataFilter>();
+
+        sizeDataFilters.add(new DataFilter("s1", "s.id", DataTypeFilter.FILTER,
+                DataOperatorTypeFilter.ANY,
+                DataFormatTypeFilter.STRING,
+                Optional.of(String.format(" s.id IN (%s) ",
+                        ids.stream()
+                                .map(id -> String
+                                        .valueOf(id))
+                                .collect(Collectors.joining(
+                                        ", "))))));
+
+        sizeDataFilters.add(new DataFilter("s2", "sh.id", DataTypeFilter.FILTER,
+                DataOperatorTypeFilter.ANY,
+                DataFormatTypeFilter.STRING,
+                Optional.of(String.format(" sh.id IN (%s) ",
+                        shopIds.stream()
+                                .map(id -> String
+                                        .valueOf(id))
+                                .collect(Collectors.joining(
+                                        ", "))))));
+
+        List<Map<String, Object>> activeSizes = this.getAll(
+                connection, sizeDataFilters,
+                Optional.of(List.of()),
+                Optional.of(List.of()));
+
+        Set<Size> result = objectMapper.convertValue(activeSizes,
+                new TypeReference<Set<Size>>() {
+
+                });
+
+        return result;
+    }
+
     public Long getCount(Connection connection, List<DataFilter> dataFilters) throws Exception {
 
         dataFilters.removeIf(
@@ -318,7 +354,7 @@ public class SizeService {
         }
     }
 
-    public void deleteManyForever(Connection connection, List<Long> inputIds) throws Exception {
+    public void deleteManyForever(Connection connection, Set<Long> inputIds) throws Exception {
 
         String sql = "DELETE FROM sizes WHERE id = ?";
 

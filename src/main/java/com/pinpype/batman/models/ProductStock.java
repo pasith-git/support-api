@@ -32,6 +32,8 @@ public class ProductStock {
     private LocalDateTime createdAt;
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private LocalDateTime updatedAt;
-    private Set<Product> products = new HashSet<>();
+    private Product product = new Product();
     private Shop shop = new Shop();
+    private Size size = new Size();
+    private Currency currency = new Currency(); 
 }

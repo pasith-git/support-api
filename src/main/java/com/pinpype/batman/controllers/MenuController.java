@@ -403,7 +403,7 @@ public class MenuController {
 
     }
 
-    @DeleteMapping
+    @DeleteMapping("/temp")
     @WithAuthentication(roles = RoleAccessor.SUPERADMIN)
     public ResponseEntity<Map<String, Object>> deleteMany(HttpServletRequest request,
             @RequestParam(name = "id", required = true) List<Long> ids)
@@ -444,7 +444,7 @@ public class MenuController {
 
     }
 
-    @DeleteMapping("/forever")
+    @DeleteMapping
     @WithAuthentication(roles = RoleAccessor.SUPERADMIN)
     public ResponseEntity<Map<String, Object>> deleteManyForever(HttpServletRequest request,
             @RequestParam(name = "id", required = true) List<Long> ids) throws Exception {

@@ -30,6 +30,7 @@ import com.pinpype.batman.helpers.query.DataFormatTypeFilter;
 import com.pinpype.batman.helpers.query.DataOperatorTypeFilter;
 import com.pinpype.batman.helpers.query.DataQueryFilter;
 import com.pinpype.batman.helpers.query.DataTypeFilter;
+import com.pinpype.batman.models.Brand;
 import com.pinpype.batman.models.Category;
 import com.pinpype.batman.models.projectors.ShopProjector;
 
@@ -122,7 +123,7 @@ public class CategoryService {
 
     }
 
-    public Category getOneByIdAndShopIds(Connection connection, Long id, Set<ShopProjector> shops) throws Exception {
+    public Category getOneByIdAndShopIds(Connection connection, Long id, Set<Long> shopIds) throws Exception {
         List<DataFilter> categoryDataFilters = new ArrayList<DataFilter>();
 
         categoryDataFilters.add(new DataFilter("c1", "c.id", DataTypeFilter.FILTER,
@@ -134,11 +135,7 @@ public class CategoryService {
                 DataOperatorTypeFilter.ANY,
                 DataFormatTypeFilter.STRING,
                 Optional.of(String.format(" sh.id IN (%s) ",
-                        shops.stream()
-                                .map(shop -> String
-                                        .valueOf(shop.getId()))
-                                .collect(Collectors.joining(
-                                        ", "))))));
+                        shopIds.stream().map(v -> v.toString()).collect(Collectors.joining(", "))))));
 
         List<Map<String, Object>> activeCategories = this.getAll(
                 connection, categoryDataFilters,
@@ -149,12 +146,42 @@ public class CategoryService {
             throw new HttpException("Category not found`", HttpStatus.NOT_FOUND);
         }
 
-        Category activeCategory = objectMapper.convertValue(activeCategories.get(0),
+        Category result = objectMapper.convertValue(activeCategories.get(0),
                 new TypeReference<Category>() {
 
                 });
 
-        return activeCategory;
+        return result;
+    }
+
+    public Set<Category> getManyByIdsAndShopIds(Connection connection, Set<Long> ids, Set<Long> shopIds)
+            throws Exception {
+
+        List<DataFilter> categoryDataFilters = new ArrayList<DataFilter>();
+
+        categoryDataFilters.add(new DataFilter("c1", "c.id", DataTypeFilter.FILTER,
+                DataOperatorTypeFilter.ANY,
+                DataFormatTypeFilter.STRING,
+                Optional.of(String.format(" c.id IN (%s) ",
+                        ids.stream().map(v -> v.toString()).collect(Collectors.joining(", "))))));
+
+        categoryDataFilters.add(new DataFilter("c2", "sh.id", DataTypeFilter.FILTER,
+                DataOperatorTypeFilter.ANY,
+                DataFormatTypeFilter.STRING,
+                Optional.of(String.format(" sh.id IN (%s) ",
+                        shopIds.stream().map(v -> v.toString()).collect(Collectors.joining(", "))))));
+
+        List<Map<String, Object>> activeCategories = this.getAll(
+                connection, categoryDataFilters,
+                Optional.of(List.of()),
+                Optional.of(List.of()));
+
+        Set<Category> result = objectMapper.convertValue(activeCategories,
+                new TypeReference<Set<Category>>() {
+
+                });
+
+        return result;
     }
 
     public Long getCount(Connection connection, List<DataFilter> dataFilters) throws Exception {
@@ -323,7 +350,7 @@ public class CategoryService {
         }
     }
 
-    public void deleteManyForever(Connection connection, List<Long> inputIds) throws Exception {
+    public void deleteManyForever(Connection connection, Set<Long> inputIds) throws Exception {
 
         String sql = "DELETE FROM categories WHERE id = ?";
 

@@ -16,4 +16,5 @@ import lombok.ToString;
 @JsonIgnoreProperties(ignoreUnknown = true)
 public class ShopProjector {
     private Long id;
+    private String logoImagePath;
 }

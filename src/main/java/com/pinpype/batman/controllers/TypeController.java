@@ -39,6 +39,7 @@ import com.pinpype.batman.helpers.query.DataTypeFilter;
 import com.pinpype.batman.helpers.query.SeperatorFilter;
 import com.pinpype.batman.models.RoleAccessor;
 import com.pinpype.batman.models.Session;
+import com.pinpype.batman.models.Type;
 import com.pinpype.batman.models.projectors.CheckPointProjector;
 import com.pinpype.batman.models.projectors.ShopProjector;
 import com.pinpype.batman.services.TypeService;
@@ -402,63 +403,36 @@ public class TypeController {
         }
 
         @DeleteMapping("/{activeSubscriptionTrackingId}")
-        @WithAuthentication(roles = { RoleAccessor.SUPERADMIN })
-        public ResponseEntity<Map<String, Object>> deleteMany(HttpServletRequest request,
-                @PathVariable Long activeSubscriptionTrackingId,
-                @RequestParam(name = "id", required = true) List<Long> ids) throws Exception {
-    
-            Session draftSession = request.getAttribute("activeSession") != null
-                    ? Optional.of((Session) request.getAttribute("activeSession")).get()
-                    : new Session();
-    
-            CheckPointProjector activeSession = objectMapper.convertValue(draftSession,
-                    new TypeReference<CheckPointProjector>() {
-                    });
-    
-            HikariDataSource dataSource = hikariConnector.connect();
-            Connection connection = null;
-            try {
-                connection = dataSource.getConnection();
-                typeService.deleteMany(connection, ids);
-                return ResponseEntity.status(HttpStatus.OK).body(new ResponseBuilder()
-                        .setMethod(request.getMethod())
-                        .setPath(request.getRequestURI())
-                        .setStatus(HttpStatus.OK)
-                        .setMessage(MessageHelper.DELETED_SUCCESSFULLY)
-                        .getResponse());
-    
-            } catch (Exception e) {
-                if (connection != null) {
-                    try {
-                        connection.rollback();
-                        throw e;
-                    } catch (SQLException rollbackEx) {
-                        rollbackEx.printStackTrace();
-                        throw e;
-                    }
-                }
-                e.printStackTrace();
-                throw e;
-            } finally {
-                if (connection != null) {
-                    try {
-                        connection.close();
-                    } catch (SQLException closeEx) {
-                        closeEx.printStackTrace();
-                    }
-                }
-            }
-    
-        }
-
-        @DeleteMapping("/forever")
-        @WithAuthentication(roles = { RoleAccessor.SUPERADMIN })
+        @WithAuthentication
         public ResponseEntity<Map<String, Object>> deleteManyForever(HttpServletRequest request,
-                        @RequestParam(name = "id", required = true) List<Long> ids) throws Exception {
+                        @PathVariable Long activeSubscriptionTrackingId,
+                        @RequestParam(name = "id", required = true) Set<Long> ids) throws Exception {
+
+                Session draftSession = request.getAttribute("activeSession") != null
+                                ? Optional.of((Session) request.getAttribute("activeSession")).get()
+                                : new Session();
+
+                CheckPointProjector activeSession = objectMapper.convertValue(draftSession,
+                                new TypeReference<CheckPointProjector>() {
+                                });
+
                 HikariDataSource dataSource = hikariConnector.connect();
                 Connection connection = null;
                 try {
                         connection = dataSource.getConnection();
+
+                        if (!activeSession.getIsSuperadmin()) {
+                                Set<ShopProjector> activeShops = activeSession
+                                                .getIsActiveSubscriptionTracking(activeSubscriptionTrackingId)
+                                                .getShops();
+                                Set<Type> activeTypes = this.typeService.getManyByIdsAndShopIds(connection, ids,
+                                                activeShops.stream().map(shop -> shop.getId())
+                                                                .collect(Collectors.toSet()));
+                                if (activeTypes.size() != ids.size()) {
+                                        throw new HttpException("Type doesn't exist", HttpStatus.NOT_FOUND);
+                                }
+                        }
+
                         typeService.deleteManyForever(connection, ids);
                         return ResponseEntity.status(HttpStatus.OK).body(new ResponseBuilder()
                                         .setMethod(request.getMethod())

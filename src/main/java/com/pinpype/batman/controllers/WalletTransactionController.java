@@ -336,7 +336,7 @@ public class WalletTransactionController {
 
         }
 
-        @DeleteMapping("/forever")
+        @DeleteMapping
         @WithAuthentication(roles = { RoleAccessor.SUPERADMIN })
         public ResponseEntity<Map<String, Object>> deleteManyForever(HttpServletRequest request,
                         @RequestParam(name = "id", required = true) List<Long> ids) throws Exception {

@@ -39,6 +39,7 @@ import com.pinpype.batman.helpers.query.DataTypeFilter;
 import com.pinpype.batman.helpers.query.SeperatorFilter;
 import com.pinpype.batman.models.RoleAccessor;
 import com.pinpype.batman.models.Session;
+import com.pinpype.batman.models.Size;
 import com.pinpype.batman.models.projectors.CheckPointProjector;
 import com.pinpype.batman.models.projectors.ShopProjector;
 import com.pinpype.batman.services.SizeService;
@@ -396,14 +397,39 @@ public class SizeController {
 
     }
 
-    @DeleteMapping("/forever")
-    @WithAuthentication(roles = { RoleAccessor.SUPERADMIN })
+    @DeleteMapping("/{activeSubscriptionTrackingId}")
+    @WithAuthentication
     public ResponseEntity<Map<String, Object>> deleteManyForever(HttpServletRequest request,
-            @RequestParam(name = "id", required = true) List<Long> ids) throws Exception {
+            @PathVariable Long activeSubscriptionTrackingId,
+            @RequestParam(name = "id", required = true) Set<Long> ids) throws Exception {
+
+        Session draftSession = request.getAttribute("activeSession") != null
+                ? Optional.of((Session) request.getAttribute("activeSession")).get()
+
+                : new Session();
+
+        CheckPointProjector activeSession = objectMapper.convertValue(draftSession,
+                new TypeReference<CheckPointProjector>() {
+                });
+
         HikariDataSource dataSource = hikariConnector.connect();
         Connection connection = null;
         try {
             connection = dataSource.getConnection();
+
+            if (!activeSession.getIsSuperadmin()) {
+                Set<ShopProjector> activeShops = activeSession
+                        .getIsActiveSubscriptionTracking(activeSubscriptionTrackingId)
+                        .getShops();
+               Set<Size> activeSizes = this.sizeService.getManyByIdsAndShopIds(connection, ids,
+                        activeShops.stream().map(shop -> shop.getId())
+                                .collect(Collectors.toSet()));
+
+                if (activeSizes.size() != ids.size()) {
+                    throw new HttpException("Size doesn't exist", HttpStatus.NOT_FOUND);
+                }
+            }
+
             sizeService.deleteManyForever(connection, ids);
             return ResponseEntity.status(HttpStatus.OK).body(new ResponseBuilder()
                     .setMethod(request.getMethod())

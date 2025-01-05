@@ -31,6 +31,7 @@ import com.pinpype.batman.helpers.query.DataOperatorTypeFilter;
 import com.pinpype.batman.helpers.query.DataQueryFilter;
 import com.pinpype.batman.helpers.query.DataTypeFilter;
 import com.pinpype.batman.models.Product;
+import com.pinpype.batman.models.Shop;
 import com.pinpype.batman.models.projectors.ShopProjector;
 
 @Service
@@ -192,6 +193,65 @@ public class ProductService {
                 });
 
         return activeProduct;
+    }
+
+    public Product getOneById(Connection connection, Long id) throws Exception {
+        List<DataFilter> productDataFilters = new ArrayList<DataFilter>();
+
+        productDataFilters.add(new DataFilter("p1", "p.id", DataTypeFilter.FILTER,
+                DataOperatorTypeFilter.LIKE,
+                DataFormatTypeFilter.STRING,
+                Optional.of(id)));
+
+        List<Map<String, Object>> activeProducts = this.getAll(
+                connection, productDataFilters,
+                Optional.of(List.of()),
+                Optional.of(List.of()));
+
+        if (activeProducts.size() == 0) {
+            throw new HttpException("Product not found`", HttpStatus.NOT_FOUND);
+        }
+
+        Product activeProduct = objectMapper.convertValue(activeProducts.get(0),
+                new TypeReference<Product>() {
+
+                });
+
+        return activeProduct;
+    }
+
+    public Set<Product> getManyByIdsAndShopIds(Connection connection, Set<Long> ids, Set<Long> shopIds) throws Exception {
+        List<DataFilter> productDataFilters = new ArrayList<DataFilter>();
+
+        productDataFilters.add(new DataFilter("p1", "p.id", DataTypeFilter.FILTER,
+                DataOperatorTypeFilter.ANY,
+                DataFormatTypeFilter.STRING,
+                Optional.of(String.format(" p.id IN (%s) ",
+                        ids.stream()
+                                .map(id -> String
+                                        .valueOf(id))
+                                .collect(Collectors.joining(
+                                        ", "))))));
+
+        productDataFilters.add(new DataFilter("p2", "sh.id", DataTypeFilter.FILTER,
+                DataOperatorTypeFilter.ANY,
+                DataFormatTypeFilter.STRING,
+                Optional.of(String.format(" sh.id IN (%s) ",
+                        shopIds.stream()
+                                .map(id -> String
+                                        .valueOf(id))
+                                .collect(Collectors.joining(
+                                        ", "))))));
+
+        List<Map<String, Object>> activeProducts = this.getAll(connection, productDataFilters,
+                Optional.of(List.of()),
+                Optional.of(List.of()));
+
+        Set<Product> result = objectMapper.convertValue(activeProducts,
+                new TypeReference<Set<Product>>() {
+
+                });
+        return result;
     }
 
     public Long getCount(Connection connection, List<DataFilter> dataFilters) throws Exception {
@@ -375,13 +435,35 @@ public class ProductService {
         }
     }
 
-    public void deleteManyForever(Connection connection, List<Long> inputIds) throws Exception {
+    public void clearManyMainImage(Connection connection, Set<Long> inputIds) throws Exception {
+
+        String sql = "UPDATE products SET main_image_path = ?, original_main_image_file_name WHERE id = ?";
+
+        try (PreparedStatement ps = connection.prepareStatement(sql)) {
+
+            for (Long inputId : inputIds) {
+                ps.setNull(1, Types.VARCHAR);
+                ps.setNull(2, Types.VARCHAR);
+                ps.setLong(3, inputId);
+                ps.addBatch();
+
+            }
+
+            ps.executeBatch();
+
+        } catch (Exception e) {
+            throw e;
+        }
+
+    }
+
+    public void deleteManyForever(Connection connection, Set<Long> ids) throws Exception {
 
         String sql = "DELETE FROM products WHERE id = ?";
 
         try (PreparedStatement ps = connection.prepareStatement(sql)) {
 
-            for (Long inputId : inputIds) {
+            for (Long inputId : ids) {
                 ps.setLong(1, inputId);
                 ps.addBatch();
             }

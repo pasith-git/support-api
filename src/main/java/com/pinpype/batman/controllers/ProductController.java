@@ -1,8 +1,10 @@
 package com.pinpype.batman.controllers;
 
+import java.io.File;
 import java.sql.Connection;
 import java.sql.SQLException;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -27,6 +29,7 @@ import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.pinpype.batman.aspect.WithAuthentication;
 import com.pinpype.batman.builders.ResponseBuilder;
+import com.pinpype.batman.configs.AppPropertiesConfig;
 import com.pinpype.batman.connectors.HikariConnector;
 import com.pinpype.batman.dto.CreateProductDto;
 import com.pinpype.batman.dto.UpdateProductDto;
@@ -37,6 +40,7 @@ import com.pinpype.batman.helpers.query.DataFormatTypeFilter;
 import com.pinpype.batman.helpers.query.DataOperatorTypeFilter;
 import com.pinpype.batman.helpers.query.DataTypeFilter;
 import com.pinpype.batman.helpers.query.SeperatorFilter;
+import com.pinpype.batman.models.Product;
 import com.pinpype.batman.models.RoleAccessor;
 import com.pinpype.batman.models.Session;
 import com.pinpype.batman.models.projectors.CheckPointProjector;
@@ -77,6 +81,9 @@ public class ProductController {
 
         @Autowired
         private SizeService sizeService;
+
+        @Autowired
+        private AppPropertiesConfig appProperties;
 
         @GetMapping
         @WithAuthentication()
@@ -251,13 +258,13 @@ public class ProductController {
                         connection = dataSource.getConnection();
                         List<Map<String, Object>> data = new ArrayList<>();
                         Long totalCount = 0L;
-            
+
                         if (filterEqualBySubscriptionTrackingId.isPresent() || activeSession.getIsSuperadmin()) {
-                            data = this.productService.getAll(connection, dataFilters, includeFields,
-                                    excludeFields);
-                            totalCount = this.productService.getCount(connection, dataFilters);
+                                data = this.productService.getAll(connection, dataFilters, includeFields,
+                                                excludeFields);
+                                totalCount = this.productService.getCount(connection, dataFilters);
                         }
-            
+
                         response.addHeader("X-total-length", totalCount.toString());
 
                         return ResponseEntity.status(HttpStatus.OK).body(new ResponseBuilder()
@@ -322,8 +329,9 @@ public class ProductController {
                                 {
                                         if (createDto.getCategoryId() != null) {
                                                 this.categoryService.getOneByIdAndShopIds(connection,
-                                                                createDto.getCategoryId(),
-                                                                activeShops);
+                                                                activeSubscriptionTrackingId,
+                                                                activeShops.stream().map(shop -> shop.getId())
+                                                                                .collect(Collectors.toSet()));
                                         }
 
                                         if (createDto.getTypeId() != null) {
@@ -409,7 +417,8 @@ public class ProductController {
                                                 if (updateDto.getCategoryId() != null) {
                                                         this.categoryService.getOneByIdAndShopIds(connection,
                                                                         updateDto.getCategoryId(),
-                                                                        activeShops);
+                                                                        activeShops.stream().map(shop -> shop.getId())
+                                                                                        .collect(Collectors.toSet()));
                                                 }
 
                                                 if (updateDto.getTypeId() != null) {
@@ -465,63 +474,56 @@ public class ProductController {
 
         @DeleteMapping("/{activeSubscriptionTrackingId}")
         @WithAuthentication
-        public ResponseEntity<Map<String, Object>> deleteMany(HttpServletRequest request,
-                @PathVariable Long activeSubscriptionTrackingId,
-                @RequestParam(name = "id", required = true) List<Long> ids) throws Exception {
-    
-            Session draftSession = request.getAttribute("activeSession") != null
-                    ? Optional.of((Session) request.getAttribute("activeSession")).get()
-                    : new Session();
-    
-            CheckPointProjector activeSession = objectMapper.convertValue(draftSession,
-                    new TypeReference<CheckPointProjector>() {
-                    });
-    
-            HikariDataSource dataSource = hikariConnector.connect();
-            Connection connection = null;
-            try {
-                connection = dataSource.getConnection();
-                productService.deleteMany(connection, ids);
-                return ResponseEntity.status(HttpStatus.OK).body(new ResponseBuilder()
-                        .setMethod(request.getMethod())
-                        .setPath(request.getRequestURI())
-                        .setStatus(HttpStatus.OK)
-                        .setMessage(MessageHelper.DELETED_SUCCESSFULLY)
-                        .getResponse());
-    
-            } catch (Exception e) {
-                if (connection != null) {
-                    try {
-                        connection.rollback();
-                        throw e;
-                    } catch (SQLException rollbackEx) {
-                        rollbackEx.printStackTrace();
-                        throw e;
-                    }
-                }
-                e.printStackTrace();
-                throw e;
-            } finally {
-                if (connection != null) {
-                    try {
-                        connection.close();
-                    } catch (SQLException closeEx) {
-                        closeEx.printStackTrace();
-                    }
-                }
-            }
-    
-        }
-
-        @DeleteMapping("/forever")
-        @WithAuthentication(roles = { RoleAccessor.SUPERADMIN })
         public ResponseEntity<Map<String, Object>> deleteManyForever(HttpServletRequest request,
-                        @RequestParam(name = "id", required = true) List<Long> ids) throws Exception {
+                        @PathVariable Long activeSubscriptionTrackingId,
+                        @RequestParam(name = "id", required = true) Set<Long> ids) throws Exception {
+
+                String prefixPath = "product-main-images/";
+                String resultUploadPath = appProperties.getUploadImagePath() + prefixPath;
+
+                Session draftSession = request.getAttribute("activeSession") != null
+                                ? Optional.of((Session) request.getAttribute("activeSession")).get()
+                                : new Session();
+
+                CheckPointProjector activeSession = objectMapper.convertValue(draftSession,
+                                new TypeReference<CheckPointProjector>() {
+                                });
+
                 HikariDataSource dataSource = hikariConnector.connect();
                 Connection connection = null;
                 try {
                         connection = dataSource.getConnection();
+
+                        Set<Product> activeProducts = new HashSet<>();
+
+                        if (!activeSession.getIsSuperadmin()) {
+                                Set<ShopProjector> activeShops = activeSession
+                                                .getIsActiveSubscriptionTracking(activeSubscriptionTrackingId)
+                                                .getShops();
+                                activeProducts = this.productService.getManyByIdsAndShopIds(connection,
+                                                ids,
+                                                activeShops.stream().map(shop -> shop.getId())
+                                                                .collect(Collectors.toSet()));
+
+                                if (activeProducts.size() != ids.size()) {
+                                        throw new HttpException("Product doesn't exist", HttpStatus.NOT_FOUND);
+                                }
+
+                        }
+
                         productService.deleteManyForever(connection, ids);
+
+                        for (Product activeProduct : activeProducts) {
+                                if (activeProduct.getMainImagePath() != null) {
+                                        new File(resultUploadPath + "original_" + activeProduct.getMainImagePath())
+                                                        .delete();
+                                        new File(resultUploadPath + "compressed_" + activeProduct.getMainImagePath())
+                                                        .delete();
+                                }
+                        }
+
+                        this.productService.clearManyMainImage(connection, ids);
+
                         return ResponseEntity.status(HttpStatus.OK).body(new ResponseBuilder()
                                         .setMethod(request.getMethod())
                                         .setPath(request.getRequestURI())
