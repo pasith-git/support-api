@@ -26,8 +26,6 @@ public class UpdateProductStockDto {
 
     private Long productId;
 
-    private Long currencyId;
-
     private Long sizeId;
 
     private Long shopId;

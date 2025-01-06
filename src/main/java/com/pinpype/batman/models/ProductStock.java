@@ -23,7 +23,6 @@ public class ProductStock {
     private BigDecimal price;
     private Integer quantity;
     private Long productId;
-    private Long currencyId;
     private Long shopId;
     private Long sizeId;
     private String description;

@@ -28,9 +28,6 @@ public class CreateProductStockDto {
     private Long productId;
 
     @NotNull
-    private Long currencyId;
-
-    @NotNull
     private Long sizeId;
 
     private String description;

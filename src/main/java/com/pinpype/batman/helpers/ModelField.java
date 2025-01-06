@@ -66,7 +66,7 @@ public class ModelField {
                         "category_id", "type_id", "brand_id", "description", "is_deleted", "created_at",
                         "updated_at" };
 
-        public static final String[] productStockFields = { "id", "price", "quantity", "product_id", "currency_id",
+        public static final String[] productStockFields = { "id", "price", "quantity", "product_id",
                         "shop_id",
                         "size_id",
                         "description", "is_deleted", "created_at",
