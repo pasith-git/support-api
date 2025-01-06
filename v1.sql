@@ -283,7 +283,6 @@ CREATE TABLE `product_stocks` (
   `quantity` int(11) NOT NULL DEFAULT 0,
   `description` text DEFAULT NULL,
   `product_id` bigint(20) NOT NULL,
-  `currency_id` bigint(20) NOT NULL,
   `size_id` bigint(20) NOT NULL,
   `is_deleted` tinyint(1) NOT NULL DEFAULT 0,
   `created_at` datetime NOT NULL,
@@ -291,11 +290,9 @@ CREATE TABLE `product_stocks` (
   `shop_id` bigint(20) NOT NULL,
   PRIMARY KEY (`id`),
   KEY `product_id` (`product_id`),
-  KEY `currency_id` (`currency_id`),
   KEY `size_id` (`size_id`),
   KEY `product_stocks_shops_FK` (`shop_id`),
   CONSTRAINT `product_stocks_ibfk_1` FOREIGN KEY (`product_id`) REFERENCES `products` (`id`),
-  CONSTRAINT `product_stocks_ibfk_2` FOREIGN KEY (`currency_id`) REFERENCES `currencies` (`id`),
   CONSTRAINT `product_stocks_ibfk_3` FOREIGN KEY (`size_id`) REFERENCES `sizes` (`id`),
   CONSTRAINT `product_stocks_shops_FK` FOREIGN KEY (`shop_id`) REFERENCES `shops` (`id`)
 ) ENGINE=InnoDB AUTO_INCREMENT=13 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
@@ -308,17 +305,17 @@ CREATE TABLE `product_stocks` (
 LOCK TABLES `product_stocks` WRITE;
 /*!40000 ALTER TABLE `product_stocks` DISABLE KEYS */;
 INSERT INTO `product_stocks` VALUES
-(1,150000.00,1000,NULL,1,1,1,0,'2024-12-17 16:56:55','2025-01-03 17:59:41',6),
-(3,50000.00,1000,NULL,5,1,2,0,'2025-01-03 17:42:09','2025-01-03 18:03:04',6),
-(4,45000.00,1000,NULL,4,1,2,0,'2025-01-03 17:43:45','2025-01-03 18:03:12',6),
-(5,45000.00,1000,NULL,3,1,2,0,'2025-01-03 17:57:11','2025-01-03 18:03:22',6),
-(6,45000.00,1000,NULL,6,1,2,0,'2025-01-03 18:05:07','2025-01-03 18:05:07',6),
-(7,55000.00,1000,NULL,7,1,2,0,'2025-01-03 18:05:20','2025-01-03 18:05:20',6),
-(8,48000.00,1000,NULL,8,1,2,0,'2025-01-03 18:05:36','2025-01-03 18:05:36',6),
-(9,150000.00,1000,NULL,9,1,4,0,'2025-01-04 08:57:54','2025-01-04 08:57:54',6),
-(10,35000.00,1000,NULL,9,1,3,0,'2025-01-04 08:58:21','2025-01-04 08:58:21',6),
-(11,170000.00,1000,NULL,10,1,4,0,'2025-01-04 08:58:35','2025-01-04 08:58:35',6),
-(12,150000.00,1000,NULL,11,1,4,0,'2025-01-04 08:58:49','2025-01-04 08:58:49',6);
+(1,150000.00,1000,NULL,1,1,0,'2024-12-17 16:56:55','2025-01-03 17:59:41',6),
+(3,50000.00,1000,NULL,5,2,0,'2025-01-03 17:42:09','2025-01-03 18:03:04',6),
+(4,45000.00,1000,NULL,4,2,0,'2025-01-03 17:43:45','2025-01-03 18:03:12',6),
+(5,45000.00,1000,NULL,3,2,0,'2025-01-03 17:57:11','2025-01-03 18:03:22',6),
+(6,45000.00,1000,NULL,6,2,0,'2025-01-03 18:05:07','2025-01-03 18:05:07',6),
+(7,55000.00,1000,NULL,7,2,0,'2025-01-03 18:05:20','2025-01-03 18:05:20',6),
+(8,48000.00,1000,NULL,8,2,0,'2025-01-03 18:05:36','2025-01-03 18:05:36',6),
+(9,150000.00,1000,NULL,9,4,0,'2025-01-04 08:57:54','2025-01-04 08:57:54',6),
+(10,35000.00,1000,NULL,9,3,0,'2025-01-04 08:58:21','2025-01-04 08:58:21',6),
+(11,170000.00,1000,NULL,10,4,0,'2025-01-04 08:58:35','2025-01-04 08:58:35',6),
+(12,150000.00,1000,NULL,11,4,0,'2025-01-04 08:58:49','2025-01-04 08:58:49',6);
 /*!40000 ALTER TABLE `product_stocks` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -445,7 +442,7 @@ INSERT INTO `sessions` VALUES
 (4,'Pinpype_d9vHJzKXx6eHxeqQIroycwVrTjSgyDcQd_kIKqrds7g','2024-11-24 09:15:00','Pinpype_fWuHgbMH40sti8udgAS-b8QQwCDanJGyXyUILZagqcg','2024-12-23 09:15:00',0,'PostmanRuntime/7.42.0','0:0:0:0:0:0:0:1',3,'2024-11-19 15:44:05','2024-11-23 09:15:37'),
 (6,'Pinpype_L2VbX8jNcw8ofeVRQIk7cyg7e6qdXxTy4abs-bOfBVQ','2024-12-14 17:11:00','Pinpype_V0x8DtqCKMGt65Fqa-9zd8wMIBF_7hh1puGiV_3vF1k','2025-01-12 17:11:00',0,'0:0:0:0:0:0:0:1','PostmanRuntime/7.43.0',1,'2024-12-13 17:11:10','2024-12-13 17:11:10'),
 (9,'Pinpype_xJnbrQo0EfhUkTYI7HMYaqmeGWzPYcxRLCxL16-bqFs','2024-12-29 07:05:00','Pinpype_2s6hn5xjCTwFOkswCGp9ZFuBlbJCyZjm5vBC0Ee8DVQ','2025-01-27 07:05:00',0,'PostmanRuntime/7.43.0','0:0:0:0:0:0:0:1',1,'2024-12-14 18:18:23','2024-12-28 07:05:39'),
-(17,'Pinpype_ze6zp2_bppplMxLte1K-frAlxPRfYZardKl3gp8se-A','2025-01-06 04:58:00','Pinpype_O9uwZYYfRB-TFW7j3QYp8VdSzo_0QWkRFddMwMzs6M8','2025-01-27 09:28:00',0,'Mozilla/5.0 (X11; Ubuntu; Linux x86_64; rv:133.0) Gecko/20100101 Firefox/133.0','127.0.0.1',1,'2024-12-28 09:28:12','2025-01-05 04:58:57');
+(17,'Pinpype_yTvP6R7Gp7oZbH0cSWa63WxnRRHThclFPs-aE4nkyzE','2025-01-07 15:07:00','Pinpype_O9uwZYYfRB-TFW7j3QYp8VdSzo_0QWkRFddMwMzs6M8','2025-01-27 09:28:00',0,'Mozilla/5.0 (X11; Ubuntu; Linux x86_64; rv:133.0) Gecko/20100101 Firefox/133.0','127.0.0.1',1,'2024-12-28 09:28:12','2025-01-06 15:07:06');
 /*!40000 ALTER TABLE `sessions` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -1508,7 +1505,6 @@ CREATE DEFINER=`pth`@`localhost` PROCEDURE `create_product_stock`(
     IN p_quantity INT(11),
     IN p_product_id BIGINT,
     IN p_size_id BIGINT,
-    IN p_currency_id BIGINT,
     IN p_description TEXT,
     IN p_is_deleted TINYINT(1),
     IN p_shop_id BIGINT,
@@ -1529,8 +1525,8 @@ BEGIN
    		
 	END;
 
-    	INSERT INTO product_stocks (price, quantity, product_id, size_id, currency_id, description, is_deleted, shop_id, created_at, updated_at)
-    	VALUES (p_price, p_quantity, p_product_id, p_size_id, p_currency_id, p_description, p_is_deleted, p_shop_id, NOW(), NOW());
+    	INSERT INTO product_stocks (price, quantity, product_id, size_id, description, is_deleted, shop_id, created_at, updated_at)
+    	VALUES (p_price, p_quantity, p_product_id, p_size_id, p_description, p_is_deleted, p_shop_id, NOW(), NOW());
    
        SET new_product_stock_id = LAST_INSERT_ID();  
 
@@ -2789,7 +2785,6 @@ CREATE DEFINER=`pth`@`localhost` PROCEDURE `update_product_stock`(
     IN p_quantity INT(11),
     IN p_product_id BIGINT,
     IN p_size_id BIGINT,
-    IN p_currency_id BIGINT,
     IN p_description TEXT,
     IN p_is_deleted TINYINT(1),
     IN p_clear_description TINYINT(1),
@@ -2822,7 +2817,6 @@ BEGIN
             ELSE COALESCE(p_quantity, quantity)
         END,
         product_id = COALESCE(p_product_id, product_id),
-        currency_id = COALESCE(p_currency_id, currency_id),
         size_id = COALESCE(p_size_id, size_id),
         is_deleted = COALESCE(p_is_deleted, is_deleted),
         description = CASE 
@@ -3682,4 +3676,4 @@ DELIMITER ;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
--- Dump completed on 2025-01-06  1:17:55
+-- Dump completed on 2025-01-07  0:53:30
