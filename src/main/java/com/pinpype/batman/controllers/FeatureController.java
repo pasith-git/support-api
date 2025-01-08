@@ -120,11 +120,11 @@ public class FeatureController {
         @Autowired
         private ObjectMapper objectMapper;
 
-        @PostMapping("/sell-products/{activeSubscriptionTrackingId}")
+        @PostMapping("/sell-products")
         @WithAuthentication
         public ResponseEntity<Map<String, Object>> sellProducts(HttpServletRequest request,
-                        @PathVariable Long activeSubscriptionTrackingId,
-                        @Valid @RequestBody CreateSellProductsDto createDto,
+                        @RequestParam(name = "filter_equal_by_subscription_tracking_id", required = false) Optional<String> filterEqualBySubscriptionTrackingId,
+                        @Valid @RequestBody CreateSellProductsDto inputDto,
                         HttpServletResponse response) throws Exception {
 
                 Session draftSession = request.getAttribute("activeSession") != null
@@ -135,7 +135,8 @@ public class FeatureController {
                                 new TypeReference<CheckPointProjector>() {
                                 });
 
-                activeSession.getIsActiveSubscriptionTracking(activeSubscriptionTrackingId);
+                activeSession.getIsActiveSubscriptionTracking(Long.parseLong(
+                        filterEqualBySubscriptionTrackingId.get()));
 
                 HikariDataSource dataSource = hikariConnector.connect();
                 Connection connection = null;
@@ -149,7 +150,7 @@ public class FeatureController {
                                         DataOperatorTypeFilter.ANY,
                                         DataFormatTypeFilter.STRING,
                                         Optional.of(String.format(" ps.id IN (%s) ",
-                                                        createDto.getDetails().stream()
+                                        inputDto.getDetails().stream()
                                                                         .map(v -> String.valueOf(v.getProductStockId()))
                                                                         .collect(Collectors.joining(", "))))));
 
@@ -158,7 +159,7 @@ public class FeatureController {
                                         Optional.of(List.of()),
                                         Optional.of(List.of()));
 
-                        if (createDto.getDetails().size() != baseActiveProductStocks.size()) {
+                        if (inputDto.getDetails().size() != baseActiveProductStocks.size()) {
                                 throw new HttpException("Some of product stocks is not found", HttpStatus.NOT_FOUND);
                         }
 
@@ -166,7 +167,7 @@ public class FeatureController {
                                         new TypeReference<Set<ProductStock>>() {
                                         });
 
-                        Map<Long, CreateSellProductDetailsDto> detailsMap = createDto.getDetails().stream()
+                        Map<Long, CreateSellProductDetailsDto> detailsMap = inputDto.getDetails().stream()
                                         .collect(Collectors.toMap(CreateSellProductDetailsDto::getProductStockId,
                                                         dto -> dto));
 
@@ -227,24 +228,28 @@ public class FeatureController {
                                                 totalPrice.add(totalPrice.multiply(activeVat.getRate())));
                         }
 
-                        if (createDto.getReceivedAmount().compareTo(totalPrice) == -1) {
+                        if (inputDto.getReceivedAmount().compareTo(totalPrice) == -1) {
                                 throw new HttpException("Insufficient amount", HttpStatus.BAD_REQUEST);
                         }
 
                         Long orderCount = this.orderService.getCount(connection, new ArrayList<>()) + 1;
-
-                        createOrderDto.setOrderRef(RefGenerator.generateOrderRef(orderCount.intValue()));
-                        createOrderDto.setReceivedAmount(createDto.getReceivedAmount());
+                        
+                        if(inputDto.getOrderRef().equals(null)){
+                                createOrderDto.setOrderRef(RefGenerator.generateOrderRef(orderCount.intValue()));
+                        }else{
+                                createOrderDto.setOrderRef(inputDto.getOrderRef());
+                        }
+                        createOrderDto.setReceivedAmount(inputDto.getReceivedAmount());
                         createOrderDto.setOrderDetails(createOrderDetailDtos);
                         createOrderDto.setTotalPrice(totalPrice);
-                        createOrderDto.setStatus(createDto.getStatus().toString());
-                        createOrderDto.setPaymentType(createDto.getPaymentType().toString());
-                        createOrderDto.setCustomerId(createDto.getCustomerId());
+                        createOrderDto.setStatus(inputDto.getStatus().toString());
+                        createOrderDto.setPaymentType(inputDto.getPaymentType().toString());
+                        createOrderDto.setCustomerId(inputDto.getCustomerId());
                         createOrderDto.setOperatedId(activeSession.getUserId());
                         createOrderDto.setOperatedAt(
                                         DateHelper.convertLocalDateTimeToString(LocalDateTime.now(),
                                                         DateHelper.DATE_TIME));
-                        createOrderDto.setDescription(createDto.getDescription());
+                        createOrderDto.setDescription(inputDto.getDescription());
 
                         Map<String, Object> activeOrder = this.orderService.createOne(connection, createOrderDto);
 

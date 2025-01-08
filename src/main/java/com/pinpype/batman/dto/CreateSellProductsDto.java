@@ -39,4 +39,6 @@ public class CreateSellProductsDto {
 
     private String description;
 
+    private String orderRef;
+
 }
