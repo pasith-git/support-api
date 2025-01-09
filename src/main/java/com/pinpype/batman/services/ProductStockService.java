@@ -106,6 +106,9 @@ public class ProductStockService {
                         "JSON_OBJECT(%s)",
                         resultColumns))
                 .join("LEFT JOIN products p ON p.id = ps.product_id")
+                .join("LEFT JOIN categories c ON c.id = p.category_id")
+                .join("LEFT JOIN types t ON t.id = p.type_id")
+                .join("LEFT JOIN brands b ON b.id = p.brand_id")
                 .join("LEFT JOIN shop_products sp ON sp.product_id = p.id")
                 .join("LEFT JOIN shops sh ON sh.id = sp.shop_id")
                 .join("LEFT JOIN sizes sz ON sz.id = ps.size_id")
@@ -214,6 +217,9 @@ public class ProductStockService {
                 .select(String.format(
                         "COUNT(DISTINCT ps.id)"))
                         .join("LEFT JOIN products p ON p.id = ps.product_id")
+                        .join("LEFT JOIN categories c ON c.id = p.category_id")
+                        .join("LEFT JOIN types t ON t.id = p.type_id")
+                        .join("LEFT JOIN brands b ON b.id = p.brand_id")
                         .join("LEFT JOIN shop_products sp ON sp.product_id = p.id")
                         .join("LEFT JOIN shops sh ON sh.id = sp.shop_id")
                         .join("LEFT JOIN sizes sz ON sz.id = ps.size_id")

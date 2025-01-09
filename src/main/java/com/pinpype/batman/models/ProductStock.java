@@ -2,8 +2,6 @@ package com.pinpype.batman.models;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
-import java.util.HashSet;
-import java.util.Set;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
 

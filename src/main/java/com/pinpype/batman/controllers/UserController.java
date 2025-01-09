@@ -161,7 +161,7 @@ public class UserController {
                 if (filterLikeByUsername.isPresent()) {
                         dataFilters.add(new DataFilter("filter_like_by_username", "u.username",
                                         DataTypeFilter.FILTER,
-                                        DataOperatorTypeFilter.IN,
+                                        DataOperatorTypeFilter.LIKE,
                                         DataFormatTypeFilter.STRING, filterLikeByUsername));
                 }
 

@@ -77,6 +77,9 @@ public class ProductStockController {
         public ResponseEntity<Map<String, Object>> getAll(HttpServletRequest request, HttpServletResponse response,
                         @RequestParam(name = "filter_equal_by_subscription_tracking_id", required = false) Optional<String> filterEqualBySubscriptionTrackingId,
                         @RequestParam(name = "filter_global", required = false) Optional<String> filterGlobal,
+                        @RequestParam(name = "filter_in_by_category_name", required = false) Optional<String> filterInByCategoryName,
+                        @RequestParam(name = "filter_in_by_type_name", required = false) Optional<String> filterInByTypeName,
+                        @RequestParam(name = "filter_in_by_brand_name", required = false) Optional<String> filterInByBrandName,
                         @RequestParam(name = "filter_like_by_price", required = false) Optional<String> filterLikeByPrice,
                         @RequestParam(name = "filter_like_by_description", required = false) Optional<String> filterLikeByDescription,
                         @RequestParam(name = "filter_date_time_between_by_created_at", required = false) Optional<String> filterDateTimeBetweenByCreatedAt,
@@ -123,6 +126,27 @@ public class ProductStockController {
                                                         activeShops.stream()
                                                                         .map(shop -> String.valueOf(shop.getId()))
                                                                         .collect(Collectors.joining(", "))))));
+                }
+
+                if(filterInByCategoryName.isPresent()){
+                        dataFilters.add(new DataFilter("filter_in_by_category_name", "c.name",
+                        DataTypeFilter.FILTER,
+                        DataOperatorTypeFilter.IN,
+                        DataFormatTypeFilter.STRING, filterInByCategoryName));
+                }
+
+                if(filterInByTypeName.isPresent()){
+                        dataFilters.add(new DataFilter("filter_in_by_type_name", "t.name",
+                        DataTypeFilter.FILTER,
+                        DataOperatorTypeFilter.IN,
+                        DataFormatTypeFilter.STRING, filterInByTypeName));
+                }
+
+                if(filterInByBrandName.isPresent()){
+                        dataFilters.add(new DataFilter("filter_in_by_brand_name", "b.name",
+                        DataTypeFilter.FILTER,
+                        DataOperatorTypeFilter.IN,
+                        DataFormatTypeFilter.STRING, filterInByBrandName));
                 }
 
                 if (filterGlobal.isPresent()) {
