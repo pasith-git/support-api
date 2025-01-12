@@ -82,7 +82,28 @@ public class ProductStockService {
                         .getQueryJoinColumnSafetyAsJson()
                 : "";
 
-        String[] productColumns = { "id", "name", "original_main_image_file_name", "main_image_path"  };
+        String[] orderFields = ModelField.orderFields;
+
+        Boolean orderColumns = excludeFields.isPresent() ? !excludeFields.get().contains("order")
+                : includeFields.isPresent() ? includeFields.get().contains("order") : true;
+
+        String queryOrderColumns = orderColumns ? "'order', "
+                + new QueryStringBuilder().setPrefix("o").setColumn(orderFields)
+                        .getQueryJoinColumnSafetyAsJson()
+                : "";
+
+        String[] orderDetailColumns = { "price", "quantity", "latest_stock", "order_id" };
+
+        Boolean orderDetailFieldExists = excludeFields.isPresent()
+                ? !excludeFields.get().contains("order_details")
+                : includeFields.isPresent() ? includeFields.get().contains("order_details") : true;
+
+        String queryOrderDetailColumns = orderDetailFieldExists
+                ? "'order_details', " + new QueryStringBuilder().setPrefix("od")
+                        .setColumn(orderDetailColumns).getQueryJoinColumnSafetyAsJsonArrayNoId("order_id", queryOrderColumns)
+                : "";
+
+        String[] productColumns = { "id", "name", "original_main_image_file_name", "main_image_path" };
 
         Boolean productFieldExists = excludeFields.isPresent()
                 ? !excludeFields.get().contains("product")
@@ -97,7 +118,8 @@ public class ProductStockService {
         QueryBuilder queryBuilder = new QueryBuilder();
 
         String resultColumns = String.join(", ",
-                List.of(queryMainColumns, querySizeColumns, queryShopColumns, queryProductColumns)
+                List.of(queryMainColumns, querySizeColumns, queryShopColumns, queryProductColumns,
+                        queryOrderDetailColumns)
                         .stream()
                         .filter(value -> !value.isEmpty()).collect(Collectors.toList()));
 
@@ -112,6 +134,8 @@ public class ProductStockService {
                 .join("LEFT JOIN shop_products sp ON sp.product_id = p.id")
                 .join("LEFT JOIN shops sh ON sh.id = sp.shop_id")
                 .join("LEFT JOIN sizes sz ON sz.id = ps.size_id")
+                .join("LEFT JOIN order_details od ON od.product_stock_id = ps.id")
+                .join("LEFT JOIN orders o ON o.id = od.order_id")
                 .groupBy("ps.id")
                 .from("product_stocks ps");
 
@@ -172,7 +196,8 @@ public class ProductStockService {
         return result;
     }
 
-    public Set<ProductStock> getManyByIdsAndShopIds(Connection connection, Set<Long> ids, Set<Long> shopIds) throws Exception {
+    public Set<ProductStock> getManyByIdsAndShopIds(Connection connection, Set<Long> ids, Set<Long> shopIds)
+            throws Exception {
         List<DataFilter> productStockDataFilters = new ArrayList<DataFilter>();
 
         productStockDataFilters.add(new DataFilter("p1", "ps.id", DataTypeFilter.FILTER,
@@ -216,13 +241,15 @@ public class ProductStockService {
         queryBuilder
                 .select(String.format(
                         "COUNT(DISTINCT ps.id)"))
-                        .join("LEFT JOIN products p ON p.id = ps.product_id")
-                        .join("LEFT JOIN categories c ON c.id = p.category_id")
-                        .join("LEFT JOIN types t ON t.id = p.type_id")
-                        .join("LEFT JOIN brands b ON b.id = p.brand_id")
-                        .join("LEFT JOIN shop_products sp ON sp.product_id = p.id")
-                        .join("LEFT JOIN shops sh ON sh.id = sp.shop_id")
-                        .join("LEFT JOIN sizes sz ON sz.id = ps.size_id")
+                .join("LEFT JOIN products p ON p.id = ps.product_id")
+                .join("LEFT JOIN categories c ON c.id = p.category_id")
+                .join("LEFT JOIN types t ON t.id = p.type_id")
+                .join("LEFT JOIN brands b ON b.id = p.brand_id")
+                .join("LEFT JOIN shop_products sp ON sp.product_id = p.id")
+                .join("LEFT JOIN shops sh ON sh.id = sp.shop_id")
+                .join("LEFT JOIN sizes sz ON sz.id = ps.size_id")
+                .join("LEFT JOIN order_details od ON od.product_stock_id = ps.id")
+                .join("LEFT JOIN orders o ON o.id = od.order_id")
                 .from("product_stocks ps");
 
         DataQueryFilter dataQueryFilter = new DataQueryFilter();

@@ -2,6 +2,8 @@ package com.pinpype.batman.models;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.HashSet;
+import java.util.Set;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
 
@@ -33,4 +35,5 @@ public class ProductStock {
     private Shop shop = new Shop();
     private Size size = new Size();
     private Currency currency = new Currency(); 
+    private Set<OrderDetail> orderDetails = new HashSet<>();
 }

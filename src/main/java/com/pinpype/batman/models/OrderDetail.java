@@ -19,4 +19,5 @@ public class OrderDetail {
     private Integer quantity;
     private Integer latestStock;
     private BigDecimal price;
+    private Order order = new Order();
 }

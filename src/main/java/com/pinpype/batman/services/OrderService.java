@@ -176,6 +176,7 @@ public class OrderService {
                                 .join("LEFT JOIN categories c ON c.id = p.category_id")
                                 .join("LEFT JOIN types t ON t.id = p.type_id")
                                 .join("LEFT JOIN brands b ON b.id = p.brand_id")
+                                .join("LEFT JOIN shops sh ON sh.id = ps.shop_id")
                                 .groupBy("o.id")
                                 .from("orders o");
 
@@ -225,6 +226,10 @@ public class OrderService {
                                 .join("LEFT JOIN order_details od ON od.order_id = o.id")
                                 .join("LEFT JOIN product_stocks ps ON ps.id = od.product_stock_id")
                                 .join("LEFT JOIN products p ON p.id = ps.product_id")
+                                .join("LEFT JOIN categories c ON c.id = p.category_id")
+                                .join("LEFT JOIN types t ON t.id = p.type_id")
+                                .join("LEFT JOIN brands b ON b.id = p.brand_id")
+                                .join("LEFT JOIN shops sh ON sh.id = ps.shop_id")
                                 .from("orders o");
 
                 DataQueryFilter dataQueryFilter = new DataQueryFilter();

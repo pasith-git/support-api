@@ -37,4 +37,5 @@ public class Order {
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private LocalDateTime updatedAt;
     private Set<OrderDetail> orderDetails = new HashSet<>();
+    private Boolean isDeleted;
 }

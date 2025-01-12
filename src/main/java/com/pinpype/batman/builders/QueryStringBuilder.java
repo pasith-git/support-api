@@ -86,6 +86,29 @@ public class QueryStringBuilder {
                 String.join(", ", resultColumnList));
     }
 
+    public String getQueryJoinColumnSafetyAsJsonArrayNoId(String id, String query) {
+        List<String> resultColumnList = new ArrayList<String>();
+        for (int i = 0; i < this.columnList.size(); i++) {
+            resultColumnList
+                    .add(String.format("'%s', %s.%s", this.columnList.get(i), this.prefix, this.columnList.get(i)));
+        }
+        return String.format("IF(COUNT(%s.%s) > 0, JSON_ARRAYAGG(JSON_OBJECT(%s, %s)), JSON_ARRAY())",
+                this.prefix, id, query,
+                String.join(", ", resultColumnList));
+    }
+
+
+    public String getQueryJoinColumnSafetyAsJsonArrayNoId(String id) {
+        List<String> resultColumnList = new ArrayList<String>();
+        for (int i = 0; i < this.columnList.size(); i++) {
+            resultColumnList
+                    .add(String.format("'%s', %s.%s", this.columnList.get(i), this.prefix, this.columnList.get(i)));
+        }
+        return String.format("IF(COUNT(%s.%s) > 0, JSON_ARRAYAGG(JSON_OBJECT(%s)), JSON_ARRAY())",
+                this.prefix, id,
+                String.join(", ", resultColumnList));
+    }
+
     public String getQueryJoinColumnSafetyAsArray() {
         List<String> resultColumnList = new ArrayList<String>();
         for (int i = 0; i < this.columnList.size(); i++) {

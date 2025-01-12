@@ -128,29 +128,48 @@ public class ProductStockController {
                                                                         .collect(Collectors.joining(", "))))));
                 }
 
-                if(filterInByCategoryName.isPresent()){
+                if (filterInByCategoryName.isPresent()) {
                         dataFilters.add(new DataFilter("filter_in_by_category_name", "c.name",
-                        DataTypeFilter.FILTER,
-                        DataOperatorTypeFilter.IN,
-                        DataFormatTypeFilter.STRING, filterInByCategoryName));
+                                        DataTypeFilter.FILTER,
+                                        DataOperatorTypeFilter.IN,
+                                        DataFormatTypeFilter.STRING, filterInByCategoryName));
                 }
 
-                if(filterInByTypeName.isPresent()){
+                if (filterInByTypeName.isPresent()) {
                         dataFilters.add(new DataFilter("filter_in_by_type_name", "t.name",
-                        DataTypeFilter.FILTER,
-                        DataOperatorTypeFilter.IN,
-                        DataFormatTypeFilter.STRING, filterInByTypeName));
+                                        DataTypeFilter.FILTER,
+                                        DataOperatorTypeFilter.IN,
+                                        DataFormatTypeFilter.STRING, filterInByTypeName));
                 }
 
-                if(filterInByBrandName.isPresent()){
+                if (filterInByBrandName.isPresent()) {
                         dataFilters.add(new DataFilter("filter_in_by_brand_name", "b.name",
-                        DataTypeFilter.FILTER,
-                        DataOperatorTypeFilter.IN,
-                        DataFormatTypeFilter.STRING, filterInByBrandName));
+                                        DataTypeFilter.FILTER,
+                                        DataOperatorTypeFilter.IN,
+                                        DataFormatTypeFilter.STRING, filterInByBrandName));
                 }
 
                 if (filterGlobal.isPresent()) {
-
+                        dataFilters.add(new DataFilter("filter_global_like_by_product_name", "p.name",
+                                        DataTypeFilter.FILTER,
+                                        DataOperatorTypeFilter.LIKE,
+                                        DataFormatTypeFilter.STRING, SeperatorFilter.OR, filterGlobal));
+                        dataFilters.add(new DataFilter("filter_global_like_by_size_name", "sz.name",
+                                        DataTypeFilter.FILTER,
+                                        DataOperatorTypeFilter.LIKE,
+                                        DataFormatTypeFilter.STRING, SeperatorFilter.OR, filterGlobal));
+                        dataFilters.add(new DataFilter("filter_global_like_by_type_name", "t.name",
+                                        DataTypeFilter.FILTER,
+                                        DataOperatorTypeFilter.LIKE,
+                                        DataFormatTypeFilter.STRING, SeperatorFilter.OR, filterGlobal));
+                        dataFilters.add(new DataFilter("filter_global_like_by_category_name", "c.name",
+                                        DataTypeFilter.FILTER,
+                                        DataOperatorTypeFilter.LIKE,
+                                        DataFormatTypeFilter.STRING, SeperatorFilter.OR, filterGlobal));
+                        dataFilters.add(new DataFilter("filter_global_like_by_brand_name", "b.name",
+                                        DataTypeFilter.FILTER,
+                                        DataOperatorTypeFilter.LIKE,
+                                        DataFormatTypeFilter.STRING, SeperatorFilter.OR, filterGlobal));
                         dataFilters.add(new DataFilter("filter_global_like_by_price", "ps.price",
                                         DataTypeFilter.FILTER,
                                         DataOperatorTypeFilter.LIKE,
@@ -338,7 +357,6 @@ public class ProductStockController {
                                                                 inputDto.getProductId(), activeShops);
                                         }
 
-                                        
                                 }
 
                         }
