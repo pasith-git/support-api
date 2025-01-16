@@ -104,24 +104,34 @@ public class OrderService {
                                 : includeFields.isPresent() ? includeFields.get().contains("product") : true;
 
                 String queryProductColumns = productColumns ? "'product', "
-                                + new QueryStringBuilder().setPrefix("p").setColumn(productFields)
+                                + new QueryStringBuilder().setPrefix("p2").setColumn(productFields)
                                                 .getQueryJoinColumnSafetyAsJson(resultNestedProductColumns)
+                                : "";
+
+                String[] sizeFields = {"name", "description"};
+
+                Boolean sizeColumns = excludeFields.isPresent() ? !excludeFields.get().contains("size")
+                                : includeFields.isPresent() ? includeFields.get().contains("size") : true;
+
+                String querySizeColumns = sizeColumns ? "'size', "
+                                + new QueryStringBuilder().setPrefix("sz").setColumn(sizeFields)
+                                                .getQueryJoinColumnSafetyAsJson()
                                 : "";
 
                 String[] productStockFields = ModelField.productStockFields;
 
                 Boolean productStockColumns = excludeFields.isPresent()
-                                ? !excludeFields.get().contains("product_stocks")
-                                : includeFields.isPresent() ? includeFields.get().contains("product_stocks") : true;
+                                ? !excludeFields.get().contains("product_stock")
+                                : includeFields.isPresent() ? includeFields.get().contains("product_stock") : true;
 
-                String queryProductStockColumns = productStockColumns ? "'product_stocks', "
+                String queryProductStockColumns = productStockColumns ? "'product_stock', "
                                 + (productColumns
-                                                ? new QueryStringBuilder().setPrefix("ps").setColumn(productStockFields)
-                                                                .getQueryJoinColumnSafetyAsJsonArray(
-                                                                                queryProductColumns)
+                                                ? new QueryStringBuilder().setPrefix("ps2").setColumn(productStockFields)
+                                                                .getQueryJoinColumnSafetyAsJson(
+                                                                                queryProductColumns + ", " + querySizeColumns)
                                                 : new QueryStringBuilder()
-                                                                .setPrefix("ps").setColumn(productStockFields)
-                                                                .getQueryJoinColumnSafetyAsJsonArray())
+                                                                .setPrefix("ps2").setColumn(productStockFields)
+                                                                .getQueryJoinColumnSafetyAsJson())
                                 : "";
 
                 String[] orderDetailFields = ModelField.orderDetailFields;
@@ -147,6 +157,7 @@ public class OrderService {
                                                 "JSON_ARRAYAGG(JSON_OBJECT(%s))",
                                                 resultSubscriptionTrackingColumns))
                                 .join("LEFT JOIN product_stocks ps2 ON ps2.id = od2.product_stock_id")
+                                .join("LEFT JOIN products p2 ON p2.id = ps2.product_id")
                                 .where("od2.order_id = od.order_id")
                                 .from("order_details od2");
 
@@ -177,6 +188,7 @@ public class OrderService {
                                 .join("LEFT JOIN types t ON t.id = p.type_id")
                                 .join("LEFT JOIN brands b ON b.id = p.brand_id")
                                 .join("LEFT JOIN shops sh ON sh.id = ps.shop_id")
+                                .join("LEFT JOIN sizes sz ON sz.id = ps.size_id")
                                 .groupBy("o.id")
                                 .from("orders o");
 
@@ -230,6 +242,7 @@ public class OrderService {
                                 .join("LEFT JOIN types t ON t.id = p.type_id")
                                 .join("LEFT JOIN brands b ON b.id = p.brand_id")
                                 .join("LEFT JOIN shops sh ON sh.id = ps.shop_id")
+                                .join("LEFT JOIN sizes sz ON sz.id = ps.size_id")
                                 .from("orders o");
 
                 DataQueryFilter dataQueryFilter = new DataQueryFilter();

@@ -26,10 +26,10 @@ public class Application {
 			@Override
 			public void addCorsMappings(@NonNull CorsRegistry registry) {
 				registry.addMapping("/**")
+				.allowedOrigins("http://192.168.100.9:3000")
+				.allowedMethods("GET", "POST", "PUT", "DELETE", "OPTIONS")
 						.allowCredentials(true)
 						.allowedHeaders("*")
-						.allowedMethods("*")
-						.allowedOrigins("http://localhost:3001", "http://localhost:3000", "http://localhost:3003")
 						.exposedHeaders("X-total-length", "PP-auth-token", "X-Authorization-Refresh");
 			}
 		};

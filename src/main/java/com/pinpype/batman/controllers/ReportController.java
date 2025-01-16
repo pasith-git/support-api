@@ -123,7 +123,7 @@ public class ReportController {
             connection = dataSource.getConnection();
             Map<String, Object> data = new LinkedHashMap<>();
 
-            List<Map<String, Object>> productStockData = new ArrayList<>();
+            List<Map<String, Object>> orderData = new ArrayList<>();
 
             Long totalBrandCount = 0L;
             Long totalCategoryCount = 0L;
@@ -132,7 +132,7 @@ public class ReportController {
             Long totalOrderCount = 0L;
 
             if (filterEqualBySubscriptionTrackingId.isPresent() || activeSession.getIsSuperadmin()) {
-                productStockData = this.productStockService.getAll(connection, dataFilters, includeProductStockFields,
+                orderData = this.orderService.getAll(connection, dataFilters, includeProductStockFields,
                 excludeProductStockFields);
                 totalBrandCount = brandService.getCount(connection, dataFilters);
                 totalCategoryCount = categoryService.getCount(connection, dataFilters);
@@ -145,7 +145,7 @@ public class ReportController {
             data.put("type_total", totalTypeCount);
             data.put("category_total", totalCategoryCount);
             data.put("product_total", totalProductCount);
-            data.put("product_stocks", productStockData);
+            data.put("order_data", orderData);
             data.put("order_total", totalOrderCount);
 
             return ResponseEntity.status(HttpStatus.OK).body(new ResponseBuilder()
