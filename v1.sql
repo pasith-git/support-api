@@ -165,7 +165,7 @@ CREATE TABLE `menus` (
   KEY `role_id` (`role_id`),
   CONSTRAINT `menus_ibfk_1` FOREIGN KEY (`parent_id`) REFERENCES `menus` (`id`) ON DELETE SET NULL,
   CONSTRAINT `menus_ibfk_2` FOREIGN KEY (`role_id`) REFERENCES `roles` (`id`) ON DELETE SET NULL
-) ENGINE=InnoDB AUTO_INCREMENT=45 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=46 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -187,7 +187,8 @@ INSERT INTO `menus` VALUES
 (41,'fluent-mdl2:product-variant',99,'Products','/management/products',40,NULL,0,'2024-12-29 03:58:27','2024-12-29 03:58:27'),
 (42,'system-uicons:box-open',89,'Stocks','/management/stocks',40,NULL,0,'2024-12-29 03:59:53','2024-12-29 03:59:53'),
 (43,'lsicon:order-filled',1099,'Orders','/orders',NULL,NULL,0,'2025-01-03 16:24:58','2025-01-03 16:24:58'),
-(44,'ic:round-dashboard',1199,'Dashboard','/dashboard',NULL,NULL,0,'2025-01-11 19:29:47','2025-01-11 19:29:47');
+(44,'ic:round-dashboard',1199,'Dashboard','/dashboard',NULL,NULL,0,'2025-01-11 19:29:47','2025-01-11 19:29:47'),
+(45,'mingcute:list-search-fill',1098,'Order details','/management/order-details',NULL,NULL,0,'2025-01-18 12:26:31','2025-01-18 12:26:31');
 /*!40000 ALTER TABLE `menus` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -267,7 +268,15 @@ INSERT INTO `order_details` VALUES
 (27,10,1,881,35000.00),
 (28,3,1,987,50000.00),
 (28,4,1,985,45000.00),
-(28,6,1,995,45000.00);
+(28,6,1,995,45000.00),
+(29,4,3,984,45000.00),
+(30,3,1,986,50000.00),
+(30,4,1,981,45000.00),
+(30,5,1,990,45000.00),
+(31,8,1,994,48000.00),
+(31,11,1,996,170000.00),
+(32,6,1,994,45000.00),
+(32,9,1,991,150000.00);
 /*!40000 ALTER TABLE `order_details` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -302,7 +311,7 @@ CREATE TABLE `orders` (
   CONSTRAINT `orders_ibfk_1` FOREIGN KEY (`operated_id`) REFERENCES `users` (`id`),
   CONSTRAINT `orders_ibfk_2` FOREIGN KEY (`customer_id`) REFERENCES `users` (`id`),
   CONSTRAINT `orders_ibfk_3` FOREIGN KEY (`vat_id`) REFERENCES `vats` (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=29 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=33 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -332,7 +341,11 @@ INSERT INTO `orders` VALUES
 (25,'PP|1601251736960711640|9di9v',45000.00,NULL,'FAILED','CASH',100000.00,'2025-01-15 17:05:00',0,1,NULL,NULL,'2025-01-15 17:05:30','2025-01-15 17:05:30',48150.00),
 (26,'PP|1601251736964392303|lheh1',50000.00,NULL,'DEFERRED','CASH',100000.00,'2025-01-15 18:06:00',0,1,NULL,NULL,'2025-01-15 18:06:44','2025-01-15 18:06:44',53500.00),
 (27,'PP|1701251737049516275|57m4x',35000.00,NULL,'PENDING','CASH',50000.00,'2025-01-16 17:45:00',0,1,NULL,NULL,'2025-01-16 17:45:37','2025-01-16 17:45:37',37450.00),
-(28,'PP|1701251737049553533|w2a37',140000.00,'test','SUCCESS','CASH',200000.00,'2025-01-16 17:46:00',0,1,NULL,NULL,'2025-01-16 17:46:13','2025-01-16 17:46:13',149800.00);
+(28,'PP|1701251737049553533|w2a37',140000.00,'test','SUCCESS','CASH',200000.00,'2025-01-16 17:46:00',0,1,NULL,NULL,'2025-01-16 17:46:13','2025-01-16 17:46:13',149800.00),
+(29,'PP|1701251737130764430|68c77',135000.00,NULL,'SUCCESS','CASH',200000.00,'2025-01-17 16:19:00',0,1,NULL,NULL,'2025-01-17 16:19:39','2025-01-17 16:19:39',144450.00),
+(30,'PP|1801251737206244554|uecz0',140000.00,'18/01/2025','SUCCESS','CASH',160000.00,'2025-01-18 13:17:00',0,1,NULL,NULL,'2025-01-18 13:17:58','2025-01-18 13:17:58',149800.00),
+(31,'PP|1901251737221780029|ldd1l',218000.00,'test','SUCCESS','CASH',240000.00,'2025-01-18 17:39:00',0,1,NULL,NULL,'2025-01-18 17:39:34','2025-01-18 17:39:34',233260.00),
+(32,'PP|1901251737223319871|9ub3t',195000.00,NULL,'SUCCESS','CASH',215000.00,'2025-01-18 18:02:00',0,1,NULL,NULL,'2025-01-18 18:02:23','2025-01-18 18:02:23',208650.00);
 /*!40000 ALTER TABLE `orders` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -372,15 +385,15 @@ LOCK TABLES `product_stocks` WRITE;
 /*!40000 ALTER TABLE `product_stocks` DISABLE KEYS */;
 INSERT INTO `product_stocks` VALUES
 (1,150000.00,1000,NULL,1,1,0,'2024-12-17 16:56:55','2025-01-03 17:59:41',6),
-(3,50000.00,986,NULL,5,2,0,'2025-01-03 17:42:09','2025-01-16 17:46:13',6),
-(4,45000.00,984,NULL,4,2,0,'2025-01-03 17:43:45','2025-01-16 17:46:13',6),
-(5,45000.00,990,NULL,3,2,0,'2025-01-03 17:57:11','2025-01-15 17:05:30',6),
-(6,45000.00,994,NULL,6,2,0,'2025-01-03 18:05:07','2025-01-16 17:46:13',6),
+(3,50000.00,985,NULL,5,2,0,'2025-01-03 17:42:09','2025-01-18 13:17:58',6),
+(4,45000.00,980,NULL,4,2,0,'2025-01-03 17:43:45','2025-01-18 13:17:58',6),
+(5,45000.00,989,NULL,3,2,0,'2025-01-03 17:57:11','2025-01-18 13:17:58',6),
+(6,45000.00,993,NULL,6,2,0,'2025-01-03 18:05:07','2025-01-18 18:02:23',6),
 (7,55000.00,985,NULL,7,2,0,'2025-01-03 18:05:20','2025-01-14 18:15:24',6),
-(8,48000.00,994,NULL,8,2,0,'2025-01-03 18:05:36','2025-01-07 17:52:14',6),
-(9,150000.00,991,NULL,9,4,0,'2025-01-04 08:57:54','2025-01-14 12:27:06',6),
+(8,48000.00,993,NULL,8,2,0,'2025-01-03 18:05:36','2025-01-18 17:39:34',6),
+(9,150000.00,990,NULL,9,4,0,'2025-01-04 08:57:54','2025-01-18 18:02:23',6),
 (10,35000.00,880,NULL,9,3,0,'2025-01-04 08:58:21','2025-01-16 17:45:37',6),
-(11,170000.00,996,NULL,10,4,0,'2025-01-04 08:58:35','2025-01-14 18:23:04',6),
+(11,170000.00,995,NULL,10,4,0,'2025-01-04 08:58:35','2025-01-18 17:39:34',6),
 (12,150000.00,993,NULL,11,4,0,'2025-01-04 08:58:49','2025-01-14 18:23:04',6);
 /*!40000 ALTER TABLE `product_stocks` ENABLE KEYS */;
 UNLOCK TABLES;
@@ -509,7 +522,7 @@ INSERT INTO `sessions` VALUES
 (6,'Pinpype_L2VbX8jNcw8ofeVRQIk7cyg7e6qdXxTy4abs-bOfBVQ','2024-12-14 17:11:00','Pinpype_V0x8DtqCKMGt65Fqa-9zd8wMIBF_7hh1puGiV_3vF1k','2025-01-12 17:11:00',0,'0:0:0:0:0:0:0:1','PostmanRuntime/7.43.0',1,'2024-12-13 17:11:10','2024-12-13 17:11:10'),
 (9,'Pinpype_UQWvegK5ve3BjOmeAnXDuyQBO1KPhhDfF-11K3WtzRg','2025-01-13 15:25:00','Pinpype_gvFFHcskvWt6NOEERKemZwCrLAJJ32ZFWqdrjDAmP54','2025-02-11 15:25:00',0,'PostmanRuntime/7.43.0','0:0:0:0:0:0:0:1',1,'2024-12-14 18:18:23','2025-01-12 15:25:35'),
 (17,'Pinpype_O9w2-I1qQugz-PP3GidJi7-VmDvvA4mNoHeGf-d3C2A','2025-01-15 14:31:00','Pinpype_T6bSxnbSDcMrlNczRnB1-X1KhZq9koiUx4t6ML-sas8','2025-02-13 13:49:00',0,'Mozilla/5.0 (X11; Ubuntu; Linux x86_64; rv:133.0) Gecko/20100101 Firefox/133.0','127.0.0.1',1,'2024-12-28 09:28:12','2025-01-14 14:31:08'),
-(19,'Pinpype_MnfrEkxtPX8_XJt1vn5VZ2TdbYU2Y8E7rQAiMrDkasE','2025-01-17 16:57:00','Pinpype_PAfQu2fFUtUTqiuPevxlCT1huQ26LfQEMnL-bTxM6iw','2025-02-13 15:27:00',0,'Mozilla/5.0 (X11; Ubuntu; Linux x86_64; rv:133.0) Gecko/20100101 Firefox/133.0','192.168.100.9',1,'2025-01-14 15:27:18','2025-01-16 16:57:17');
+(19,'Pinpype_zDY-TerRWGF9ncEKqrvMUE055rit7Xuay_-pxhvp5Uk','2025-01-20 16:21:00','Pinpype_PAfQu2fFUtUTqiuPevxlCT1huQ26LfQEMnL-bTxM6iw','2025-02-13 15:27:00',0,'Mozilla/5.0 (X11; Ubuntu; Linux x86_64; rv:133.0) Gecko/20100101 Firefox/133.0','192.168.100.9',1,'2025-01-14 15:27:18','2025-01-19 16:21:28');
 /*!40000 ALTER TABLE `sessions` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -1014,7 +1027,7 @@ CREATE TABLE `vats` (
 LOCK TABLES `vats` WRITE;
 /*!40000 ALTER TABLE `vats` DISABLE KEYS */;
 INSERT INTO `vats` VALUES
-(1,'lao-vat',0.07,NULL,0,'2024-12-21 05:51:53','2024-12-21 05:51:53');
+(1,'lao-vat',0.10,NULL,0,'2024-12-21 05:51:53','2024-12-21 05:51:53');
 /*!40000 ALTER TABLE `vats` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -2677,6 +2690,7 @@ CREATE DEFINER=`pth`@`localhost` PROCEDURE `update_order`(
     IN p_clear_vat TINYINT(1),
     IN p_total_price_with_vat DECIMAL(15,2),
     IN p_clear_total_price_with_vat TINYINT(1),   
+    IN p_order_details JSON,
     out new_order_id bigint
     
 )
@@ -2684,6 +2698,24 @@ BEGIN
    
     DECLARE error_code VARCHAR(255) default NULL;
     DECLARE error_message VARCHAR(255) default NULL;
+   
+    DECLARE cur_index INT DEFAULT 0;
+    DECLARE details_count INT DEFAULT JSON_LENGTH(p_order_details);
+	DECLARE product_stock_id INT;
+	DECLARE quantity INT;
+	DECLARE latest_stock INT;
+	DECLARE price DECIMAL(15, 2);
+
+    DECLARE done INT DEFAULT 0;
+    DECLARE existingProductStockId INT;
+    DECLARE existingQuantity INT;
+
+    DECLARE cur CURSOR FOR
+            SELECT product_stock_id, quantity 
+            FROM order_details 
+            WHERE order_id = p_order_id;
+
+    DECLARE CONTINUE HANDLER FOR NOT FOUND SET done = 1;
    
    	DECLARE EXIT HANDLER FOR SQLEXCEPTION, sqlwarning
    	BEGIN
@@ -2693,6 +2725,40 @@ BEGIN
 	   	SELECT error_message as error_message;
    		
 	END;
+
+		IF details_count > 0 THEN
+		
+			OPEN cur;
+
+        read_existing: LOOP
+            FETCH cur INTO existingProductStockId, existingQuantity;
+
+            IF done THEN
+                LEAVE read_existing;
+            END IF;
+
+
+            UPDATE product_stocks 
+            SET quantity = quantity + existingQuantity 
+            WHERE id = existingProductStockId;
+        END LOOP;
+
+        CLOSE cur;
+
+
+        DELETE FROM order_details WHERE order_id = p_order_id;
+		
+		
+		    WHILE cur_index < details_count DO
+        	SET product_stock_id = JSON_EXTRACT(p_order_details, CONCAT('$[', cur_index, '].product_stock_id'));
+        	SET quantity = JSON_EXTRACT(p_order_details, CONCAT('$[', cur_index, '].quantity'));
+        	SET latest_stock = JSON_EXTRACT(p_order_details, CONCAT('$[', cur_index, '].latest_stock'));
+        	SET price = JSON_EXTRACT(p_order_details, CONCAT('$[', cur_index, '].price'));
+
+        	SET cur_index = cur_index + 1;
+       
+    		END WHILE;  
+		END IF;
 
    		UPDATE orders
     	SET
@@ -3743,4 +3809,4 @@ DELIMITER ;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
--- Dump completed on 2025-01-17  0:48:02
+-- Dump completed on 2025-01-20  0:54:32
