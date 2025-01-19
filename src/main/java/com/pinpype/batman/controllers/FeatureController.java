@@ -21,6 +21,7 @@ import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -39,7 +40,9 @@ import com.pinpype.batman.dto.CreateSubscriptionPaymentDto;
 import com.pinpype.batman.dto.CreateSubscriptionTrackingDto;
 import com.pinpype.batman.dto.CreateWalletDto;
 import com.pinpype.batman.dto.CreateWalletTransactionDto;
+import com.pinpype.batman.dto.EditOrderDto;
 import com.pinpype.batman.dto.SubscribePlanDto;
+import com.pinpype.batman.dto.UpdateOrderDto;
 import com.pinpype.batman.dto.UpdateProductStockDto;
 import com.pinpype.batman.dto.UpdateSubscriptionTrackingDto;
 import com.pinpype.batman.dto.UpdateUserDto;
@@ -53,6 +56,7 @@ import com.pinpype.batman.helpers.query.DataFilter;
 import com.pinpype.batman.helpers.query.DataFormatTypeFilter;
 import com.pinpype.batman.helpers.query.DataOperatorTypeFilter;
 import com.pinpype.batman.helpers.query.DataTypeFilter;
+import com.pinpype.batman.models.Order;
 import com.pinpype.batman.models.ProductStock;
 import com.pinpype.batman.models.Session;
 import com.pinpype.batman.models.SubscriptionPayment;
@@ -66,6 +70,7 @@ import com.pinpype.batman.models.WalletProcessType;
 import com.pinpype.batman.models.projectors.CheckPointProjector;
 import com.pinpype.batman.models.projectors.MyPlanProjector;
 import com.pinpype.batman.models.projectors.MyWalletProjector;
+import com.pinpype.batman.models.projectors.SubscriptionTrackingProjector;
 import com.pinpype.batman.services.OrderService;
 import com.pinpype.batman.services.ProductStockService;
 import com.pinpype.batman.services.SubscriptionPaymentService;
@@ -120,6 +125,198 @@ public class FeatureController {
         @Autowired
         private ObjectMapper objectMapper;
 
+        @PutMapping("/edit-orders")
+        @WithAuthentication
+        public ResponseEntity<Map<String, Object>> editOrders(HttpServletRequest request,
+                        @RequestParam(name = "filter_equal_by_subscription_tracking_id", required = false) Optional<String> filterEqualBySubscriptionTrackingId,
+                        @Valid @RequestBody EditOrderDto inputDto,
+                        HttpServletResponse response) throws Exception {
+
+                Session draftSession = request.getAttribute("activeSession") != null
+                                ? Optional.of((Session) request.getAttribute("activeSession")).get()
+                                : new Session();
+
+                CheckPointProjector activeSession = objectMapper.convertValue(draftSession,
+                                new TypeReference<CheckPointProjector>() {
+                                });
+
+                SubscriptionTrackingProjector activeSubscriptionTracking = activeSession
+                                .getIsActiveSubscriptionTracking(Long.parseLong(
+                                                filterEqualBySubscriptionTrackingId.get()));
+
+                HikariDataSource dataSource = hikariConnector.connect();
+                Connection connection = null;
+                try {
+                        connection = dataSource.getConnection();
+                        connection.setAutoCommit(false);
+
+                        List<DataFilter> orderFilters = new ArrayList<>();
+
+                        orderFilters.add(new DataFilter("opstid", "op.subscription_tracking_id", DataTypeFilter.FILTER,
+                                        DataOperatorTypeFilter.EQUAL,
+                                        DataFormatTypeFilter.NUMBER, Optional.of(activeSubscriptionTracking.getId())));
+
+                        List<Map<String, Object>> baseOrders = this.orderService.getAll(
+                                        connection, orderFilters,
+                                        Optional.of(List.of()),
+                                        Optional.of(List.of()));
+
+                        if (baseOrders.size() == 0) {
+                                throw new HttpException("Order not found", HttpStatus.NOT_FOUND);
+                        }
+
+                        Order activeOrder = this.objectMapper.convertValue(baseOrders.get(0),
+                                        new TypeReference<Order>() {
+                                        });
+
+                        if (inputDto.getDetails().size() > 0) {
+
+                                List<DataFilter> productStockFilters = new ArrayList<>();
+
+                                productStockFilters.add(new DataFilter("feid", "ps.id", DataTypeFilter.FILTER,
+                                                DataOperatorTypeFilter.ANY,
+                                                DataFormatTypeFilter.STRING,
+                                                Optional.of(String.format(" ps.id IN (%s) ",
+                                                                inputDto.getDetails().stream()
+                                                                                .map(v -> String.valueOf(
+                                                                                                v.getProductStockId()))
+                                                                                .collect(Collectors.joining(", "))))));
+
+                                List<Map<String, Object>> baseActiveProductStocks = this.productStockService.getAll(
+                                                connection, productStockFilters,
+                                                Optional.of(List.of()),
+                                                Optional.of(List.of()));
+
+                                if (inputDto.getDetails().size() != baseActiveProductStocks.size()) {
+                                        throw new HttpException("Some of product stocks is not found",
+                                                        HttpStatus.NOT_FOUND);
+                                }
+
+                                Set<ProductStock> activeProductStocks = objectMapper.convertValue(
+                                                baseActiveProductStocks,
+                                                new TypeReference<Set<ProductStock>>() {
+                                                });
+
+                                Map<Long, CreateSellProductDetailsDto> detailsMap = inputDto.getDetails().stream()
+                                                .collect(Collectors.toMap(
+                                                                CreateSellProductDetailsDto::getProductStockId,
+                                                                dto -> dto));
+
+                                UpdateOrderDto updateOrderDto = new UpdateOrderDto();
+
+                                Set<CreateOrderDetailDto> createOrderDetailDtos = new LinkedHashSet<>();
+
+                                BigDecimal totalPrice = new BigDecimal(0);
+
+                                for (ProductStock activeProductStock : activeProductStocks) {
+                                        CreateSellProductDetailsDto createSellProductDetailsDto = detailsMap
+                                                        .get(activeProductStock.getId());
+
+                                        if (createSellProductDetailsDto != null) {
+                                                if (createSellProductDetailsDto.getQuantity() > activeProductStock
+                                                                .getQuantity()) {
+                                                        throw new HttpException("Insufficient stock",
+                                                                        HttpStatus.BAD_REQUEST);
+                                                }
+
+                                                UpdateProductStockDto updateProductStockDto = new UpdateProductStockDto();
+                                                updateProductStockDto.setAction("DECREASE");
+                                                updateProductStockDto
+                                                                .setQuantity(createSellProductDetailsDto.getQuantity());
+
+                                                this.productStockService.updateOne(connection,
+                                                                activeProductStock.getId(),
+                                                                updateProductStockDto);
+
+                                                CreateOrderDetailDto createOrderDetailDto = new CreateOrderDetailDto();
+                                                createOrderDetailDto.setProductStockId(activeProductStock.getId());
+                                                createOrderDetailDto.setPrice(activeProductStock.getPrice());
+                                                createOrderDetailDto
+                                                                .setQuantity(createSellProductDetailsDto.getQuantity());
+                                                createOrderDetailDto.setLatestStock(activeProductStock.getQuantity());
+                                                createOrderDetailDtos.add(createOrderDetailDto);
+
+                                                BigDecimal subtotal = activeProductStock.getPrice().multiply(
+                                                                BigDecimal.valueOf(createSellProductDetailsDto
+                                                                                .getQuantity()));
+
+                                                totalPrice = totalPrice.add(subtotal);
+                                        }
+                                }
+
+                                List<DataFilter> vatFilters = new ArrayList<>();
+
+                                vatFilters.add(new DataFilter("feid", "v.name", DataTypeFilter.FILTER,
+                                                DataOperatorTypeFilter.EQUAL,
+                                                DataFormatTypeFilter.STRING,
+                                                Optional.of("lao-vat")));
+
+                                List<Map<String, Object>> baseVats = this.vatService.getAll(
+                                                connection, vatFilters,
+                                                Optional.of(List.of()),
+                                                Optional.of(List.of()));
+
+                                if (baseVats.size() > 0) {
+                                        Vat activeVat = objectMapper.convertValue(baseVats.get(0),
+                                                        new TypeReference<Vat>() {
+                                                        });
+                                        updateOrderDto.setTotalPriceWithVat(
+                                                        totalPrice.add(totalPrice.multiply(activeVat.getRate())));
+                                }
+
+                                if (inputDto.getReceivedAmount().compareTo(totalPrice) == -1) {
+                                        throw new HttpException("Insufficient amount", HttpStatus.BAD_REQUEST);
+                                }
+
+                                updateOrderDto.setReceivedAmount(inputDto.getReceivedAmount());
+                                updateOrderDto.setOrderDetails(createOrderDetailDtos);
+                                updateOrderDto.setTotalPrice(totalPrice);
+                                updateOrderDto.setStatus(inputDto.getStatus().toString());
+                                updateOrderDto.setPaymentType(inputDto.getPaymentType().toString());
+                                updateOrderDto.setOperatedAt(
+                                                DateHelper.convertLocalDateTimeToString(LocalDateTime.now(),
+                                                                DateHelper.DATE_TIME));
+                                updateOrderDto.setDescription(inputDto.getDescription());
+
+                                this.orderService.updateOne(connection, inputDto.getOrderId(), updateOrderDto);
+
+                        }
+                        
+
+                        connection.commit();
+
+                        return ResponseEntity.status(HttpStatus.OK).body(new ResponseBuilder()
+                                        .setTimestamp()
+                                        .setMethod(request.getMethod())
+                                        .setPath(request.getRequestURI())
+                                        .setStatus(HttpStatus.OK)
+                                        .setMessage(MessageHelper.CREATED_SUCCESSFULLY)
+                                        .getResponse());
+
+                } catch (Exception e) {
+                        if (connection != null) {
+                                try {
+                                        connection.rollback();
+                                        throw e;
+                                } catch (SQLException rollbackEx) {
+                                        rollbackEx.printStackTrace();
+                                        throw e;
+                                }
+                        }
+                        e.printStackTrace();
+                        throw e;
+                } finally {
+                        if (connection != null) {
+                                try {
+                                        connection.close();
+                                } catch (SQLException closeEx) {
+                                        closeEx.printStackTrace();
+                                }
+                        }
+                }
+
+        }
+
         @PostMapping("/sell-products")
         @WithAuthentication
         public ResponseEntity<Map<String, Object>> sellProducts(HttpServletRequest request,
@@ -136,7 +333,7 @@ public class FeatureController {
                                 });
 
                 activeSession.getIsActiveSubscriptionTracking(Long.parseLong(
-                        filterEqualBySubscriptionTrackingId.get()));
+                                filterEqualBySubscriptionTrackingId.get()));
 
                 HikariDataSource dataSource = hikariConnector.connect();
                 Connection connection = null;
@@ -150,7 +347,7 @@ public class FeatureController {
                                         DataOperatorTypeFilter.ANY,
                                         DataFormatTypeFilter.STRING,
                                         Optional.of(String.format(" ps.id IN (%s) ",
-                                        inputDto.getDetails().stream()
+                                                        inputDto.getDetails().stream()
                                                                         .map(v -> String.valueOf(v.getProductStockId()))
                                                                         .collect(Collectors.joining(", "))))));
 
@@ -233,10 +430,10 @@ public class FeatureController {
                         }
 
                         Long orderCount = this.orderService.getCount(connection, new ArrayList<>()) + 1;
-                        
-                        if(inputDto.getOrderRef().equals(null)){
+
+                        if (inputDto.getOrderRef().equals(null)) {
                                 createOrderDto.setOrderRef(RefGenerator.generateOrderRef(orderCount.intValue()));
-                        }else{
+                        } else {
                                 createOrderDto.setOrderRef(inputDto.getOrderRef());
                         }
                         createOrderDto.setReceivedAmount(inputDto.getReceivedAmount());

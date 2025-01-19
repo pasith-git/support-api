@@ -34,6 +34,7 @@ import com.pinpype.batman.models.ProductStock;
 import com.pinpype.batman.models.Session;
 import com.pinpype.batman.models.projectors.CheckPointProjector;
 import com.pinpype.batman.models.projectors.ShopProjector;
+import com.pinpype.batman.models.projectors.SubscriptionTrackingProjector;
 import com.pinpype.batman.services.BrandService;
 import com.pinpype.batman.services.CategoryService;
 import com.pinpype.batman.services.OrderService;
@@ -83,6 +84,7 @@ public class ReportController {
             throws Exception {
 
         List<DataFilter> dataFilters = new ArrayList<DataFilter>();
+        List<DataFilter> orderFilters = new ArrayList<DataFilter>();
 
         Session draftSession = request.getAttribute("activeSession") != null
                 ? Optional.of((Session) request.getAttribute("activeSession")).get()
@@ -91,6 +93,10 @@ public class ReportController {
         CheckPointProjector activeSession = objectMapper.convertValue(draftSession,
                 new TypeReference<CheckPointProjector>() {
                 });
+
+        SubscriptionTrackingProjector activeSubscriptionTracking = activeSession
+                .getIsActiveSubscriptionTracking(Long.parseLong(
+                        filterEqualBySubscriptionTrackingId.get()));
 
         if (filterEqualBySubscriptionTrackingId.isPresent()) {
             try {
@@ -110,6 +116,10 @@ public class ReportController {
                                     activeShops.stream()
                                             .map(shop -> String.valueOf(shop.getId()))
                                             .collect(Collectors.joining(", "))))));
+
+                    orderFilters.add(new DataFilter("opstid", "op.subscription_tracking_id", DataTypeFilter.FILTER,
+                            DataOperatorTypeFilter.EQUAL,
+                            DataFormatTypeFilter.NUMBER, Optional.of(activeSubscriptionTracking.getId())));
                 }
             } catch (Exception e) {
                 throw new HttpException("Subscription tracking id is invalid number format", HttpStatus.BAD_REQUEST);
@@ -132,13 +142,13 @@ public class ReportController {
             Long totalOrderCount = 0L;
 
             if (filterEqualBySubscriptionTrackingId.isPresent() || activeSession.getIsSuperadmin()) {
-                orderData = this.orderService.getAll(connection, dataFilters, includeProductStockFields,
-                excludeProductStockFields);
+                orderData = this.orderService.getAll(connection, orderFilters, includeProductStockFields,
+                        excludeProductStockFields);
                 totalBrandCount = brandService.getCount(connection, dataFilters);
                 totalCategoryCount = categoryService.getCount(connection, dataFilters);
                 totalProductCount = productService.getCount(connection, dataFilters);
                 totalTypeCount = typeService.getCount(connection, dataFilters);
-                totalOrderCount = orderService.getCount(connection, dataFilters);
+                totalOrderCount = orderService.getCount(connection, orderFilters);
             }
 
             data.put("brand_total", totalBrandCount);

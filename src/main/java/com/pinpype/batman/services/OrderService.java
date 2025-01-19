@@ -118,6 +118,17 @@ public class OrderService {
                                                 .getQueryJoinColumnSafetyAsJson()
                                 : "";
 
+
+                String[] operateFields = {"username"};
+
+                Boolean operateColumns = excludeFields.isPresent() ? !excludeFields.get().contains("operate")
+                                : includeFields.isPresent() ? includeFields.get().contains("operate") : true;
+
+                String queryOperateColumns = operateColumns ? "'operate', "
+                                + new QueryStringBuilder().setPrefix("op").setColumn(operateFields)
+                                                .getQueryJoinColumnSafetyAsJson()
+                                : "";
+
                 String[] productStockFields = ModelField.productStockFields;
 
                 Boolean productStockColumns = excludeFields.isPresent()
@@ -172,7 +183,7 @@ public class OrderService {
                                 : "";
 
                 String resultColumns = String.join(", ",
-                                List.of(queryMainColumns, queryOrderDetailColumns).stream()
+                                List.of(queryMainColumns, queryOrderDetailColumns, queryOperateColumns).stream()
                                                 .filter(value -> !value.isEmpty()).collect(Collectors.toList()));
 
                 QueryBuilder queryBuilder = new QueryBuilder();
@@ -189,6 +200,7 @@ public class OrderService {
                                 .join("LEFT JOIN brands b ON b.id = p.brand_id")
                                 .join("LEFT JOIN shops sh ON sh.id = ps.shop_id")
                                 .join("LEFT JOIN sizes sz ON sz.id = ps.size_id")
+                                .join("LEFT JOIN users op ON op.id = o.operated_id")
                                 .groupBy("o.id")
                                 .from("orders o");
 
@@ -243,6 +255,7 @@ public class OrderService {
                                 .join("LEFT JOIN brands b ON b.id = p.brand_id")
                                 .join("LEFT JOIN shops sh ON sh.id = ps.shop_id")
                                 .join("LEFT JOIN sizes sz ON sz.id = ps.size_id")
+                                .join("LEFT JOIN users op ON op.id = o.operated_id")
                                 .from("orders o");
 
                 DataQueryFilter dataQueryFilter = new DataQueryFilter();
@@ -341,7 +354,7 @@ public class OrderService {
 
                 Long activeId = null;
 
-                String sql = String.format("{CALL update_order(%s)}", IntStream.range(0, 22)
+                String sql = String.format("{CALL update_order(%s)}", IntStream.range(0, 23)
                                 .mapToObj(i -> "?").collect(Collectors.joining(",")));
                 try (CallableStatement cs = connection.prepareCall(sql)) {
                         connection.setAutoCommit(false);
@@ -371,12 +384,16 @@ public class OrderService {
                         cs.setObject(19, inputDto.getClearVat());
                         cs.setObject(20, inputDto.getTotalPriceWithVat());
                         cs.setObject(21, inputDto.getClearTotalPriceWithVat());
+                        cs.setObject(22,
+                        inputDto.getOrderDetails().size() > 0
+                                        ? objectMapper.writeValueAsString(inputDto.getOrderDetails())
+                                        : null);
 
-                        cs.registerOutParameter(22, Types.BIGINT);
+                        cs.registerOutParameter(23, Types.BIGINT);
 
                         Boolean hasRS = cs.execute();
 
-                        activeId = cs.getLong(22);
+                        activeId = cs.getLong(23);
 
                         try (ResultSet rs = cs.getResultSet()) {
                                 if (hasRS) {

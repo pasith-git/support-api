@@ -21,6 +21,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.pinpype.batman.aspect.WithAuthentication;
 import com.pinpype.batman.builders.ResponseBuilder;
 import com.pinpype.batman.connectors.HikariConnector;
@@ -33,6 +35,9 @@ import com.pinpype.batman.helpers.query.DataOperatorTypeFilter;
 import com.pinpype.batman.helpers.query.DataTypeFilter;
 import com.pinpype.batman.helpers.query.SeperatorFilter;
 import com.pinpype.batman.models.RoleAccessor;
+import com.pinpype.batman.models.Session;
+import com.pinpype.batman.models.projectors.CheckPointProjector;
+import com.pinpype.batman.models.projectors.SubscriptionTrackingProjector;
 import com.pinpype.batman.services.OrderService;
 import com.zaxxer.hikari.HikariDataSource;
 
@@ -51,9 +56,13 @@ public class OrderController {
     @Autowired
     private OrderService orderService;
 
+    @Autowired
+    private ObjectMapper objectMapper;
+
     @GetMapping
     @WithAuthentication()
     public ResponseEntity<Map<String, Object>> getAll(HttpServletRequest request, HttpServletResponse response,
+            @RequestParam(name = "filter_equal_by_subscription_tracking_id", required = false) Optional<String> filterEqualBySubscriptionTrackingId,
             @RequestParam(name = "filter_global", required = false) Optional<String> filterGlobal,
             @RequestParam(name = "filter_like_by_description", required = false) Optional<String> filterLikeByDescription,
             @RequestParam(name = "filter_date_time_between_by_created_at", required = false) Optional<String> filterDateTimeBetweenByCreatedAt,
@@ -71,7 +80,23 @@ public class OrderController {
             @RequestParam(name = "exclude_fields", required = false) Optional<List<String>> excludeFields)
             throws Exception {
 
+        Session draftSession = request.getAttribute("activeSession") != null
+                ? Optional.of((Session) request.getAttribute("activeSession")).get()
+                : new Session();
+
+        CheckPointProjector activeSession = objectMapper.convertValue(draftSession,
+                new TypeReference<CheckPointProjector>() {
+                });
+
+        SubscriptionTrackingProjector activeSubscriptionTracking = activeSession
+                .getIsActiveSubscriptionTracking(Long.parseLong(
+                        filterEqualBySubscriptionTrackingId.get()));
+
         List<DataFilter> dataFilters = new ArrayList<DataFilter>();
+
+        dataFilters.add(new DataFilter("opstid", "op.subscription_tracking_id", DataTypeFilter.FILTER,
+                DataOperatorTypeFilter.EQUAL,
+                DataFormatTypeFilter.NUMBER, Optional.of(activeSubscriptionTracking.getId())));
 
         if (filterGlobal.isPresent()) {
 
@@ -167,10 +192,14 @@ public class OrderController {
         Connection connection = null;
         try {
             connection = dataSource.getConnection();
-            List<Map<String, Object>> data = this.orderService.getAll(connection, dataFilters, includeFields,
-                    excludeFields);
+            List<Map<String, Object>> data = new ArrayList<>();
+            Long totalCount = 0L;
 
-            Long totalCount = orderService.getCount(connection, dataFilters);
+            if (filterEqualBySubscriptionTrackingId.isPresent() || activeSession.getIsSuperadmin()) {
+                data = this.orderService.getAll(connection, dataFilters, includeFields,
+                        excludeFields);
+                totalCount = this.orderService.getCount(connection, dataFilters);
+            }
 
             response.addHeader("X-total-length", totalCount.toString());
 

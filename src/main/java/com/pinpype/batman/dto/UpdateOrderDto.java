@@ -1,6 +1,8 @@
 package com.pinpype.batman.dto;
 
 import java.math.BigDecimal;
+import java.util.HashSet;
+import java.util.Set;
 
 import com.pinpype.batman.dto.validators.ValidDateFormat;
 import com.pinpype.batman.dto.validators.ValidEnum;
@@ -46,7 +48,7 @@ public class UpdateOrderDto {
 
     @ValidDateFormat(format = DateHelper.DATE_TIME, allowNull = false)
     private String operatedAt;
-    
+
     private Long operatedId;
 
     private Long customerId;
@@ -63,5 +65,7 @@ public class UpdateOrderDto {
     private Boolean clearCustomer = false;
     private Boolean clearVat = false;
     private Boolean clearTotalPriceWithVat = false;
+
+    private Set<CreateOrderDetailDto> orderDetails = new HashSet<>();
 
 }
