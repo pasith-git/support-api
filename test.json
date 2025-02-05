@@ -1,0 +1,7 @@
+{
+    "parameters": {
+        "p_query_string": "SELECT JSON_OBJECT('ip_address', s.ip_address) FROM tb_session s LEFT JOIN tb_user u ON u.id = s.user_id WHERE s.is_deleted = false GROUP BY s.id"
+    },
+    "procedure": "BILLWEB_GET_DATA",
+    "xRef": "BW1738139732033"
+}

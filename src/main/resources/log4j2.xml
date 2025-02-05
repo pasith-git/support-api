@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<Configuration status="WARN">
+<Configuration>
     <Properties>
-        <Property name="log-path">logs</Property>
+        <Property name="log-path">/var/log/billweb</Property>
     </Properties>
     <Appenders>
         <Console name="ConsoleAppender" target="SYSTEM_OUT">
@@ -9,15 +9,6 @@
                 pattern="%clr{%d{yyyy-MM-dd HH:mm:ss.SSS ZZZZ}}{faint} %clr{%5p} %clr{${sys:PID}}{magenta} %clr{---}{faint} %clr{[%15.15t]}{faint} %clr{%-40.40c{1.}}{cyan} %clr{:}{faint} %m%n%xwEx" />
         </Console>
         <RollingFile name="FileAppender" fileName="${log-path}/app.log"
-            filePattern="${log-path}/app-%d{yyyy-MM-dd}-%i.log">
-            <PatternLayout
-                pattern="%clr{%d{yyyy-MM-dd HH:mm:ss.SSS ZZZZ}}{faint} %clr{%5p} %clr{${sys:PID}}{magenta} %clr{---}{faint} %clr{[%15.15t]}{faint} %clr{%-40.40c{1.}}{cyan} %clr{:}{faint} %m%n%xwEx" />
-            <Policies>
-                <TimeBasedTriggeringPolicy interval="1" modulate="true" />
-                <SizeBasedTriggeringPolicy size="10 MB" />
-            </Policies>
-        </RollingFile>
-        <RollingFile name="WalletTransactionAppender" fileName="${log-path}/wallet-transaction.log"
             filePattern="${log-path}/app-%d{yyyy-MM-dd}-%i.log">
             <PatternLayout
                 pattern="%clr{%d{yyyy-MM-dd HH:mm:ss.SSS ZZZZ}}{faint} %clr{%5p} %clr{${sys:PID}}{magenta} %clr{---}{faint} %clr{[%15.15t]}{faint} %clr{%-40.40c{1.}}{cyan} %clr{:}{faint} %m%n%xwEx" />
@@ -41,11 +32,7 @@
             <AppenderRef ref="ConsoleAppender" />
             <AppenderRef ref="FileAppender" />
         </Root>
-        <Logger name="com.pinpype.batman.services.WalletTransactionService" level="info"
-            additivity="false">
-            <AppenderRef ref="WalletTransactionAppender" />
-        </Logger>
-        <Logger name="com.pinpype.batman.handlers.GlobalExceptionHandler" level="error"
+        <Logger name="com.bp.billWeb.handlers.GlobalExceptionHandler" level="error"
             additivity="false">
             <AppenderRef ref="GlobalException" />
         </Logger>
