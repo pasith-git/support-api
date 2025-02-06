@@ -92,7 +92,12 @@ public class RoleService {
                                                 .collect(Collectors.toList()));
 
                 Map<String, Object> parameters = new HashMap<>();
-                parameters.put("p_query_string", StringHelper.encodeBase64(queryBuilderStr));
+                String[] splittedQueryBuilderStr = StringHelper
+                                .splitStringIntoFourPartitions(StringHelper.encodeBase64(queryBuilderStr));
+                parameters.put("p_str_partition_1", splittedQueryBuilderStr[0]);
+                parameters.put("p_str_partition_2", splittedQueryBuilderStr[1]);
+                parameters.put("p_str_partition_3", splittedQueryBuilderStr[2]);
+                parameters.put("p_str_partition_4", splittedQueryBuilderStr[3]);
 
                 CallProcedureDto callProcedureDto = new CallProcedureDto();
                 callProcedureDto.setXRef(System.currentTimeMillis());
@@ -150,7 +155,12 @@ public class RoleService {
                                                 .collect(Collectors.toList()));
 
                 Map<String, Object> parameters = new HashMap<>();
-                parameters.put("p_query_string", StringHelper.encodeBase64(queryBuilderStr));
+                String[] splittedQueryBuilderStr = StringHelper
+                                .splitStringIntoFourPartitions(StringHelper.encodeBase64(queryBuilderStr));
+                parameters.put("p_str_partition_1", splittedQueryBuilderStr[0]);
+                parameters.put("p_str_partition_2", splittedQueryBuilderStr[1]);
+                parameters.put("p_str_partition_3", splittedQueryBuilderStr[2]);
+                parameters.put("p_str_partition_4", splittedQueryBuilderStr[3]);
 
                 CallProcedureDto callProcedureDto = new CallProcedureDto();
                 callProcedureDto.setXRef(System.currentTimeMillis());
@@ -256,12 +266,17 @@ public class RoleService {
 
         public void deleteMany(Set<Long> inputIds) throws Exception {
 
-                String sql = String.format(
+                String queryBuilderStr = String.format(
                                 "UPDATE tb_role SET is_deleted = TRUE WHERE id IN (%s) AND is_deleted = FALSE",
                                 inputIds.stream().map(String::valueOf).collect(Collectors.joining(", ")));
 
                 Map<String, Object> parameters = new HashMap<>();
-                parameters.put("p_query_string", StringHelper.encodeBase64(sql));
+                String[] splittedQueryBuilderStr = StringHelper
+                                .splitStringIntoFourPartitions(StringHelper.encodeBase64(queryBuilderStr));
+                parameters.put("p_str_partition_1", splittedQueryBuilderStr[0]);
+                parameters.put("p_str_partition_2", splittedQueryBuilderStr[1]);
+                parameters.put("p_str_partition_3", splittedQueryBuilderStr[2]);
+                parameters.put("p_str_partition_4", splittedQueryBuilderStr[3]);
 
                 CallProcedureDto callProcedureDto = new CallProcedureDto();
                 callProcedureDto.setXRef(System.currentTimeMillis());
@@ -276,11 +291,16 @@ public class RoleService {
 
         public void deleteManyForever(Set<Long> inputIds) throws Exception {
 
-                String sql = String.format("DELETE FROM tb_role WHERE id IN (%s) AND is_deleted = FALSE",
+                String queryBuilderStr = String.format("DELETE FROM tb_role WHERE id IN (%s) AND is_deleted = FALSE",
                                 inputIds.stream().map(String::valueOf).collect(Collectors.joining(", ")));
 
                 Map<String, Object> parameters = new HashMap<>();
-                parameters.put("p_query_string", StringHelper.encodeBase64(sql));
+                String[] splittedQueryBuilderStr = StringHelper
+                                .splitStringIntoFourPartitions(StringHelper.encodeBase64(queryBuilderStr));
+                parameters.put("p_str_partition_1", splittedQueryBuilderStr[0]);
+                parameters.put("p_str_partition_2", splittedQueryBuilderStr[1]);
+                parameters.put("p_str_partition_3", splittedQueryBuilderStr[2]);
+                parameters.put("p_str_partition_4", splittedQueryBuilderStr[3]);
 
                 CallProcedureDto callProcedureDto = new CallProcedureDto();
                 callProcedureDto.setXRef(System.currentTimeMillis());

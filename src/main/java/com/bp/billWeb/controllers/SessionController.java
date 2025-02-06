@@ -142,6 +142,9 @@ public class SessionController {
                                         DataFormatTypeFilter.TIME, filterTimeBetweenByUpdatedAt));
                 }
 
+                dataFilters.add(new DataFilter("sua", "s.updated_at", DataTypeFilter.SORT,
+                                Optional.of("desc")));
+
                 if (limit.isPresent()) {
                         dataFilters.add(new DataFilter("limit", "limit", DataTypeFilter.LIMIT,
                                         limit));

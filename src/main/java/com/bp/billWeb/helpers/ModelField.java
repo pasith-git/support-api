@@ -49,7 +49,7 @@ public class ModelField {
                         "updated_at" };
 
         public static final String[] menuFields = { "id", "title", "url", "order_number", "parent_id",
-                        "icon",
+                        "icon", "is_active",
                         "role_id", "created_at",
                         "updated_at" };
 

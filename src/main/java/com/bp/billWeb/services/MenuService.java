@@ -107,7 +107,12 @@ public class MenuService {
                                                 .collect(Collectors.toList()));
 
                 Map<String, Object> parameters = new HashMap<>();
-                parameters.put("p_query_string", StringHelper.encodeBase64(queryBuilderStr));
+                String[] splittedQueryBuilderStr = StringHelper
+                                .splitStringIntoFourPartitions(StringHelper.encodeBase64(queryBuilderStr));
+                parameters.put("p_str_partition_1", splittedQueryBuilderStr[0]);
+                parameters.put("p_str_partition_2", splittedQueryBuilderStr[1]);
+                parameters.put("p_str_partition_3", splittedQueryBuilderStr[2]);
+                parameters.put("p_str_partition_4", splittedQueryBuilderStr[3]);
 
                 CallProcedureDto callProcedureDto = new CallProcedureDto();
                 callProcedureDto.setXRef(System.currentTimeMillis());
@@ -168,7 +173,12 @@ public class MenuService {
                                                 .collect(Collectors.toList()));
 
                 Map<String, Object> parameters = new HashMap<>();
-                parameters.put("p_query_string", StringHelper.encodeBase64(queryBuilderStr));
+                String[] splittedQueryBuilderStr = StringHelper
+                                .splitStringIntoFourPartitions(StringHelper.encodeBase64(queryBuilderStr));
+                parameters.put("p_str_partition_1", splittedQueryBuilderStr[0]);
+                parameters.put("p_str_partition_2", splittedQueryBuilderStr[1]);
+                parameters.put("p_str_partition_3", splittedQueryBuilderStr[2]);
+                parameters.put("p_str_partition_4", splittedQueryBuilderStr[3]);
 
                 CallProcedureDto callProcedureDto = new CallProcedureDto();
                 callProcedureDto.setXRef(System.currentTimeMillis());
@@ -198,6 +208,7 @@ public class MenuService {
                 parameters.put("p_parent_id", BillRegisterHelper.getParameterValue(inputDto.getParentId(), ""));
                 parameters.put("p_role_id", BillRegisterHelper.getParameterValue(inputDto.getRoleId(), ""));
                 parameters.put("p_is_deleted", BillRegisterHelper.getParameterValue(inputDto.getIsDeleted(), ""));
+                parameters.put("p_is_active", BillRegisterHelper.getParameterValue(inputDto.getIsActive(), ""));
 
                 CallProcedureDto callProcedureDto = new CallProcedureDto();
                 callProcedureDto.setXRef(System.currentTimeMillis());
@@ -246,6 +257,7 @@ public class MenuService {
                 parameters.put("p_clear_url", BillRegisterHelper.getParameterValue(inputDto.getClearUrl(), ""));
                 parameters.put("p_clear_parent", BillRegisterHelper.getParameterValue(inputDto.getClearParent(), ""));
                 parameters.put("p_clear_role", BillRegisterHelper.getParameterValue(inputDto.getClearRole(), ""));
+                parameters.put("p_is_active", BillRegisterHelper.getParameterValue(inputDto.getIsActive(), ""));
 
                 CallProcedureDto callProcedureDto = new CallProcedureDto();
                 callProcedureDto.setXRef(System.currentTimeMillis());
@@ -280,12 +292,17 @@ public class MenuService {
 
         public void deleteMany(List<Long> inputIds) throws Exception {
 
-                String sql = String.format(
+                String queryBuilderStr = String.format(
                                 "UPDATE tb_menu SET is_deleted = TRUE WHERE id IN (%s) AND is_deleted = FALSE",
                                 inputIds.stream().map(String::valueOf).collect(Collectors.joining(", ")));
 
                 Map<String, Object> parameters = new HashMap<>();
-                parameters.put("p_query_string", StringHelper.encodeBase64(sql));
+                String[] splittedQueryBuilderStr = StringHelper
+                                .splitStringIntoFourPartitions(StringHelper.encodeBase64(queryBuilderStr));
+                parameters.put("p_str_partition_1", splittedQueryBuilderStr[0]);
+                parameters.put("p_str_partition_2", splittedQueryBuilderStr[1]);
+                parameters.put("p_str_partition_3", splittedQueryBuilderStr[2]);
+                parameters.put("p_str_partition_4", splittedQueryBuilderStr[3]);
 
                 CallProcedureDto callProcedureDto = new CallProcedureDto();
                 callProcedureDto.setXRef(System.currentTimeMillis());
@@ -300,11 +317,16 @@ public class MenuService {
 
         public void deleteManyForever(List<Long> inputIds) throws Exception {
 
-                String sql = String.format("DELETE FROM tb_menu WHERE id IN (%s) AND is_deleted = FALSE",
+                String queryBuilderStr = String.format("DELETE FROM tb_menu WHERE id IN (%s) AND is_deleted = FALSE",
                                 inputIds.stream().map(String::valueOf).collect(Collectors.joining(", ")));
 
                 Map<String, Object> parameters = new HashMap<>();
-                parameters.put("p_query_string", StringHelper.encodeBase64(sql));
+                String[] splittedQueryBuilderStr = StringHelper
+                                .splitStringIntoFourPartitions(StringHelper.encodeBase64(queryBuilderStr));
+                parameters.put("p_str_partition_1", splittedQueryBuilderStr[0]);
+                parameters.put("p_str_partition_2", splittedQueryBuilderStr[1]);
+                parameters.put("p_str_partition_3", splittedQueryBuilderStr[2]);
+                parameters.put("p_str_partition_4", splittedQueryBuilderStr[3]);
 
                 CallProcedureDto callProcedureDto = new CallProcedureDto();
                 callProcedureDto.setXRef(System.currentTimeMillis());

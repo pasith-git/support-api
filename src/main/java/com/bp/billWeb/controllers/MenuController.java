@@ -63,6 +63,7 @@ public class MenuController {
             @RequestParam(name = "filter_like_by_title", required = false) Optional<String> filterLikeByTitle,
             @RequestParam(name = "filter_like_by_url", required = false) Optional<String> filterLikeByUrl,
             @RequestParam(name = "filter_like_by_icon", required = false) Optional<String> filterLikeByIcon,
+            @RequestParam(name = "filter_equal_by_is_active", required = false) Optional<String> filterLikeByIsActive,
 
             @RequestParam(name = "filter_date_time_between_by_created_at", required = false) Optional<String> filterDateTimeBetweenByCreatedAt,
             @RequestParam(name = "filter_date_between_by_created_at", required = false) Optional<String> filterDateBetweenByCreatedAt,
@@ -120,14 +121,30 @@ public class MenuController {
                     Optional.of("pr.name IS NULL")));
         }
 
+        if (filterLikeByIsActive.isPresent()) {
+            dataFilters.add(new DataFilter("femia", "m.is_active",
+                    DataTypeFilter.FILTER,
+                    DataOperatorTypeFilter.EQUAL,
+                    DataFormatTypeFilter.BOOLEAN, filterLikeByIsActive));
+            if (filterLikeByIsActive.get().equals("true")) {
+                dataFilters.add(new DataFilter("check_active_or_parent_null", "check_active_or_parent_null",
+                        DataTypeFilter.FILTER,
+                        DataOperatorTypeFilter.ANY,
+                        DataFormatTypeFilter.STRING,
+                        Optional.of(
+                                "(m.parent_id IS NULL OR pm.is_active = TRUE)")));
+            }
+
+        }
+
         if (filterGlobal.isPresent()) {
             List<String> filterGlobalValues = new ArrayList<>(
-                    Collections.nCopies(5, BillRegisterHelper
+                    Collections.nCopies(6, BillRegisterHelper
                             .getSqlString("%" + filterGlobal.get() + "%")));
             dataFilters.add(new DataFilter("filter_global", "filter_global",
                     DataOperatorTypeFilter.CUSTOM,
                     Optional.of(
-                            "(m.title LIKE ? OR m.url LIKE ? OR m.icon LIKE ? OR m.created_at LIKE ? OR m.updated_at LIKE ?)"),
+                            "(m.title LIKE ? OR pm.title LIKE ? OR m.url LIKE ? OR m.icon LIKE ? OR m.created_at LIKE ? OR m.updated_at LIKE ?)"),
                     filterGlobalValues));
         }
 
@@ -212,15 +229,8 @@ public class MenuController {
                     sortByIcon));
         }
 
-        if (sortByCreatedAt.isPresent()) {
-            dataFilters.add(new DataFilter("s3", "m.created_at", DataTypeFilter.SORT,
-                    sortByCreatedAt));
-        }
-
-        if (sortByUpdatedAt.isPresent()) {
-            dataFilters.add(new DataFilter("s4", "m.updated_at", DataTypeFilter.SORT,
-                    sortByUpdatedAt));
-        }
+        dataFilters.add(new DataFilter("s4", "m.updated_at", DataTypeFilter.SORT,
+                Optional.of("desc")));
 
         if (limit.isPresent()) {
             dataFilters.add(new DataFilter("l", "limit", DataTypeFilter.LIMIT,

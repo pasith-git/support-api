@@ -2,8 +2,6 @@ package com.bp.billWeb.dto;
 
 import com.bp.billWeb.dto.validators.Trimmed;
 
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -31,7 +29,8 @@ public class UpdateMenuDto {
 
     private Long roleId;
 
-    private Boolean isDeleted = false; 
+    private Boolean isDeleted = false;
+    private Boolean isActive = true;
 
     private Boolean clearIcon = false;
     private Boolean clearUrl = false;

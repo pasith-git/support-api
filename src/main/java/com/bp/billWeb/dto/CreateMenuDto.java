@@ -32,4 +32,5 @@ public class CreateMenuDto {
     private Long roleId;
 
     private Boolean isDeleted = false;
+    private Boolean isActive = true;
 }

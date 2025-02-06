@@ -34,4 +34,19 @@ public class StringHelper {
     public static String encodeBase64(String input) {
         return Base64.getEncoder().encodeToString(input.getBytes(StandardCharsets.UTF_8));
     }
+
+    public static String[] splitStringIntoFourPartitions(String input) {
+        int length = input.length();
+        int partitionSize = length / 4;
+
+        String[] partitions = new String[4];
+
+        for (int i = 0; i < 3; i++) {
+            partitions[i] = input.substring(i * partitionSize, (i + 1) * partitionSize);
+        }
+
+        partitions[3] = input.substring(3 * partitionSize);
+
+        return partitions;
+    }
 }

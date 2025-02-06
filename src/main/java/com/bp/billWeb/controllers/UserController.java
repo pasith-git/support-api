@@ -190,15 +190,8 @@ public class UserController {
                                         sortByEmail));
                 }
 
-                if (sortByCreatedAt.isPresent()) {
-                        dataFilters.add(new DataFilter("sort_by_created_at", "u.created_at", DataTypeFilter.SORT,
-                                        sortByCreatedAt));
-                }
-
-                if (sortByUpdatedAt.isPresent()) {
-                        dataFilters.add(new DataFilter("sort_by_updated_at", "u.updated_at", DataTypeFilter.SORT,
-                                        sortByUpdatedAt));
-                }
+                dataFilters.add(new DataFilter("sort_by_updated_at", "u.updated_at", DataTypeFilter.SORT,
+                                Optional.of("desc")));
 
                 if (limit.isPresent()) {
                         dataFilters.add(new DataFilter("limit", "limit", DataTypeFilter.LIMIT,
