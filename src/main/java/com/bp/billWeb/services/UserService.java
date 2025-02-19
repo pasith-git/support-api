@@ -248,6 +248,12 @@ public class UserService {
                 parameters.put("p_department_no", BillRegisterHelper.getParameterValue(inputDto.getDepartmentNo(), ""));
                 parameters.put("p_original_profile_image_name",
                                 BillRegisterHelper.getParameterValue(inputDto.getOriginalProfileImageName(), ""));
+                parameters.put("p_is_reset_password",
+                                BillRegisterHelper.getParameterValue(inputDto.getIsResetPassword(), ""));
+                parameters.put("p_is_from_bp_team",
+                                BillRegisterHelper.getParameterValue(inputDto.getIsFromBpTeam(), ""));
+                parameters.put("p_phone_number",
+                                BillRegisterHelper.getParameterValue(inputDto.getPhoneNumber(), ""));
 
                 CallProcedureDto callProcedureDto = new CallProcedureDto();
                 callProcedureDto.setXRef(System.currentTimeMillis());
@@ -335,6 +341,14 @@ public class UserService {
                                 BillRegisterHelper.getParameterValue(inputDto.getClearRoles(), ""));
                 parameters.put("p_clear_original_profile_image_name",
                                 BillRegisterHelper.getParameterValue(inputDto.getClearRoles(), ""));
+                parameters.put("p_is_reset_password",
+                                BillRegisterHelper.getParameterValue(inputDto.getIsResetPassword(), ""));
+                parameters.put("p_is_from_bp_team",
+                                BillRegisterHelper.getParameterValue(inputDto.getIsFromBpTeam(), ""));
+                parameters.put("p_phone_number",
+                                BillRegisterHelper.getParameterValue(inputDto.getPhoneNumber(), ""));
+                parameters.put("p_clear_phone_number",
+                                BillRegisterHelper.getParameterValue(inputDto.getClearPhoneNumber(), ""));
 
                 CallProcedureDto callProcedureDto = new CallProcedureDto();
                 callProcedureDto.setXRef(System.currentTimeMillis());

@@ -4,8 +4,8 @@ public class ModelField {
 
         public static final String[] userFields = { "id", "username", "password", "email", "is_active",
                         "profile_image_path", "original_profile_image_name", "user_id", "user_level",
-                        "user_status", "department_no", "fullname",
-                        "is_deleted", "last_login", "created_at", "updated_at" };
+                        "user_status", "department_no", "fullname", "is_reset_password",
+                        "is_deleted", "last_login", "created_at", "updated_at", "is_from_bp_team", "phone_number" };
 
         public static final String[] roleFields = { "id", "name", "description",
                         "is_deleted", "created_at", "updated_at" };
@@ -50,7 +50,7 @@ public class ModelField {
 
         public static final String[] menuFields = { "id", "title", "url", "order_number", "parent_id",
                         "icon", "is_active",
-                        "role_id", "created_at",
+                        "role_id", "created_at", "is_deleted",
                         "updated_at" };
 
         public static final String[] categoryFields = { "id", "name", "description", "is_deleted", "created_at",

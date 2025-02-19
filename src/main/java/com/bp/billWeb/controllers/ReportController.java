@@ -108,24 +108,25 @@ public class ReportController {
                                                         DataOperatorTypeFilter.ANY,
                                                         DataFormatTypeFilter.STRING, SeperatorFilter.AND,
                                                         Optional.of("pr.name IS NULL")));
+
                                 }
 
                                 menuFilters.add(new DataFilter("femia", "m.is_active",
                                                 DataTypeFilter.FILTER,
                                                 DataOperatorTypeFilter.EQUAL,
                                                 DataFormatTypeFilter.BOOLEAN, Optional.of(true)));
+
+                                menuFilters.add(new DataFilter("check_is_not_deleted", "m.is_deleted",
+                                                DataTypeFilter.FILTER,
+                                                DataOperatorTypeFilter.EQUAL,
+                                                DataFormatTypeFilter.BOOLEAN, Optional.of(false)));
                                 menuFilters.add(new DataFilter("check_active_or_parent_null",
                                                 "check_active_or_parent_null",
                                                 DataTypeFilter.FILTER,
                                                 DataOperatorTypeFilter.ANY,
                                                 DataFormatTypeFilter.STRING,
                                                 Optional.of(
-                                                                "(m.url IS NOT NULL AND pm.is_active = TRUE) OR (m.url IS NOT NULL AND m.parent_id IS NULL)")));
-
-                                menuFilters.add(new DataFilter("check_is_not_deleted", "m.is_deleted",
-                                                DataTypeFilter.FILTER,
-                                                DataOperatorTypeFilter.EQUAL,
-                                                DataFormatTypeFilter.BOOLEAN, Optional.of(false)));
+                                                                "m.url IS NOT NULL AND (pm.is_active = TRUE OR m.parent_id IS NULL)")));
 
                         }
 

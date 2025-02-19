@@ -2,6 +2,7 @@
 <Configuration>
     <Properties>
         <Property name="log-path">/var/log/billweb</Property>
+        <!--         <Property name="log-path">logs</Property> -->
     </Properties>
     <Appenders>
         <Console name="ConsoleAppender" target="SYSTEM_OUT">

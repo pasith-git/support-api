@@ -44,6 +44,9 @@ public class CreateUserDto {
     @Trimmed
     private String userStatus;
 
+    @Trimmed
+    private String phoneNumber;
+
     @ValidPassword
     private String password;
 
@@ -61,5 +64,9 @@ public class CreateUserDto {
 
     @Trimmed
     private String originalProfileImageName;
+
+    private Boolean isFromBpTeam = false;
+
+    private Boolean isResetPassword = false;
 
 }

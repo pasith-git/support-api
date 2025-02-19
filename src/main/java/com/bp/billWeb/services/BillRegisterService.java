@@ -22,8 +22,6 @@ import com.bp.billWeb.exceptions.HttpException;
 @Service
 public class BillRegisterService {
 
-    private static final int MAX_RETRIES = 5;
-
     @Autowired
     private RestTemplate restTemplate;
 
@@ -91,7 +89,6 @@ public class BillRegisterService {
             String responseDesc = (String) body.getOrDefault("responseDesc", "");
             String error = (String) body.getOrDefault("error", "");
             if (!responseCode.equals("00")) {
-                System.out.println(body);
                 throw new HttpException(responseDesc, HttpStatus.UNAUTHORIZED);
             }
             token = (String) ((Map<?, ?>) body.get("data")).get("token");

@@ -94,7 +94,7 @@ public class SessionService {
                                 .select(String.format(
                                                 "JSON_OBJECT(%s)",
                                                 qb2.joinColumns(baseUserColumns, roleColumns)))
-                                .where("u.id = s.user_id AND u.is_active = TRUE AND u.is_deleted = FALSE")
+                                .where("u.id = s.user_id AND u.is_deleted = FALSE")
                                 .from("tb_user u");
 
                 String userColumns = qb2.getBlankOrColumns(

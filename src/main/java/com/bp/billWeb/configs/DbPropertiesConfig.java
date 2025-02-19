@@ -16,21 +16,21 @@ import lombok.NoArgsConstructor;
 public class DbPropertiesConfig {
 
     @Value("${db.jdbc.url}")
-    private String dbJdbcUrl;
+    private String jdbcUrl;
 
     @Value("${db.host}")
-    private String dbHost;
+    private String host;
 
     @Value("${db.port}")
-    private String dbPort;
+    private String port;
 
     @Value("${db.user}")
-    private String dbUser;
+    private String user;
 
     @Value("${db.password}")
-    private String dbPassword;
+    private String password;
 
     @Value("${db.name}")
-    private String dbName;
+    private String name;
 
 }

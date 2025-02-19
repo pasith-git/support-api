@@ -36,7 +36,14 @@ public class UpdateUserDto {
 
     private Boolean isSuperadmin;
 
+    private Boolean isFromBpTeam;
+
     private Boolean clearIsDeleted = false;
+
+    @Trimmed
+    private String phoneNumber;
+
+    private Boolean clearPhoneNumber = false;
 
     @Trimmed
     private String fullname;
@@ -82,5 +89,7 @@ public class UpdateUserDto {
     private String originalProfileImageName;
 
     private Boolean clearOriginalProfileImageName = false;
+
+    private Boolean isResetPassword = false;
 
 }

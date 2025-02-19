@@ -9,8 +9,6 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.bp.billWeb.builders.ResponseBuilder;
-import com.bp.billWeb.filter.WithAuthentication;
-import com.bp.billWeb.models.RoleAccessor;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -19,15 +17,15 @@ import jakarta.servlet.http.HttpServletResponse;
 @RequestMapping("${api-prefix}/")
 public class HomeController {
 
-    @GetMapping
-    @WithAuthentication(roles = { RoleAccessor.SUPERADMIN })
-    public ResponseEntity<Map<String, Object>> getHome(HttpServletRequest request, HttpServletResponse response) {
+    @GetMapping("/ping")
+    public ResponseEntity<Map<String, Object>> checkStatus(HttpServletRequest request, HttpServletResponse response) {
         return ResponseEntity.status(HttpStatus.OK).body(new ResponseBuilder()
                 .setTimestamp()
                 .setMethod(request.getMethod())
                 .setPath(request.getRequestURI())
                 .setStatus(HttpStatus.OK)
-                .setData("Hello world!")
+                .setData("Hello world 1.0.0!")
                 .getResponse());
     }
+
 }

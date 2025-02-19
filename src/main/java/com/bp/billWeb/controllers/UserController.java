@@ -57,6 +57,51 @@ public class UserController {
         @Autowired
         private ObjectMapper objectMapper;
 
+        @GetMapping("/bp-team")
+        public ResponseEntity<Map<String, Object>> getAll(HttpServletRequest request, HttpServletResponse response)
+                        throws Exception {
+
+                List<DataFilter> dataFilters = new ArrayList<DataFilter>();
+
+                dataFilters.add(new DataFilter("filter_by_is_from_bp_team", "u.is_from_bp_team", DataTypeFilter.FILTER,
+                                DataOperatorTypeFilter.EQUAL,
+                                DataFormatTypeFilter.BOOLEAN, Optional.of(true)));
+
+                List<String> excludeFieldList = new ArrayList<>();
+
+                excludeFieldList.add("user.password");
+                excludeFieldList.add("user.roles");
+                excludeFieldList.add("user.is_delted");
+                excludeFieldList.add("user.is_active");
+
+                try {
+                        List<Map<String, Object>> data = new ArrayList<>();
+                        Long totalCount = 0L;
+
+                        data = this.userService.getAll(dataFilters, Optional.of(List.of()),
+                                        Optional.of(excludeFieldList), QueryMode.SPECIFIC);
+
+                        totalCount = userService.getCount(dataFilters);
+
+                        response.addHeader("X-total-length", totalCount.toString());
+
+                        return ResponseEntity.status(HttpStatus.OK).body(new ResponseBuilder()
+                                        .setTimestamp()
+                                        .setMethod(request.getMethod())
+                                        .setPath(request.getRequestURI())
+                                        .setStatus(HttpStatus.OK)
+                                        .setData(data)
+                                        .getResponse());
+
+                } catch (Exception e) {
+                        e.printStackTrace();
+                        throw e;
+                } finally {
+                        ;
+                }
+
+        }
+
         @GetMapping
         @WithAuthentication(roles = { RoleAccessor.SUPERADMIN })
         public ResponseEntity<Map<String, Object>> getAll(HttpServletRequest request, HttpServletResponse response,

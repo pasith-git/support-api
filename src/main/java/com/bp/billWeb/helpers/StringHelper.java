@@ -1,10 +1,27 @@
 package com.bp.billWeb.helpers;
 
+import java.io.UnsupportedEncodingException;
+import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.util.Base64;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 public class StringHelper {
+    public static String toQueryString(Map<String, Object> params) {
+        return params.entrySet().stream()
+                .map(entry -> {
+                    try {
+                        return URLEncoder.encode(entry.getKey(), "UTF-8") + "=" +
+                                URLEncoder.encode(String.valueOf(entry.getValue()), "UTF-8");
+                    } catch (UnsupportedEncodingException e) {
+                        throw new RuntimeException(e);
+                    }
+                })
+                .collect(Collectors.joining("&"));
+    }
+
     public static String maskAfterUnderscore(String input) {
         if (input == null || !input.contains("_")) {
             return input;

@@ -1,12 +1,12 @@
 package com.bp.billWeb.dto.validators;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 
 import jakarta.validation.ConstraintValidator;
 import jakarta.validation.ConstraintValidatorContext;
-
 
 public class DateFormatValidator implements ConstraintValidator<ValidDateFormat, String> {
 
@@ -22,20 +22,23 @@ public class DateFormatValidator implements ConstraintValidator<ValidDateFormat,
     @Override
     public boolean isValid(String value, ConstraintValidatorContext context) {
         if (allowNull && value == null) {
-            return true; // Valid if null is allowed
+            return true;
         }
 
         if (value == null) {
-            return false; // Invalid if null is not allowed
+            return false;
         }
 
         try {
-            // Check if the value can be formatted to the desired pattern
             DateTimeFormatter formatter = DateTimeFormatter.ofPattern(format);
-            LocalDateTime result = LocalDateTime.parse(value, formatter);
+            try {
+                LocalDateTime.parse(value, formatter);
+            } catch (DateTimeParseException e) {
+                LocalDate.parse(value, formatter);
+            }
             return true;
-        } catch (DateTimeParseException e) {
-            return false; // Invalid format
+        } catch (Exception e) {
+            return false;
         }
     }
 }

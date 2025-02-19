@@ -1,6 +1,7 @@
 package com.bp.billWeb.models;
 
 import java.time.LocalDateTime;
+import java.util.HashSet;
 import java.util.Set;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
@@ -23,6 +24,7 @@ public class User {
     private String email;
     private Boolean isDeleted;
     private Boolean isActive;
+    private Boolean isResetPassword;
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private LocalDateTime lastLogin;
     private String profileImagePath;
@@ -35,7 +37,8 @@ public class User {
     private LocalDateTime createdAt;
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private LocalDateTime updatedAt;
+    private Boolean isFromBpTeam;
 
-    private Set<Role> roles;
+    private Set<Role> roles = new HashSet<>();
 
 }

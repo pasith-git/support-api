@@ -1,0 +1,4 @@
+bpi: 
+  url: http://10.0.4.44:8888/bpayinternalservice
+  token-name: BPAYTELLER
+  secret: bT€11€2!m2puB5j

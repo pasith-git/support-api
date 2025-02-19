@@ -97,6 +97,7 @@ public class WithAuthenticationAspect {
                 if (sessions.size() == 0) {
                     throw new HttpException("Unauthorized", HttpStatus.UNAUTHORIZED);
                 }
+
                 Session activeSession = objectMapper.convertValue(sessions.get(0), new TypeReference<Session>() {
 
                 });
@@ -111,11 +112,19 @@ public class WithAuthenticationAspect {
                     throw new HttpException(MessageHelper.AUTH_TOKEN_EXPIRED, HttpStatus.UNAUTHORIZED);
                 }
 
-                if (!activeSession.getUser().getIsActive()) {
-                    throw new HttpException(MessageHelper.ACCOUNT_UNACTIVATED, HttpStatus.UNAUTHORIZED);
-                }
-                if (activeSession.getUser().getIsDeleted()) {
-                    throw new HttpException(MessageHelper.ACCOUNT_DISABLED, HttpStatus.FORBIDDEN);
+                if (!(request.getRequestURI().contains("/v1/auth/logout")
+                        || request.getRequestURI().contains("/v1/auth/reset-password"))) {
+                    if (activeSession.getUser().getIsResetPassword()) {
+                        response.setHeader("X-status", "resetPassword");
+                        throw new HttpException(MessageHelper.ACCOUNT_NEEDS_TO_BE_RESET, HttpStatus.FORBIDDEN);
+                    }
+                    if (!activeSession.getUser().getIsActive()) {
+                        response.setHeader("X-status", "unactivated");
+                        throw new HttpException(MessageHelper.ACCOUNT_UNACTIVATED, HttpStatus.FORBIDDEN);
+                    }
+                    if (activeSession.getUser().getIsDeleted()) {
+                        throw new HttpException(MessageHelper.ACCOUNT_DISABLED, HttpStatus.FORBIDDEN);
+                    }
                 }
 
                 List<String> roleExists = activeSession.getUser().getRoles().stream()

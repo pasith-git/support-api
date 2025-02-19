@@ -9,6 +9,7 @@ import org.springframework.boot.web.client.RestTemplateBuilder;
 import org.springframework.boot.web.servlet.support.SpringBootServletInitializer;
 import org.springframework.context.annotation.Bean;
 import org.springframework.lang.NonNull;
+import org.springframework.scheduling.annotation.EnableAsync;
 import org.springframework.scheduling.annotation.EnableScheduling;
 import org.springframework.web.client.RestTemplate;
 import org.springframework.web.servlet.config.annotation.CorsRegistry;
@@ -18,6 +19,7 @@ import jakarta.annotation.PostConstruct;
 
 @SpringBootApplication
 @EnableScheduling
+@EnableAsync
 public class Application extends SpringBootServletInitializer {
 
 	@Override
@@ -35,11 +37,11 @@ public class Application extends SpringBootServletInitializer {
 			@Override
 			public void addCorsMappings(@NonNull CorsRegistry registry) {
 				registry.addMapping("/**")
-						.allowedOriginPatterns("*")
+						.allowedOrigins("http://10.1.20.25:3000", "http://localhost:3000")
 						.allowedMethods("GET", "POST", "PUT", "DELETE", "OPTIONS")
 						.allowCredentials(true)
 						.allowedHeaders("*")
-						.exposedHeaders("X-total-length", "PP-auth-token", "X-Authorization-Refresh");
+						.exposedHeaders("X-total-length", "PP-auth-token", "X-Authorization-Refresh", "X-status");
 			}
 		};
 	}

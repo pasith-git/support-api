@@ -61,6 +61,7 @@ public class MenuController {
             @RequestParam(name = "filter_equal_by_id", required = false) Optional<String> filterEqualById,
             @RequestParam(name = "filter_global", required = false) Optional<String> filterGlobal,
             @RequestParam(name = "filter_like_by_title", required = false) Optional<String> filterLikeByTitle,
+            @RequestParam(name = "filter_like_by_order_number", required = false) Optional<String> filterLikeByOrderNumber,
             @RequestParam(name = "filter_like_by_url", required = false) Optional<String> filterLikeByUrl,
             @RequestParam(name = "filter_like_by_icon", required = false) Optional<String> filterLikeByIcon,
             @RequestParam(name = "filter_equal_by_is_active", required = false) Optional<String> filterLikeByIsActive,
@@ -158,6 +159,12 @@ public class MenuController {
             dataFilters.add(new DataFilter("f2", "m.title", DataTypeFilter.FILTER,
                     DataOperatorTypeFilter.LIKE,
                     DataFormatTypeFilter.STRING, filterLikeByTitle));
+        }
+
+        if (filterLikeByOrderNumber.isPresent()) {
+            dataFilters.add(new DataFilter("feorn", "m.order_number", DataTypeFilter.FILTER,
+                    DataOperatorTypeFilter.LIKE,
+                    DataFormatTypeFilter.STRING, filterLikeByOrderNumber));
         }
 
         if (filterLikeByUrl.isPresent()) {

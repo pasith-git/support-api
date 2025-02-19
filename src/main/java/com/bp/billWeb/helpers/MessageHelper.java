@@ -8,6 +8,7 @@ public class MessageHelper {
     public static final String AUTH_TOKEN_EXPIRED = "Auth token has expired";
     public static final String REFRESH_TOKEN_EXPIRED = "Refresh token has expired";
     public static final String ACCOUNT_UNACTIVATED = "Your account is not yet activated!";
+    public static final String ACCOUNT_NEEDS_TO_BE_RESET = "Your account needs to be reset!";
     public static final String ACCOUNT_DISABLED = "Your account has been disabled!";
     public static final String NOT_FOUND = "Not found";
 }
