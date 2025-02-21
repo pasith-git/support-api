@@ -185,14 +185,14 @@ public class AuthController {
                 getUserInfoResponse = this.billPayInternalService.executeGetUserInfo(bpiPropertiesConfig.getBpiToken(),
                         getUserInfoDto);
             } catch (Exception e) {
-                logger.error(e);
-                throw new HttpException("Username not found`", HttpStatus.UNAUTHORIZED);
+                return this.login(inputDto, request, response);
             }
 
             String ibsUserId = (String) getUserInfoResponse.getData().get("userID");
             String ibsUserLevel = (String) getUserInfoResponse.getData().get("ibsUserLevel");
             String ibsUserStatus = (String) getUserInfoResponse.getData().get("ibsUserStatus");
             String ibsStaffNameLa = (String) getUserInfoResponse.getData().get("staffNameLa");
+            String ibsDeptID = (String) getUserInfoResponse.getData().get("ibsDeptID");
 
             String currentDateStr = DateTimeFormatter.ofPattern(DateHelper.DATE_TIME)
                     .format(OffsetDateTime.now(ZoneOffset.of("+07:00")));
@@ -232,6 +232,7 @@ public class AuthController {
                 updateUserDto.setUserStatus(ibsUserStatus);
                 updateUserDto.setLastLogin(currentDateStr);
                 updateUserDto.setFullname(ibsStaffNameLa);
+                updateUserDto.setDepartmentNo(ibsDeptID);
 
                 this.userService.updateOne(activeUser.getId(), updateUserDto);
 
@@ -249,6 +250,7 @@ public class AuthController {
                 createUserDto.setIsActive(false);
                 createUserDto.setIsDeleted(false);
                 createUserDto.setPassword(inputDto.getPassword());
+                createUserDto.setDepartmentNo(ibsDeptID);
                 createUserDto.setLastLogin(currentDateStr);
                 createUserDto.setFullname(ibsStaffNameLa);
 

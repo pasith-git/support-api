@@ -1,384 +1,52 @@
-2025-02-19 02:35:47.254 +00:00 ERROR 30800 --- [nio-8088-exec-7] c.b.b.h.GlobalExceptionHandler           : org.springframework.beans.factory.BeanCreationException: Error creating bean with name 'defaultValidator' defined in class path resource [org/springframework/boot/autoconfigure/validation/ValidationAutoConfiguration.class]: org.springframework.boot.web.servlet.context.AnnotationConfigServletWebServerApplicationContext@5eef5ffd has been closed already
-2025-02-19 02:42:27.361 +00:00 ERROR 30800 --- [nio-8088-exec-2] c.b.b.h.GlobalExceptionHandler           : java.sql.SQLException: (conn=4837339) Operation not permit on a closed resultSet
-2025-02-19 02:42:27.370 +00:00 ERROR 30800 --- [nio-8088-exec-2] c.b.b.h.GlobalExceptionHandler           : java.sql.SQLException: (conn=4837339) Operation not permit on a closed resultSet
-2025-02-19 02:45:32.445 +00:00 ERROR 30800 --- [nio-8088-exec-2] c.b.b.h.GlobalExceptionHandler           : java.sql.SQLException: (conn=4837553) Operation not permit on a closed resultSet
-2025-02-19 02:45:32.446 +00:00 ERROR 30800 --- [nio-8088-exec-2] c.b.b.h.GlobalExceptionHandler           : java.sql.SQLException: (conn=4837553) Operation not permit on a closed resultSet
-2025-02-19 02:48:44.807 +00:00 ERROR 30800 --- [nio-8088-exec-2] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.context.request.async.AsyncRequestNotUsableException: ServletOutputStream failed to write: java.io.IOException: Connection reset by peer
-2025-02-19 02:53:42.047 +00:00 ERROR 30800 --- [nio-8088-exec-4] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.context.request.async.AsyncRequestNotUsableException: ServletOutputStream failed to write: java.io.IOException: Connection reset by peer
-2025-02-19 03:02:47.305 +00:00 ERROR 30800 --- [nio-8088-exec-2] c.b.b.h.GlobalExceptionHandler           : java.sql.SQLSyntaxErrorException: (conn=4838876) You have an error in your SQL syntax; check the manual that corresponds to your MariaDB server version for the right syntax to use near ' itr.trxno) FROM inx_trx_req itr' at line 1
-2025-02-19 03:02:47.306 +00:00 ERROR 30800 --- [nio-8088-exec-2] c.b.b.h.GlobalExceptionHandler           : java.sql.SQLSyntaxErrorException: (conn=4838876) You have an error in your SQL syntax; check the manual that corresponds to your MariaDB server version for the right syntax to use near ' itr.trxno) FROM inx_trx_req itr' at line 1
-2025-02-19 03:05:46.090 +00:00 ERROR 30800 --- [nio-8088-exec-2] c.b.b.h.GlobalExceptionHandler           : java.sql.SQLSyntaxErrorException: (conn=4839185) You have an error in your SQL syntax; check the manual that corresponds to your MariaDB server version for the right syntax to use near 'itr.trxno)) FROM inx_trx_req itr LIMIT 1' at line 1
-2025-02-19 03:05:46.091 +00:00 ERROR 30800 --- [nio-8088-exec-2] c.b.b.h.GlobalExceptionHandler           : java.sql.SQLSyntaxErrorException: (conn=4839185) You have an error in your SQL syntax; check the manual that corresponds to your MariaDB server version for the right syntax to use near 'itr.trxno)) FROM inx_trx_req itr LIMIT 1' at line 1
-2025-02-19 03:06:20.937 +00:00 ERROR 30800 --- [nio-8088-exec-2] c.b.b.h.GlobalExceptionHandler           : java.sql.SQLNonTransientConnectionException: (conn=4839237) Socket error
-2025-02-19 03:06:20.938 +00:00 ERROR 30800 --- [nio-8088-exec-2] c.b.b.h.GlobalExceptionHandler           : java.sql.SQLNonTransientConnectionException: (conn=4839237) Socket error
-2025-02-19 10:57:44.970 +07:00 ERROR 18580 --- [nio-8088-exec-1] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /v1/tes.
-2025-02-19 10:57:45.157 +07:00 ERROR 18580 --- [nio-8088-exec-2] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /favicon.ico.
-2025-02-19 10:57:47.486 +07:00 ERROR 18580 --- [nio-8088-exec-3] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /v1/tes.
-2025-02-19 10:57:50.796 +07:00 ERROR 18580 --- [nio-8088-exec-4] c.b.b.h.GlobalExceptionHandler           : org.springframework.http.converter.HttpMessageNotWritableException: No converter for [class java.util.concurrent.CompletableFuture] with preset Content-Type 'application/octet-stream'
-2025-02-19 10:57:50.864 +07:00 ERROR 18580 --- [nio-8088-exec-5] c.b.b.h.GlobalExceptionHandler           : org.springframework.http.converter.HttpMessageNotWritableException: No converter for [class java.util.concurrent.CompletableFuture] with preset Content-Type 'application/octet-stream'
-2025-02-19 04:03:14.631 +00:00 ERROR 18580 --- [nio-8088-exec-3] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-02-19 04:05:07.277 +00:00 ERROR 18580 --- [nio-8088-exec-3] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.context.request.async.AsyncRequestTimeoutException
-2025-02-19 13:59:46.792 +07:00 ERROR 39408 --- [nio-8088-exec-3] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 13:59:47.991 +07:00 ERROR 39408 --- [nio-8088-exec-7] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 13:59:49.178 +07:00 ERROR 39408 --- [nio-8088-exec-5] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 13:59:54.190 +07:00 ERROR 39408 --- [nio-8088-exec-4] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 13:59:59.203 +07:00 ERROR 39408 --- [nio-8088-exec-9] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 14:00:04.218 +07:00 ERROR 39408 --- [nio-8088-exec-8] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 14:00:09.234 +07:00 ERROR 39408 --- [io-8088-exec-10] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 14:00:14.246 +07:00 ERROR 39408 --- [nio-8088-exec-1] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 14:00:19.259 +07:00 ERROR 39408 --- [nio-8088-exec-6] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 14:00:24.271 +07:00 ERROR 39408 --- [nio-8088-exec-3] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 14:00:29.283 +07:00 ERROR 39408 --- [nio-8088-exec-2] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 14:00:34.296 +07:00 ERROR 39408 --- [nio-8088-exec-7] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 14:00:39.309 +07:00 ERROR 39408 --- [nio-8088-exec-5] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 14:00:44.320 +07:00 ERROR 39408 --- [nio-8088-exec-4] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 14:00:45.884 +07:00 ERROR 39408 --- [nio-8088-exec-9] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 14:00:46.589 +07:00 ERROR 39408 --- [nio-8088-exec-2] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 14:00:47.807 +07:00 ERROR 39408 --- [nio-8088-exec-7] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 14:00:52.501 +07:00 ERROR 39408 --- [nio-8088-exec-5] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 14:00:57.520 +07:00 ERROR 39408 --- [nio-8088-exec-4] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 14:01:02.539 +07:00 ERROR 39408 --- [nio-8088-exec-9] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 14:01:07.553 +07:00 ERROR 39408 --- [nio-8088-exec-8] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 14:01:12.565 +07:00 ERROR 39408 --- [nio-8088-exec-3] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 14:01:37.570 +07:00 ERROR 39408 --- [io-8088-exec-10] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 14:01:51.665 +07:00 ERROR 39408 --- [nio-8088-exec-5] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:02:04.809 +00:00 ERROR 39408 --- [io-8088-exec-10] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:02:04.894 +00:00 ERROR 39408 --- [nio-8088-exec-4] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-02-19 07:02:04.899 +00:00 ERROR 39408 --- [nio-8088-exec-2] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-02-19 07:02:04.917 +00:00 ERROR 39408 --- [nio-8088-exec-3] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-02-19 07:02:06.843 +00:00 ERROR 39408 --- [nio-8088-exec-1] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:02:09.226 +00:00 ERROR 39408 --- [nio-8088-exec-2] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:02:13.461 +00:00 ERROR 39408 --- [nio-8088-exec-3] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:02:14.763 +00:00 ERROR 39408 --- [nio-8088-exec-9] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:02:17.118 +00:00 ERROR 39408 --- [io-8088-exec-10] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:02:20.197 +00:00 ERROR 39408 --- [nio-8088-exec-1] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:02:25.210 +00:00 ERROR 39408 --- [nio-8088-exec-2] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:02:30.222 +00:00 ERROR 39408 --- [nio-8088-exec-3] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:02:35.235 +00:00 ERROR 39408 --- [nio-8088-exec-4] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:02:40.247 +00:00 ERROR 39408 --- [nio-8088-exec-7] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:02:45.259 +00:00 ERROR 39408 --- [nio-8088-exec-8] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:02:50.452 +00:00 ERROR 39408 --- [nio-8088-exec-6] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:02:56.452 +00:00 ERROR 39408 --- [nio-8088-exec-5] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:03:02.452 +00:00 ERROR 39408 --- [nio-8088-exec-9] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:03:08.451 +00:00 ERROR 39408 --- [nio-8088-exec-1] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:03:14.452 +00:00 ERROR 39408 --- [nio-8088-exec-2] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:03:20.452 +00:00 ERROR 39408 --- [nio-8088-exec-6] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:03:26.454 +00:00 ERROR 39408 --- [nio-8088-exec-5] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:03:32.452 +00:00 ERROR 39408 --- [nio-8088-exec-9] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:03:38.452 +00:00 ERROR 39408 --- [io-8088-exec-10] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:03:44.451 +00:00 ERROR 39408 --- [nio-8088-exec-1] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:03:50.450 +00:00 ERROR 39408 --- [nio-8088-exec-2] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:03:56.450 +00:00 ERROR 39408 --- [nio-8088-exec-7] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:04:02.453 +00:00 ERROR 39408 --- [nio-8088-exec-3] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:04:08.451 +00:00 ERROR 39408 --- [nio-8088-exec-8] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:04:14.456 +00:00 ERROR 39408 --- [nio-8088-exec-4] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:04:20.450 +00:00 ERROR 39408 --- [nio-8088-exec-6] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:04:24.464 +00:00 ERROR 39408 --- [nio-8088-exec-5] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:04:25.464 +00:00 ERROR 39408 --- [nio-8088-exec-3] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:04:27.803 +00:00 ERROR 39408 --- [nio-8088-exec-8] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:04:30.968 +00:00 ERROR 39408 --- [nio-8088-exec-4] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:04:35.981 +00:00 ERROR 39408 --- [nio-8088-exec-6] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:04:40.992 +00:00 ERROR 39408 --- [nio-8088-exec-5] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:04:46.451 +00:00 ERROR 39408 --- [nio-8088-exec-9] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:04:52.451 +00:00 ERROR 39408 --- [io-8088-exec-10] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:04:58.451 +00:00 ERROR 39408 --- [nio-8088-exec-4] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:05:04.451 +00:00 ERROR 39408 --- [nio-8088-exec-6] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:05:10.450 +00:00 ERROR 39408 --- [nio-8088-exec-5] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:05:16.451 +00:00 ERROR 39408 --- [nio-8088-exec-9] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:05:22.452 +00:00 ERROR 39408 --- [io-8088-exec-10] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:05:28.451 +00:00 ERROR 39408 --- [nio-8088-exec-1] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:05:34.451 +00:00 ERROR 39408 --- [nio-8088-exec-7] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:05:40.451 +00:00 ERROR 39408 --- [nio-8088-exec-2] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:05:46.450 +00:00 ERROR 39408 --- [nio-8088-exec-3] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:05:52.451 +00:00 ERROR 39408 --- [nio-8088-exec-8] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:05:58.450 +00:00 ERROR 39408 --- [nio-8088-exec-4] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:06:04.450 +00:00 ERROR 39408 --- [nio-8088-exec-6] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:06:10.747 +00:00 ERROR 39408 --- [nio-8088-exec-5] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:06:11.807 +00:00 ERROR 39408 --- [nio-8088-exec-3] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:06:13.132 +00:00 ERROR 39408 --- [nio-8088-exec-8] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:06:17.021 +00:00 ERROR 39408 --- [nio-8088-exec-4] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:06:18.330 +00:00 ERROR 39408 --- [nio-8088-exec-2] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:06:21.081 +00:00 ERROR 39408 --- [nio-8088-exec-7] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:06:26.093 +00:00 ERROR 39408 --- [nio-8088-exec-3] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:06:29.517 +00:00 ERROR 39408 --- [nio-8088-exec-8] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:06:30.238 +00:00 ERROR 39408 --- [nio-8088-exec-1] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:06:32.183 +00:00 ERROR 39408 --- [nio-8088-exec-2] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:06:34.602 +00:00 ERROR 39408 --- [nio-8088-exec-7] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:06:36.094 +00:00 ERROR 39408 --- [nio-8088-exec-6] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:06:37.624 +00:00 ERROR 39408 --- [io-8088-exec-10] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:06:41.854 +00:00 ERROR 39408 --- [nio-8088-exec-1] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:06:46.866 +00:00 ERROR 39408 --- [nio-8088-exec-2] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:06:51.877 +00:00 ERROR 39408 --- [nio-8088-exec-7] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:06:57.450 +00:00 ERROR 39408 --- [nio-8088-exec-3] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:07:03.449 +00:00 ERROR 39408 --- [nio-8088-exec-9] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:07:09.450 +00:00 ERROR 39408 --- [nio-8088-exec-8] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:07:15.450 +00:00 ERROR 39408 --- [nio-8088-exec-4] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:07:21.451 +00:00 ERROR 39408 --- [nio-8088-exec-5] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:07:27.450 +00:00 ERROR 39408 --- [nio-8088-exec-6] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:07:33.451 +00:00 ERROR 39408 --- [io-8088-exec-10] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:07:39.450 +00:00 ERROR 39408 --- [nio-8088-exec-9] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:07:45.450 +00:00 ERROR 39408 --- [nio-8088-exec-8] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:07:51.449 +00:00 ERROR 39408 --- [nio-8088-exec-4] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:07:57.450 +00:00 ERROR 39408 --- [nio-8088-exec-5] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:08:03.449 +00:00 ERROR 39408 --- [nio-8088-exec-6] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:08:09.451 +00:00 ERROR 39408 --- [io-8088-exec-10] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:08:15.449 +00:00 ERROR 39408 --- [nio-8088-exec-3] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:09:11.709 +00:00 ERROR 39408 --- [nio-8088-exec-1] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:09:17.450 +00:00 ERROR 39408 --- [nio-8088-exec-2] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:09:23.451 +00:00 ERROR 39408 --- [nio-8088-exec-1] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:09:27.365 +00:00 ERROR 39408 --- [nio-8088-exec-2] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:09:28.285 +00:00 ERROR 39408 --- [nio-8088-exec-8] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:09:30.425 +00:00 ERROR 39408 --- [nio-8088-exec-9] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:09:35.051 +00:00 ERROR 39408 --- [io-8088-exec-10] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:09:36.544 +00:00 ERROR 39408 --- [nio-8088-exec-7] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:09:39.532 +00:00 ERROR 39408 --- [nio-8088-exec-5] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:09:41.783 +00:00 ERROR 39408 --- [nio-8088-exec-8] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:09:46.795 +00:00 ERROR 39408 --- [nio-8088-exec-9] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:09:51.809 +00:00 ERROR 39408 --- [io-8088-exec-10] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:09:56.824 +00:00 ERROR 39408 --- [nio-8088-exec-1] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:10:01.844 +00:00 ERROR 39408 --- [nio-8088-exec-2] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:10:06.857 +00:00 ERROR 39408 --- [nio-8088-exec-3] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:10:11.870 +00:00 ERROR 39408 --- [nio-8088-exec-4] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:10:16.883 +00:00 ERROR 39408 --- [nio-8088-exec-6] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:10:21.896 +00:00 ERROR 39408 --- [nio-8088-exec-7] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:10:27.450 +00:00 ERROR 39408 --- [nio-8088-exec-5] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:10:33.450 +00:00 ERROR 39408 --- [nio-8088-exec-8] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:10:39.449 +00:00 ERROR 39408 --- [nio-8088-exec-3] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:10:45.450 +00:00 ERROR 39408 --- [nio-8088-exec-1] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:10:51.451 +00:00 ERROR 39408 --- [nio-8088-exec-1] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:10:54.628 +00:00 ERROR 39408 --- [nio-8088-exec-2] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:10:55.816 +00:00 ERROR 39408 --- [nio-8088-exec-8] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:10:57.430 +00:00 ERROR 39408 --- [nio-8088-exec-9] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:11:01.598 +00:00 ERROR 39408 --- [nio-8088-exec-1] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:11:06.616 +00:00 ERROR 39408 --- [nio-8088-exec-1] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:11:11.630 +00:00 ERROR 39408 --- [nio-8088-exec-2] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:11:16.650 +00:00 ERROR 39408 --- [nio-8088-exec-1] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:11:21.478 +00:00 ERROR 39408 --- [nio-8088-exec-1] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:11:22.997 +00:00 ERROR 39408 --- [nio-8088-exec-7] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:11:24.189 +00:00 ERROR 39408 --- [nio-8088-exec-8] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:11:27.773 +00:00 ERROR 39408 --- [nio-8088-exec-9] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:11:32.785 +00:00 ERROR 39408 --- [io-8088-exec-10] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:11:38.450 +00:00 ERROR 39408 --- [nio-8088-exec-1] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:11:44.449 +00:00 ERROR 39408 --- [nio-8088-exec-2] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:11:50.448 +00:00 ERROR 39408 --- [nio-8088-exec-5] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:11:56.451 +00:00 ERROR 39408 --- [nio-8088-exec-3] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:12:02.449 +00:00 ERROR 39408 --- [nio-8088-exec-6] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:12:08.449 +00:00 ERROR 39408 --- [nio-8088-exec-4] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:12:14.448 +00:00 ERROR 39408 --- [nio-8088-exec-7] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:12:20.448 +00:00 ERROR 39408 --- [nio-8088-exec-8] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:12:26.453 +00:00 ERROR 39408 --- [nio-8088-exec-1] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:12:29.864 +00:00 ERROR 39408 --- [nio-8088-exec-2] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:12:30.680 +00:00 ERROR 39408 --- [nio-8088-exec-8] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:12:32.031 +00:00 ERROR 39408 --- [nio-8088-exec-9] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:12:37.046 +00:00 ERROR 39408 --- [io-8088-exec-10] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:12:42.058 +00:00 ERROR 39408 --- [nio-8088-exec-1] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:12:43.232 +00:00 ERROR 39408 --- [nio-8088-exec-2] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:12:44.035 +00:00 ERROR 39408 --- [nio-8088-exec-8] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:12:46.150 +00:00 ERROR 39408 --- [nio-8088-exec-9] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:12:51.162 +00:00 ERROR 39408 --- [io-8088-exec-10] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:12:56.175 +00:00 ERROR 39408 --- [nio-8088-exec-1] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:13:05.935 +00:00 ERROR 39408 --- [nio-8088-exec-1] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:13:07.271 +00:00 ERROR 39408 --- [nio-8088-exec-7] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:13:09.982 +00:00 ERROR 39408 --- [nio-8088-exec-2] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:13:13.077 +00:00 ERROR 39408 --- [nio-8088-exec-9] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:13:18.091 +00:00 ERROR 39408 --- [io-8088-exec-10] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:13:23.103 +00:00 ERROR 39408 --- [nio-8088-exec-1] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:13:28.449 +00:00 ERROR 39408 --- [nio-8088-exec-8] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:13:34.447 +00:00 ERROR 39408 --- [nio-8088-exec-6] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:13:40.448 +00:00 ERROR 39408 --- [nio-8088-exec-3] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:13:46.448 +00:00 ERROR 39408 --- [nio-8088-exec-4] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:13:52.448 +00:00 ERROR 39408 --- [nio-8088-exec-5] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:13:58.448 +00:00 ERROR 39408 --- [nio-8088-exec-7] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:14:04.448 +00:00 ERROR 39408 --- [nio-8088-exec-2] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:14:10.447 +00:00 ERROR 39408 --- [nio-8088-exec-6] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:14:16.448 +00:00 ERROR 39408 --- [nio-8088-exec-3] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:14:22.449 +00:00 ERROR 39408 --- [nio-8088-exec-4] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:14:28.448 +00:00 ERROR 39408 --- [nio-8088-exec-5] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:14:34.448 +00:00 ERROR 39408 --- [nio-8088-exec-7] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:14:40.448 +00:00 ERROR 39408 --- [nio-8088-exec-2] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:14:46.448 +00:00 ERROR 39408 --- [nio-8088-exec-9] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:14:52.447 +00:00 ERROR 39408 --- [nio-8088-exec-1] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:14:57.570 +00:00 ERROR 39408 --- [nio-8088-exec-8] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:14:58.361 +00:00 ERROR 39408 --- [nio-8088-exec-7] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:15:00.741 +00:00 ERROR 39408 --- [nio-8088-exec-2] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:15:02.898 +00:00 ERROR 39408 --- [nio-8088-exec-9] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:15:03.806 +00:00 ERROR 39408 --- [nio-8088-exec-5] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:15:06.005 +00:00 ERROR 39408 --- [nio-8088-exec-3] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:15:09.874 +00:00 ERROR 39408 --- [nio-8088-exec-7] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:15:14.416 +00:00 ERROR 39408 --- [nio-8088-exec-2] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:15:19.429 +00:00 ERROR 39408 --- [nio-8088-exec-9] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:15:24.441 +00:00 ERROR 39408 --- [nio-8088-exec-1] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:15:30.449 +00:00 ERROR 39408 --- [nio-8088-exec-6] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:15:36.450 +00:00 ERROR 39408 --- [nio-8088-exec-4] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:15:42.447 +00:00 ERROR 39408 --- [nio-8088-exec-8] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:15:48.448 +00:00 ERROR 39408 --- [io-8088-exec-10] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:15:54.448 +00:00 ERROR 39408 --- [nio-8088-exec-5] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:16:00.447 +00:00 ERROR 39408 --- [nio-8088-exec-3] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:16:14.448 +00:00 ERROR 39408 --- [nio-8088-exec-1] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:16:20.447 +00:00 ERROR 39408 --- [nio-8088-exec-2] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:16:26.449 +00:00 ERROR 39408 --- [nio-8088-exec-3] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:16:32.447 +00:00 ERROR 39408 --- [nio-8088-exec-4] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:16:38.448 +00:00 ERROR 39408 --- [nio-8088-exec-5] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:16:44.447 +00:00 ERROR 39408 --- [nio-8088-exec-6] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:16:50.448 +00:00 ERROR 39408 --- [nio-8088-exec-7] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:16:56.451 +00:00 ERROR 39408 --- [nio-8088-exec-8] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:17:02.447 +00:00 ERROR 39408 --- [nio-8088-exec-9] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:17:07.466 +00:00 ERROR 39408 --- [io-8088-exec-10] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:17:12.478 +00:00 ERROR 39408 --- [nio-8088-exec-1] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:17:17.490 +00:00 ERROR 39408 --- [nio-8088-exec-2] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:17:22.502 +00:00 ERROR 39408 --- [nio-8088-exec-3] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:17:27.518 +00:00 ERROR 39408 --- [nio-8088-exec-1] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:17:32.533 +00:00 ERROR 39408 --- [nio-8088-exec-2] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:17:36.259 +00:00 ERROR 39408 --- [nio-8088-exec-3] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:17:37.067 +00:00 ERROR 39408 --- [nio-8088-exec-9] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:17:38.227 +00:00 ERROR 39408 --- [io-8088-exec-10] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:17:41.027 +00:00 ERROR 39408 --- [nio-8088-exec-1] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:17:46.039 +00:00 ERROR 39408 --- [nio-8088-exec-2] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:17:51.051 +00:00 ERROR 39408 --- [nio-8088-exec-3] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:17:56.366 +00:00 ERROR 39408 --- [nio-8088-exec-1] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:18:01.378 +00:00 ERROR 39408 --- [nio-8088-exec-2] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:18:06.397 +00:00 ERROR 39408 --- [nio-8088-exec-1] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:18:11.410 +00:00 ERROR 39408 --- [nio-8088-exec-2] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:18:15.699 +00:00 ERROR 39408 --- [nio-8088-exec-3] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:18:16.415 +00:00 ERROR 39408 --- [nio-8088-exec-9] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:18:18.370 +00:00 ERROR 39408 --- [io-8088-exec-10] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:18:20.678 +00:00 ERROR 39408 --- [nio-8088-exec-1] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:18:22.042 +00:00 ERROR 39408 --- [nio-8088-exec-6] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:18:24.386 +00:00 ERROR 39408 --- [nio-8088-exec-5] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:18:29.447 +00:00 ERROR 39408 --- [nio-8088-exec-9] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:18:35.447 +00:00 ERROR 39408 --- [io-8088-exec-10] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:18:41.446 +00:00 ERROR 39408 --- [nio-8088-exec-1] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:18:47.446 +00:00 ERROR 39408 --- [nio-8088-exec-2] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:18:53.447 +00:00 ERROR 39408 --- [nio-8088-exec-4] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:18:59.448 +00:00 ERROR 39408 --- [nio-8088-exec-3] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:19:02.846 +00:00 ERROR 39408 --- [nio-8088-exec-8] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:19:04.161 +00:00 ERROR 39408 --- [nio-8088-exec-1] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:19:07.341 +00:00 ERROR 39408 --- [nio-8088-exec-2] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:19:08.683 +00:00 ERROR 39408 --- [io-8088-exec-10] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:19:10.014 +00:00 ERROR 39408 --- [nio-8088-exec-5] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:19:15.026 +00:00 ERROR 39408 --- [nio-8088-exec-6] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:19:20.039 +00:00 ERROR 39408 --- [nio-8088-exec-1] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:19:25.051 +00:00 ERROR 39408 --- [nio-8088-exec-2] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:19:43.547 +00:00 ERROR 39408 --- [nio-8088-exec-4] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:19:49.339 +00:00 ERROR 39408 --- [nio-8088-exec-3] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:20:02.252 +00:00 ERROR 39408 --- [nio-8088-exec-3] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:20:04.851 +00:00 ERROR 39408 --- [nio-8088-exec-2] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:20:08.671 +00:00 ERROR 39408 --- [nio-8088-exec-4] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:20:13.685 +00:00 ERROR 39408 --- [nio-8088-exec-9] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:20:19.446 +00:00 ERROR 39408 --- [nio-8088-exec-8] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:20:25.446 +00:00 ERROR 39408 --- [nio-8088-exec-7] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:20:31.446 +00:00 ERROR 39408 --- [nio-8088-exec-1] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:20:37.447 +00:00 ERROR 39408 --- [nio-8088-exec-6] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:20:43.446 +00:00 ERROR 39408 --- [io-8088-exec-10] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:20:49.446 +00:00 ERROR 39408 --- [nio-8088-exec-5] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:20:55.446 +00:00 ERROR 39408 --- [nio-8088-exec-3] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:21:01.446 +00:00 ERROR 39408 --- [nio-8088-exec-2] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:21:07.446 +00:00 ERROR 39408 --- [nio-8088-exec-1] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:21:13.446 +00:00 ERROR 39408 --- [nio-8088-exec-6] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:21:19.445 +00:00 ERROR 39408 --- [io-8088-exec-10] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:21:25.516 +00:00 ERROR 39408 --- [nio-8088-exec-5] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:21:27.555 +00:00 ERROR 39408 --- [nio-8088-exec-2] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:21:28.432 +00:00 ERROR 39408 --- [nio-8088-exec-6] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:21:30.575 +00:00 ERROR 39408 --- [io-8088-exec-10] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:21:33.763 +00:00 ERROR 39408 --- [nio-8088-exec-5] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:21:34.909 +00:00 ERROR 39408 --- [nio-8088-exec-7] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:21:36.031 +00:00 ERROR 39408 --- [nio-8088-exec-4] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:21:38.644 +00:00 ERROR 39408 --- [nio-8088-exec-6] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:21:43.657 +00:00 ERROR 39408 --- [io-8088-exec-10] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:21:48.668 +00:00 ERROR 39408 --- [nio-8088-exec-5] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:21:53.681 +00:00 ERROR 39408 --- [nio-8088-exec-3] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:21:58.692 +00:00 ERROR 39408 --- [nio-8088-exec-1] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:22:04.149 +00:00 ERROR 39408 --- [nio-8088-exec-7] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:22:04.727 +00:00 ERROR 39408 --- [nio-8088-exec-1] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:22:05.933 +00:00 ERROR 39408 --- [nio-8088-exec-2] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:22:09.823 +00:00 ERROR 39408 --- [nio-8088-exec-8] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:22:14.837 +00:00 ERROR 39408 --- [nio-8088-exec-9] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:22:40.772 +00:00 ERROR 39408 --- [nio-8088-exec-5] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:22:41.376 +00:00 ERROR 39408 --- [nio-8088-exec-3] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:22:44.342 +00:00 ERROR 39408 --- [nio-8088-exec-4] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:22:49.106 +00:00 ERROR 39408 --- [nio-8088-exec-6] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:22:52.195 +00:00 ERROR 39408 --- [io-8088-exec-10] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:22:53.003 +00:00 ERROR 39408 --- [nio-8088-exec-8] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:22:54.006 +00:00 ERROR 39408 --- [nio-8088-exec-3] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:22:54.606 +00:00 ERROR 39408 --- [nio-8088-exec-1] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:22:56.375 +00:00 ERROR 39408 --- [nio-8088-exec-7] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:23:11.806 +00:00 ERROR 39408 --- [nio-8088-exec-2] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:23:12.522 +00:00 ERROR 39408 --- [nio-8088-exec-5] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:23:13.891 +00:00 ERROR 39408 --- [nio-8088-exec-6] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:23:18.286 +00:00 ERROR 39408 --- [nio-8088-exec-1] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:23:23.902 +00:00 ERROR 39408 --- [nio-8088-exec-7] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:23:25.323 +00:00 ERROR 39408 --- [nio-8088-exec-4] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:23:27.889 +00:00 ERROR 39408 --- [nio-8088-exec-5] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:23:31.326 +00:00 ERROR 39408 --- [nio-8088-exec-6] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:23:36.337 +00:00 ERROR 39408 --- [nio-8088-exec-1] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:23:38.205 +00:00 ERROR 39408 --- [nio-8088-exec-7] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:23:39.242 +00:00 ERROR 39408 --- [nio-8088-exec-4] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:23:42.229 +00:00 ERROR 39408 --- [nio-8088-exec-5] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:23:46.122 +00:00 ERROR 39408 --- [nio-8088-exec-6] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:23:51.134 +00:00 ERROR 39408 --- [nio-8088-exec-1] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:23:54.449 +00:00 ERROR 39408 --- [nio-8088-exec-7] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:23:55.228 +00:00 ERROR 39408 --- [nio-8088-exec-4] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:23:56.546 +00:00 ERROR 39408 --- [nio-8088-exec-5] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:24:00.911 +00:00 ERROR 39408 --- [nio-8088-exec-1] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:24:02.113 +00:00 ERROR 39408 --- [nio-8088-exec-9] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:24:04.404 +00:00 ERROR 39408 --- [nio-8088-exec-4] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:24:05.010 +00:00 ERROR 39408 --- [nio-8088-exec-8] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:24:06.958 +00:00 ERROR 39408 --- [nio-8088-exec-3] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:24:09.307 +00:00 ERROR 39408 --- [nio-8088-exec-2] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:24:12.426 +00:00 ERROR 39408 --- [nio-8088-exec-9] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:24:17.445 +00:00 ERROR 39408 --- [nio-8088-exec-4] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:24:23.446 +00:00 ERROR 39408 --- [nio-8088-exec-5] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:24:29.445 +00:00 ERROR 39408 --- [nio-8088-exec-6] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:24:35.445 +00:00 ERROR 39408 --- [io-8088-exec-10] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:24:41.446 +00:00 ERROR 39408 --- [nio-8088-exec-7] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:24:47.445 +00:00 ERROR 39408 --- [nio-8088-exec-1] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:24:53.445 +00:00 ERROR 39408 --- [nio-8088-exec-8] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /socket.io/.
-2025-02-19 07:24:56.576 +00:00 ERROR 39408 --- [nio-8088-exec-3] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /.
-2025-02-19 07:25:25.874 +00:00 ERROR 39408 --- [nio-8088-exec-5] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /wss/.
-2025-02-19 07:25:27.083 +00:00 ERROR 39408 --- [nio-8088-exec-4] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /wss/.
-2025-02-19 07:25:29.056 +00:00 ERROR 39408 --- [nio-8088-exec-1] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /wss/.
-2025-02-19 07:26:38.342 +00:00 ERROR 39408 --- [nio-8088-exec-1] c.b.b.h.GlobalExceptionHandler           : java.lang.IllegalArgumentException: When allowCredentials is true, allowedOrigins cannot contain the special value "*" since that cannot be set on the "Access-Control-Allow-Origin" response header. To allow credentials to a set of origins, list them explicitly or consider using "allowedOriginPatterns" instead.
-2025-02-19 07:26:39.725 +00:00 ERROR 39408 --- [nio-8088-exec-7] c.b.b.h.GlobalExceptionHandler           : java.lang.IllegalArgumentException: When allowCredentials is true, allowedOrigins cannot contain the special value "*" since that cannot be set on the "Access-Control-Allow-Origin" response header. To allow credentials to a set of origins, list them explicitly or consider using "allowedOriginPatterns" instead.
-2025-02-19 07:26:41.265 +00:00 ERROR 39408 --- [nio-8088-exec-8] c.b.b.h.GlobalExceptionHandler           : java.lang.IllegalArgumentException: When allowCredentials is true, allowedOrigins cannot contain the special value "*" since that cannot be set on the "Access-Control-Allow-Origin" response header. To allow credentials to a set of origins, list them explicitly or consider using "allowedOriginPatterns" instead.
-2025-02-19 07:26:46.277 +00:00 ERROR 39408 --- [nio-8088-exec-9] c.b.b.h.GlobalExceptionHandler           : java.lang.IllegalArgumentException: When allowCredentials is true, allowedOrigins cannot contain the special value "*" since that cannot be set on the "Access-Control-Allow-Origin" response header. To allow credentials to a set of origins, list them explicitly or consider using "allowedOriginPatterns" instead.
-2025-02-19 07:42:24.558 +00:00 ERROR 39408 --- [nio-8088-exec-1] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /ws/.
-2025-02-19 07:42:24.880 +00:00 ERROR 39408 --- [nio-8088-exec-4] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-02-19 07:42:25.327 +00:00 ERROR 39408 --- [nio-8088-exec-7] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /ws/.
-2025-02-19 07:42:26.462 +00:00 ERROR 39408 --- [nio-8088-exec-8] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /ws/.
-2025-02-19 07:42:30.406 +00:00 ERROR 39408 --- [nio-8088-exec-9] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /ws/.
-2025-02-19 07:42:35.422 +00:00 ERROR 39408 --- [io-8088-exec-10] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /ws/.
-2025-02-19 07:42:40.449 +00:00 ERROR 39408 --- [nio-8088-exec-1] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /ws/.
-2025-02-19 07:42:43.168 +00:00 ERROR 39408 --- [nio-8088-exec-2] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /ws/.
-2025-02-19 07:42:43.506 +00:00 ERROR 39408 --- [nio-8088-exec-8] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-02-19 07:42:43.763 +00:00 ERROR 39408 --- [nio-8088-exec-9] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /ws/.
-2025-02-19 07:42:45.708 +00:00 ERROR 39408 --- [nio-8088-exec-1] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /ws/.
-2025-02-19 07:42:50.719 +00:00 ERROR 39408 --- [nio-8088-exec-4] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /ws/.
-2025-02-19 07:42:54.432 +00:00 ERROR 39408 --- [nio-8088-exec-8] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /ws/.
-2025-02-19 07:42:54.712 +00:00 ERROR 39408 --- [io-8088-exec-10] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-02-19 07:42:55.947 +00:00 ERROR 39408 --- [nio-8088-exec-2] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /ws/.
-2025-02-19 07:42:57.313 +00:00 ERROR 39408 --- [nio-8088-exec-5] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /ws/.
-2025-02-19 07:43:01.671 +00:00 ERROR 39408 --- [nio-8088-exec-7] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /ws/.
-2025-02-19 07:43:06.807 +00:00 ERROR 39408 --- [io-8088-exec-10] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /ws/.
-2025-02-19 07:43:07.146 +00:00 ERROR 39408 --- [nio-8088-exec-4] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-02-19 07:43:07.454 +00:00 ERROR 39408 --- [nio-8088-exec-5] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /ws/.
-2025-02-19 07:43:10.414 +00:00 ERROR 39408 --- [nio-8088-exec-8] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /ws/.
-2025-02-19 07:43:13.157 +00:00 ERROR 39408 --- [nio-8088-exec-7] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /ws/.
-2025-02-19 07:49:02.441 +00:00 ERROR 39408 --- [nio-8088-exec-1] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /ws/.
-2025-02-19 07:49:08.440 +00:00 ERROR 39408 --- [nio-8088-exec-1] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /ws/.
-2025-02-19 07:49:14.439 +00:00 ERROR 39408 --- [nio-8088-exec-2] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /ws/.
-2025-02-19 07:49:20.440 +00:00 ERROR 39408 --- [nio-8088-exec-3] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /ws/.
-2025-02-19 07:49:26.440 +00:00 ERROR 39408 --- [nio-8088-exec-4] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /ws/.
-2025-02-19 07:49:32.438 +00:00 ERROR 39408 --- [nio-8088-exec-9] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /ws/.
-2025-02-19 07:49:38.438 +00:00 ERROR 39408 --- [io-8088-exec-10] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /ws/.
-2025-02-19 07:49:44.439 +00:00 ERROR 39408 --- [nio-8088-exec-7] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /ws/.
-2025-02-19 07:49:50.438 +00:00 ERROR 39408 --- [nio-8088-exec-8] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /ws/.
-2025-02-19 07:49:56.438 +00:00 ERROR 39408 --- [nio-8088-exec-5] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /ws/.
-2025-02-19 07:49:58.601 +00:00 ERROR 39408 --- [nio-8088-exec-6] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /ws/.
-2025-02-19 07:49:59.433 +00:00 ERROR 39408 --- [io-8088-exec-10] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /ws/.
-2025-02-19 07:50:01.553 +00:00 ERROR 39408 --- [nio-8088-exec-7] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /ws/.
-2025-02-19 07:50:07.438 +00:00 ERROR 39408 --- [nio-8088-exec-8] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /ws/.
-2025-02-19 07:50:13.444 +00:00 ERROR 39408 --- [nio-8088-exec-5] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /ws/.
-2025-02-19 07:50:19.439 +00:00 ERROR 39408 --- [nio-8088-exec-6] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /ws/.
-2025-02-19 07:50:25.438 +00:00 ERROR 39408 --- [nio-8088-exec-1] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /ws/.
-2025-02-19 07:50:31.437 +00:00 ERROR 39408 --- [nio-8088-exec-9] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /ws/.
-2025-02-19 07:50:37.439 +00:00 ERROR 39408 --- [nio-8088-exec-3] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /ws/.
+2025-02-21 08:03:08.144 +00:00 ERROR 40228 --- [nio-8088-exec-1] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
+2025-02-21 08:03:08.467 +00:00 ERROR 40228 --- [nio-8088-exec-4] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
+2025-02-21 08:03:08.763 +00:00 ERROR 40228 --- [nio-8088-exec-6] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
+2025-02-21 08:03:09.086 +00:00 ERROR 40228 --- [nio-8088-exec-8] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
+2025-02-21 08:03:09.399 +00:00 ERROR 40228 --- [io-8088-exec-10] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
+2025-02-21 08:03:09.697 +00:00 ERROR 40228 --- [nio-8088-exec-1] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
+2025-02-21 08:03:09.965 +00:00 ERROR 40228 --- [nio-8088-exec-4] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
+2025-02-21 08:03:10.259 +00:00 ERROR 40228 --- [nio-8088-exec-6] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
+2025-02-21 08:03:10.555 +00:00 ERROR 40228 --- [nio-8088-exec-8] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
+2025-02-21 08:03:10.844 +00:00 ERROR 40228 --- [io-8088-exec-10] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
+2025-02-21 08:03:11.150 +00:00 ERROR 40228 --- [nio-8088-exec-1] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
+2025-02-21 08:03:12.522 +00:00 ERROR 40228 --- [nio-8088-exec-7] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
+2025-02-21 08:03:12.842 +00:00 ERROR 40228 --- [nio-8088-exec-9] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
+2025-02-21 08:03:13.138 +00:00 ERROR 40228 --- [nio-8088-exec-2] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
+2025-02-21 08:03:13.443 +00:00 ERROR 40228 --- [nio-8088-exec-3] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
+2025-02-21 08:03:13.769 +00:00 ERROR 40228 --- [nio-8088-exec-5] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
+2025-02-21 08:03:14.091 +00:00 ERROR 40228 --- [nio-8088-exec-7] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
+2025-02-21 08:03:14.388 +00:00 ERROR 40228 --- [nio-8088-exec-9] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
+2025-02-21 08:03:14.681 +00:00 ERROR 40228 --- [nio-8088-exec-2] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
+2025-02-21 08:03:14.966 +00:00 ERROR 40228 --- [nio-8088-exec-3] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
+2025-02-21 08:03:21.835 +00:00 ERROR 40228 --- [nio-8088-exec-7] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
+2025-02-21 09:29:18.545 +00:00 ERROR 40228 --- [nio-8088-exec-9] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
+2025-02-21 09:29:18.652 +00:00 ERROR 40228 --- [io-8088-exec-10] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
+2025-02-21 09:29:22.034 +00:00 ERROR 40228 --- [nio-8088-exec-3] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
+2025-02-21 09:29:22.411 +00:00 ERROR 40228 --- [nio-8088-exec-5] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
+2025-02-21 09:29:22.757 +00:00 ERROR 40228 --- [nio-8088-exec-7] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
+2025-02-21 09:29:23.116 +00:00 ERROR 40228 --- [nio-8088-exec-8] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
+2025-02-21 09:29:23.489 +00:00 ERROR 40228 --- [nio-8088-exec-1] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
+2025-02-21 09:29:23.839 +00:00 ERROR 40228 --- [nio-8088-exec-3] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
+2025-02-21 09:29:24.168 +00:00 ERROR 40228 --- [nio-8088-exec-5] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
+2025-02-21 09:29:24.490 +00:00 ERROR 40228 --- [nio-8088-exec-7] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
+2025-02-21 09:29:24.848 +00:00 ERROR 40228 --- [nio-8088-exec-8] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
+2025-02-21 09:29:25.182 +00:00 ERROR 40228 --- [nio-8088-exec-1] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
+2025-02-21 09:29:25.547 +00:00 ERROR 40228 --- [nio-8088-exec-3] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
+2025-02-21 09:29:25.899 +00:00 ERROR 40228 --- [nio-8088-exec-5] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
+2025-02-21 09:29:26.228 +00:00 ERROR 40228 --- [nio-8088-exec-7] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
+2025-02-21 09:29:26.599 +00:00 ERROR 40228 --- [nio-8088-exec-8] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
+2025-02-21 09:29:26.955 +00:00 ERROR 40228 --- [nio-8088-exec-1] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
+2025-02-21 09:29:27.317 +00:00 ERROR 40228 --- [nio-8088-exec-3] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
+2025-02-21 09:29:27.687 +00:00 ERROR 40228 --- [nio-8088-exec-5] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
+2025-02-21 09:29:28.041 +00:00 ERROR 40228 --- [nio-8088-exec-7] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
+2025-02-21 09:29:28.392 +00:00 ERROR 40228 --- [nio-8088-exec-8] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
+2025-02-21 09:29:28.744 +00:00 ERROR 40228 --- [nio-8088-exec-1] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
+2025-02-21 09:29:29.112 +00:00 ERROR 40228 --- [nio-8088-exec-3] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
+2025-02-21 09:29:29.480 +00:00 ERROR 40228 --- [nio-8088-exec-5] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
+2025-02-21 09:29:29.938 +00:00 ERROR 40228 --- [nio-8088-exec-7] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
+2025-02-21 09:29:30.351 +00:00 ERROR 40228 --- [nio-8088-exec-8] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
+2025-02-21 09:29:30.729 +00:00 ERROR 40228 --- [nio-8088-exec-1] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
+2025-02-21 09:29:31.123 +00:00 ERROR 40228 --- [nio-8088-exec-3] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
+2025-02-21 09:29:31.502 +00:00 ERROR 40228 --- [nio-8088-exec-5] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
+2025-02-21 09:29:32.684 +00:00 ERROR 40228 --- [nio-8088-exec-5] c.b.b.h.GlobalExceptionHandler           : org.springframework.beans.factory.BeanCreationException: Error creating bean with name 'defaultValidator' defined in class path resource [org/springframework/boot/autoconfigure/validation/ValidationAutoConfiguration.class]: org.springframework.boot.web.servlet.context.AnnotationConfigServletWebServerApplicationContext@7771fef3 has been closed already
+2025-02-21 09:29:41.483 +00:00 ERROR 40228 --- [nio-8088-exec-6] c.b.b.h.GlobalExceptionHandler           : org.springframework.beans.factory.BeanCreationException: Error creating bean with name 'defaultValidator' defined in class path resource [org/springframework/boot/autoconfigure/validation/ValidationAutoConfiguration.class]: org.springframework.boot.web.servlet.context.AnnotationConfigServletWebServerApplicationContext@7771fef3 has been closed already

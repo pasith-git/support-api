@@ -77,12 +77,12 @@ public class SessionController {
 
                 if (filterGlobal.isPresent()) {
                         List<String> filterGlobalValues = new ArrayList<>(
-                                        Collections.nCopies(4, BillRegisterHelper
+                                        Collections.nCopies(5, BillRegisterHelper
                                                         .getSqlString("%" + filterGlobal.get() + "%")));
                         dataFilters.add(new DataFilter("filter_global", "filter_global",
                                         DataOperatorTypeFilter.CUSTOM,
                                         Optional.of(
-                                                        "(s.ip_address LIKE ? OR s.user_agent LIKE ? OR s.created_at LIKE ? OR s.updated_at LIKE ?)"),
+                                                        "(s.ip_address LIKE ? OR u.username LIKE ? OR s.user_agent LIKE ? OR s.created_at LIKE ? OR s.updated_at LIKE ?)"),
                                         filterGlobalValues));
                 }
 

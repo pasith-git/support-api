@@ -7,19 +7,19 @@ import org.springframework.web.socket.config.annotation.EnableWebSocket;
 import org.springframework.web.socket.config.annotation.WebSocketConfigurer;
 import org.springframework.web.socket.config.annotation.WebSocketHandlerRegistry;
 
-import com.bp.billWeb.handlers.CustomWebSocketHandler;
+import com.bp.billWeb.handlers.CustomTextWebSocketHandler;
 
 @Configuration
 @EnableWebSocket
 public class WebSocketConfig implements WebSocketConfigurer {
     @Override
     public void registerWebSocketHandlers(WebSocketHandlerRegistry registry) {
-        registry.addHandler(webSocketHandler(), "/ws").setAllowedOriginPatterns("*");
+        registry.addHandler(customTextWebSocket(), "/ws/file").setAllowedOriginPatterns("*");
     }
 
     @Bean
-    public WebSocketHandler webSocketHandler() {
-        return new CustomWebSocketHandler();
+    public WebSocketHandler customTextWebSocket() {
+        return new CustomTextWebSocketHandler();
     }
 
 }
