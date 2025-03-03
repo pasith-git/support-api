@@ -11,6 +11,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.socket.BinaryMessage;
 import org.springframework.web.socket.CloseStatus;
 import org.springframework.web.socket.TextMessage;
+import org.springframework.web.socket.WebSocketMessage;
 import org.springframework.web.socket.WebSocketSession;
 import org.springframework.web.socket.handler.TextWebSocketHandler;
 
@@ -59,6 +60,21 @@ public class CustomTextWebSocketHandler extends TextWebSocketHandler {
 		}
 	}
 
+	public void sendTextMessageToUser(WebSocketSession session, String data) {
+
+		System.out.println(session);
+
+		if (session != null && session.isOpen()) {
+			synchronized (session) {
+				try {
+					session.sendMessage(new TextMessage(data));
+				} catch (IOException e) {
+					e.printStackTrace();
+				}
+			}
+		}
+	}
+
 	private String generateSessionId() {
 		return UUID.randomUUID().toString();
 	}
@@ -69,5 +85,15 @@ public class CustomTextWebSocketHandler extends TextWebSocketHandler {
 		} catch (IOException e) {
 			e.printStackTrace();
 		}
+	}
+
+	public void closeAllSessions() throws Exception {
+		for (WebSocketSession session : this.webSocketSessionManagerService.getAllSessions().values()) {
+			if (session.isOpen()) {
+				session.close(CloseStatus.NORMAL);
+				System.out.println("WebSocket closed: " + session.getId());
+			}
+		}
+		this.webSocketSessionManagerService.getAllSessions().clear();
 	}
 }

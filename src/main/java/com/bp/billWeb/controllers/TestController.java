@@ -1,14 +1,17 @@
 package com.bp.billWeb.controllers;
 
+import java.io.File;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
+import org.apache.poi.util.IOUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
@@ -66,6 +69,9 @@ public class TestController {
     @WithAuthentication
     public ResponseEntity<Object> getExcel2(HttpServletRequest request, HttpServletResponse response)
             throws Exception {
+
+        IOUtils.setByteArrayMaxOverride(300_000_000);
+
         Session draftSession = request.getAttribute("activeSession") != null
                 ? Optional.of((Session) request.getAttribute("activeSession")).get()
                 : new Session();
@@ -80,8 +86,11 @@ public class TestController {
             List<Map<String, Object>> data = new ArrayList<>();
             connection = dataSource.getConnection();
 
-            List<Map<String, Object>> result = this.menuService.getAll(List.of(), Optional.of(List.of()),
-                    Optional.of(List.of()), QueryMode.ALL);
+            /*
+             * List<Map<String, Object>> result = this.menuService.getAll(List.of(),
+             * Optional.of(List.of()),
+             * Optional.of(List.of()), QueryMode.ALL);
+             */
 
             /*
              * this.fileIOService.saveExcelFile(result,
@@ -106,15 +115,32 @@ public class TestController {
              * );
              */
 
-            this.fileIOService.readExcelFile(
-                    "C:\\Users\\Administrator\\Desktop\\rainny_workspace\\static\\zip-files");
+            /*
+             * 
+             * ] excelFiles = this.fileIOService.readExcelFile(
+             * 
+             * *
+             * 
+             * *
+             * or (File excelFile : excelFiles) {
+             * 
+             * 
+             * *
+             * fileIOService.insertBatch(connection, "unitels_nee",
+             * 
+             * ype", "res_des", "res
+             * d",
+             * 
+             * "res_code", "txamt"),
+             * result);
+             */
 
             return ResponseEntity.ok()
                     /*
                      * .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=data.xlsx")
                      * .contentType(MediaType.APPLICATION_OCTET_STREAM)
                      */
-                    .body("test");
+                    .body("hello world");
 
         } catch (
 
@@ -163,51 +189,58 @@ public class TestController {
             List<Map<String, Object>> result = this.menuService.getAll(List.of(), Optional.of(List.of()),
                     Optional.of(List.of()), QueryMode.ALL);
 
-            /*
-             * this.fileIOService.saveExcelFile(result,
-             * "C:\\Users\\Administrator\\Desktop\\rainny_workspace\\static\\excel",
-             * "test.xlsx");
-             */
             WebSocketSession session = webSocketSessionManagerService.getSession("sessionId");
 
             if (session != null) {
                 session.getAttributes().put("sessionId", activeSession.getUserId());
             }
 
-            /*
-             * byte[] excelBytes = excelService.generateExcel(data);
-             * this.customTextWebSocketHandler
-             * .sendBinaryMessageToUser(webSocketSessionManagerService.getSession(
-             * "sessionId"), excelBytes);
-             */
-
-            /*
-             * this.fileIOService
-             * .readExcelFile(
-             * Paths.get(
-             * "C:\\Users\\Administrator\\Desktop\\rainny_workspace\\static\\excel").
-             * toString());
-             * 
-             * this.fileIOService.zipDirectory(
-             * "C:\\Users\\Administrator\\Desktop\\rainny_workspace\\static\\excel",
-             * "C:\\Users\\Administrator\\Desktop\\rainny_workspace\\static\\zip-files",
-             * "test.zip");
-             */
-
-            /*
-             * this.fileIOService
-             * .extractZip(new File(
-             * "C:\\Users\\Administrator\\Desktop\\rainny_workspace\\static\\zip-files\\test.zip"
-             * ));
-             */
-
             int BATCH_SIZE = 10000;
             int MAX_ROWS = 999999;
             int offset = 0;
             int totalFetchedRows = 0;
             int index = 0;
+            double percentage = 1;
+            int currentByte = 0;
+            int totalSize = 0;
+            int reachSize = 0;
 
-            String query = "SELECT JSON_OBJECT('transID', itr.trxno, 'Date', itr.txtime, 'Phone_no', itr.cusid, 'Amount', itr.txamt, 'Type', itr.custype, 'Provider', itr.pvdid) FROM inx_trx_req itr LIMIT ? OFFSET ?";
+            Map<String, Integer> utilData = new HashMap<>();
+
+            String columnLength = String.join(" + ", List.of("trxno", "txtime", "cusid", "txamt", "custype")
+                    .stream().map(v -> String.format("CHAR_LENGTH(%s%s)", "itr.", v)).toList());
+
+            String utilQuery = String
+                    .format("""
+                            SELECT JSON_OBJECT('total_records', COUNT(*), 'result_records', (SELECT COUNT(*) FROM (SELECT * FROM unitels_nee LIMIT ?) as total_records),
+                            'total_size_bytes', SUM(%s)) FROM unitels_nee itr LIMIT ?
+                            """,
+                            columnLength);
+
+            try (PreparedStatement ps = connection
+                    .prepareStatement(
+                            utilQuery);) {
+                ps.setInt(1, MAX_ROWS);
+                ps.setInt(2, MAX_ROWS);
+                ps.setInt(3, MAX_ROWS);
+                try (ResultSet resultSet = ps.executeQuery()) {
+                    if (resultSet.next()) {
+                        utilData = objectMapper.readValue(resultSet.getString(1),
+                                new TypeReference<Map<String, Integer>>() {
+
+                                });
+                    }
+                } catch (Exception e) {
+                    throw e;
+                }
+            } catch (Exception e) {
+                throw e;
+            }
+
+            reachSize = utilData.get("total_size_bytes") / utilData.get("total_records")
+                    * utilData.get("result_records");
+
+            String query = "SELECT JSON_OBJECT('trxno', itr.trxno, 'txtime', itr.txtime, 'cusid',itr.cusid, 'txamt', itr.txamt, 'custype', itr.custype) FROM unitels_nee itr LIMIT ? OFFSET ?";
 
             try (PreparedStatement ps = connection
                     .prepareStatement(
@@ -231,9 +264,19 @@ public class TestController {
 
                         totalFetchedRows += rowCount;
 
-                        this.fileIOService.saveExcelFile(batchSizeData,
+                        currentByte += this.fileIOService.saveExcelFile(batchSizeData,
                                 "C:\\Users\\Administrator\\Desktop\\rainny_workspace\\static\\excel",
                                 String.format("%s.xlsx", index + 1));
+
+                        System.out.println(reachSize);
+                        System.out.println(currentByte);
+                        System.out.println(((double) currentByte / reachSize) * 100);
+
+                        percentage = ((double) currentByte / reachSize) * 100;
+
+                        this.customTextWebSocketHandler
+                                .sendTextMessageToUser(webSocketSessionManagerService.getSession("sessionId"),
+                                        String.valueOf(percentage));
 
                         index++;
 
@@ -258,7 +301,7 @@ public class TestController {
                      * .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=data.xlsx")
                      * .contentType(MediaType.APPLICATION_OCTET_STREAM)
                      */
-                    .body("test");
+                    .body(reachSize);
 
         } catch (
 
@@ -306,7 +349,9 @@ public class TestController {
 
             try (PreparedStatement ps = connection
                     .prepareStatement(
-                            "SELECT JSON_OBJECT('transID', itr.trxno, 'Date', itr.txtime, 'Phone_no', itr.cusid, 'Amount', itr.txamt, 'Type', itr.custype, 'Provider', itr.pvdid) FROM inx_trx_req itr LIMIT 10000");) {
+                            """
+                                    SELECT JSON_OBJECT('transID', itr.trxno, 'Date', itr.txtime, 'Phone_no', itr.cusid, 'Amount', itr.txamt, 'Type',
+                                                     itr.custype, 'Provider', itr.pvdid) FROM reconcile itr LIMIT 10000""");) {
                 ps.setFetchSize(1000);
                 try (ResultSet resultSet = ps.executeQuery()) {
                     while (resultSet.next()) {

@@ -20,6 +20,9 @@ public class ExcelService {
             throw new IllegalArgumentException("Data list is empty.");
         }
 
+        long totalRows = sheet.getPhysicalNumberOfRows();
+        long rowsProcessed = 0;
+
         Set<String> headers = data.get(0).keySet();
         int rowIdx = 0;
 

@@ -14,7 +14,7 @@ public class HikariConnector {
     @Primary
     public HikariDataSource connect() {
         HikariConfig config = new HikariConfig();
-        config.setJdbcUrl("jdbc:mariadb://10.0.4.53:3306/reconsiles");
+        config.setJdbcUrl("jdbc:mariadb://10.0.4.53:3306/reconcile");
         config.setUsername("billdb");
         config.setPassword("billdb");
 

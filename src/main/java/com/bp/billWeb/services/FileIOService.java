@@ -1,5 +1,6 @@
 package com.bp.billWeb.services;
 
+import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
@@ -7,14 +8,21 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.SQLException;
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
 import java.util.zip.ZipOutputStream;
 
+import org.apache.commons.compress.utils.CountingOutputStream;
 import org.apache.poi.ss.usermodel.Cell;
 import org.apache.poi.ss.usermodel.DateUtil;
 import org.apache.poi.ss.usermodel.Row;
@@ -58,21 +66,21 @@ public class FileIOService {
         System.out.println("ZIP file created: " + destinationPath);
     }
 
-    public void readExcelFile(String directory) throws Exception {
+    public File[] readZipFile(String directory) throws Exception {
+        List<List<Object>> data = new ArrayList<>();
         File folder = new File(directory);
         File[] zipFiles = folder.listFiles((dir, name) -> name.toLowerCase().endsWith(".zip"));
 
-        if (zipFiles == null)
-            return;
+        return zipFiles;
+    }
 
-        for (File zipFile : zipFiles) {
-            List<File> extractedFiles = extractZip(zipFile);
-            for (File file : extractedFiles) {
-                if (file.getName().endsWith(".xlsx") || file.getName().endsWith(".xls")) {
-                    readExcelAndInsertIntoDatabase(file);
-                }
-            }
-        }
+    public File[] readExcelFile(String directory) throws Exception {
+        List<List<Object>> data = new ArrayList<>();
+        File folder = new File(directory);
+        File[] excelFiles = folder
+                .listFiles((dir, name) -> name.toLowerCase().endsWith(".xlsx") || name.toLowerCase().endsWith(".xls"));
+
+        return excelFiles;
 
     }
 
@@ -119,26 +127,71 @@ public class FileIOService {
         return extractedFiles;
     }
 
-    private void readExcelAndInsertIntoDatabase(File excelFile) {
-        try (FileInputStream fis = new FileInputStream(excelFile);
-                Workbook workbook = new XSSFWorkbook(fis)) {
+    public void insertBatch(Connection connection, String tableName, List<String> columnNames,
+            List<List<Object>> dataList) {
+        if (dataList.isEmpty())
+            return;
 
-            Sheet sheet = workbook.getSheetAt(0);
-            for (Row row : sheet) {
-                if (row.getRowNum() == 0)
-                    continue;
-                for (Cell cell : row) {
-                    Object value = getCellValue(cell);
+        String columns = String.join(", ", columnNames);
+        String placeholders = columnNames.stream().map(col -> "?").collect(Collectors.joining(", "));
+        String sql = "INSERT INTO " + tableName + " (" + columns + ") VALUES (" + placeholders + ")";
 
-                    System.out.println("Row " + row.getRowNum() + ", Column " + cell.getColumnIndex() + ": " + value);
+        try (
+                PreparedStatement ps = connection.prepareStatement(sql)) {
+
+            for (List<Object> rowData : dataList) {
+                for (int i = 0; i < rowData.size(); i++) {
+                    Map<?, ?> rowResult = (Map<?, ?>) rowData.get(i);
+                    for (int j = 0; j < columnNames.size(); j++) {
+                        ps.setObject(j + 1, rowResult.get(columnNames.get(j)));
+                    }
+                    ps.addBatch();
+
                 }
             }
-        } catch (Exception e) {
+
+            ps.executeBatch();
+
+        } catch (SQLException e) {
             e.printStackTrace();
         }
     }
 
-    public String saveExcelFile(List<Map<String, Object>> dataList, String directory, String fileName)
+    public List<Object> getRowFromExcelFile(File excelFile) {
+        List<Object> data = new ArrayList<>();
+        try (FileInputStream fis = new FileInputStream(excelFile);
+                Workbook workbook = new XSSFWorkbook(fis)) {
+
+            Sheet sheet = workbook.getSheetAt(0);
+
+            Row headerRow = sheet.getRow(0);
+            List<String> headers = new ArrayList<>();
+            for (Cell cell : headerRow) {
+                headers.add(cell.getStringCellValue());
+            }
+
+            for (Row row : sheet) {
+                Map<String, Object> item = new HashMap<>();
+                if (row.getRowNum() == 0)
+                    continue;
+                for (int i = 0; i < headers.size(); i++) {
+                    Object value = getCellValue(row.getCell(i));
+                    item.put(headers.get(i).toLowerCase(), value);
+                }
+                item.put("svrcat", "01");
+                item.put("res_code", "00");
+                item.put("res_des", "Transaction successfully");
+
+                data.add(item);
+
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return data;
+    }
+
+    public Long saveExcelFile(List<Map<String, Object>> dataList, String directory, String fileName)
             throws Exception {
         Workbook workbook = null;
         try {
@@ -184,11 +237,72 @@ public class FileIOService {
 
             String filePath = directory + File.separator + fileName;
 
-            try (FileOutputStream fileOut = new FileOutputStream(filePath)) {
-                workbook.write(fileOut);
+            long byteWritten = 0L;
+
+            try (FileOutputStream fileOut = new FileOutputStream(filePath);
+                    CountingOutputStream countingOut = new CountingOutputStream(fileOut)) {
+                workbook.write(countingOut);
+                byteWritten = countingOut.getBytesWritten();
             }
 
-            return filePath;
+            return byteWritten;
+        } finally {
+            if (workbook != null) {
+                workbook.close();
+            }
+        }
+    }
+
+    public int getExcelSize(List<Map<String, Object>> dataList, String directory, String fileName)
+            throws Exception {
+        Workbook workbook = null;
+        try {
+            workbook = new XSSFWorkbook();
+            Sheet sheet = workbook.createSheet("Data");
+
+            if (dataList == null || dataList.isEmpty()) {
+                throw new IllegalArgumentException("Data list cannot be null or empty.");
+            }
+
+            Row headerRow = sheet.createRow(0);
+            Map<String, Object> firstMap = dataList.get(0);
+            int cellIndex = 0;
+
+            for (String header : firstMap.keySet()) {
+                headerRow.createCell(cellIndex++).setCellValue(header);
+            }
+
+            int rowNum = 1;
+            for (Map<String, Object> dataMap : dataList) {
+                Row row = sheet.createRow(rowNum++);
+
+                cellIndex = 0;
+                for (Map.Entry<String, Object> entry : firstMap.entrySet()) {
+                    Cell cell = row.createCell(cellIndex++);
+                    Object value = dataMap.get(entry.getKey());
+                    setCellValueDynamically(cell, value);
+                }
+            }
+            for (int i = 0; i < firstMap.size(); i++) {
+                sheet.autoSizeColumn(i);
+            }
+
+            File dir = new File(directory);
+            if (!dir.exists()) {
+                boolean created = dir.mkdirs();
+                if (created) {
+                    System.out.println("Directory created successfully.");
+                } else {
+                    System.out.println("Directory already exists or failed to create.");
+                }
+            }
+
+            ByteArrayOutputStream byteArrayOutputStream = new ByteArrayOutputStream();
+            workbook.write(byteArrayOutputStream);
+
+            byte[] byteArray = byteArrayOutputStream.toByteArray();
+
+            return byteArray.length;
         } finally {
             if (workbook != null) {
                 workbook.close();
@@ -209,21 +323,24 @@ public class FileIOService {
     }
 
     private Object getCellValue(Cell cell) {
+        if (cell == null)
+            return null;
         switch (cell.getCellType()) {
             case STRING:
                 return cell.getStringCellValue();
             case NUMERIC:
                 if (DateUtil.isCellDateFormatted(cell)) {
-                    return cell.getDateCellValue(); // Return the date as an Object
+                    return cell.getDateCellValue();
                 } else {
-                    return cell.getNumericCellValue(); // Return the numeric value as an Object
+                    return cell.getNumericCellValue();
                 }
             case BOOLEAN:
-                return cell.getBooleanCellValue(); // Return boolean as Object
+                return cell.getBooleanCellValue();
             case FORMULA:
-                return cell.getCellFormula(); // Return formula as a string
+                return cell.getCellFormula();
             default:
                 return null;
         }
+
     }
 }
