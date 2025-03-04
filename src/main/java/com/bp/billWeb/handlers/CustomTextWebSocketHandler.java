@@ -2,16 +2,13 @@ package com.bp.billWeb.handlers;
 
 import java.io.IOException;
 import java.nio.ByteBuffer;
-import java.util.Map;
 import java.util.UUID;
-import java.util.concurrent.ConcurrentHashMap;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 import org.springframework.web.socket.BinaryMessage;
 import org.springframework.web.socket.CloseStatus;
 import org.springframework.web.socket.TextMessage;
-import org.springframework.web.socket.WebSocketMessage;
 import org.springframework.web.socket.WebSocketSession;
 import org.springframework.web.socket.handler.TextWebSocketHandler;
 
@@ -29,13 +26,13 @@ public class CustomTextWebSocketHandler extends TextWebSocketHandler {
 			throw new IllegalStateException("sessionManager is null");
 		}
 
-		webSocketSessionManagerService.addSession("sessionId", session);
+		webSocketSessionManagerService.addSession("dataSessionId", session);
 
 		String sessionId = generateSessionId();
 
 		webSocketSessionManagerService.addSession(sessionId, session);
 
-		session.getAttributes().put("sessionId", sessionId);
+		session.getAttributes().put("dataSessionId", sessionId);
 
 		System.out.println(session);
 	}
@@ -43,21 +40,6 @@ public class CustomTextWebSocketHandler extends TextWebSocketHandler {
 	@Override
 	public void afterConnectionClosed(WebSocketSession session, CloseStatus status) throws Exception {
 		webSocketSessionManagerService.removeSession(session);
-	}
-
-	public void sendBinaryMessageToUser(WebSocketSession session, byte[] data) {
-
-		System.out.println(session);
-
-		if (session != null && session.isOpen()) {
-			synchronized (session) {
-				try {
-					session.sendMessage(new BinaryMessage(ByteBuffer.wrap(data)));
-				} catch (IOException e) {
-					e.printStackTrace();
-				}
-			}
-		}
 	}
 
 	public void sendTextMessageToUser(WebSocketSession session, String data) {

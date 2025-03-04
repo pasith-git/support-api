@@ -191,6 +191,22 @@ public class FileIOService {
         return data;
     }
 
+    public byte[] writeExcelByteArray(Workbook workbook, List<Map<String, Object>> dataList)
+            throws Exception {
+        try {
+
+            ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
+            workbook.write(outputStream);
+            workbook.close();
+            return outputStream.toByteArray();
+
+        } finally {
+            if (workbook != null) {
+                workbook.close();
+            }
+        }
+    }
+
     public Long saveExcelFile(List<Map<String, Object>> dataList, String directory, String fileName)
             throws Exception {
         Workbook workbook = null;
@@ -239,11 +255,16 @@ public class FileIOService {
 
             long byteWritten = 0L;
 
-            try (FileOutputStream fileOut = new FileOutputStream(filePath);
-                    CountingOutputStream countingOut = new CountingOutputStream(fileOut)) {
-                workbook.write(countingOut);
-                byteWritten = countingOut.getBytesWritten();
-            }
+            ByteArrayOutputStream byteOut = new ByteArrayOutputStream();
+            workbook.write(byteOut);
+            byteWritten = byteOut.size();
+
+            FileOutputStream fileOut = new FileOutputStream(filePath);
+            byteOut.writeTo(fileOut);
+
+            fileOut.close();
+            workbook.close();
+            byteOut.close();
 
             return byteWritten;
         } finally {
@@ -310,7 +331,7 @@ public class FileIOService {
         }
     }
 
-    private static void setCellValueDynamically(Cell cell, Object value) {
+    public static void setCellValueDynamically(Cell cell, Object value) {
         if (value == null) {
             cell.setCellValue("");
         } else if (value instanceof Number) {

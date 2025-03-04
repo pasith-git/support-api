@@ -1,17 +1,25 @@
 package com.bp.billWeb.controllers;
 
 import java.io.File;
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.text.DecimalFormat;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
+import org.apache.poi.ss.usermodel.Cell;
+import org.apache.poi.ss.usermodel.Row;
+import org.apache.poi.ss.usermodel.Sheet;
+import org.apache.poi.ss.usermodel.Workbook;
 import org.apache.poi.util.IOUtils;
+import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
@@ -24,6 +32,7 @@ import org.springframework.web.socket.WebSocketSession;
 
 import com.bp.billWeb.connectors.HikariConnector;
 import com.bp.billWeb.filter.WithAuthentication;
+import com.bp.billWeb.handlers.CustomBinaryWebSocketHandler;
 import com.bp.billWeb.handlers.CustomTextWebSocketHandler;
 import com.bp.billWeb.models.QueryMode;
 import com.bp.billWeb.models.Session;
@@ -58,6 +67,9 @@ public class TestController {
 
     @Autowired
     private CustomTextWebSocketHandler customTextWebSocketHandler;
+
+    @Autowired
+    private CustomBinaryWebSocketHandler customBinaryWebSocketHandler;
 
     @Autowired
     private MenuService menuService;
@@ -186,59 +198,30 @@ public class TestController {
             List<Map<String, Object>> data = new ArrayList<>();
             connection = dataSource.getConnection();
 
-            List<Map<String, Object>> result = this.menuService.getAll(List.of(), Optional.of(List.of()),
-                    Optional.of(List.of()), QueryMode.ALL);
+            WebSocketSession fileSession = webSocketSessionManagerService.getSession("fileSessionId");
+            WebSocketSession dataSession = webSocketSessionManagerService.getSession("dataSessionId");
 
-            WebSocketSession session = webSocketSessionManagerService.getSession("sessionId");
-
-            if (session != null) {
-                session.getAttributes().put("sessionId", activeSession.getUserId());
+            if (fileSession != null) {
+                fileSession.getAttributes().put("fileSessionId", activeSession.getUserId());
             }
 
-            int BATCH_SIZE = 10000;
+            if (dataSession != null) {
+                dataSession.getAttributes().put("dataSessionId", activeSession.getUserId());
+            }
+
+            int BATCH_SIZE = 999999;
             int MAX_ROWS = 999999;
             int offset = 0;
             int totalFetchedRows = 0;
-            int index = 0;
             double percentage = 1;
-            int currentByte = 0;
-            int totalSize = 0;
-            int reachSize = 0;
+            int cellIndex = 0;
+            int rowNum = 1;
 
-            Map<String, Integer> utilData = new HashMap<>();
+            Map<String, Object> firstMap = new HashMap<>();
 
-            String columnLength = String.join(" + ", List.of("trxno", "txtime", "cusid", "txamt", "custype")
-                    .stream().map(v -> String.format("CHAR_LENGTH(%s%s)", "itr.", v)).toList());
-
-            String utilQuery = String
-                    .format("""
-                            SELECT JSON_OBJECT('total_records', COUNT(*), 'result_records', (SELECT COUNT(*) FROM (SELECT * FROM unitels_nee LIMIT ?) as total_records),
-                            'total_size_bytes', SUM(%s)) FROM unitels_nee itr LIMIT ?
-                            """,
-                            columnLength);
-
-            try (PreparedStatement ps = connection
-                    .prepareStatement(
-                            utilQuery);) {
-                ps.setInt(1, MAX_ROWS);
-                ps.setInt(2, MAX_ROWS);
-                ps.setInt(3, MAX_ROWS);
-                try (ResultSet resultSet = ps.executeQuery()) {
-                    if (resultSet.next()) {
-                        utilData = objectMapper.readValue(resultSet.getString(1),
-                                new TypeReference<Map<String, Integer>>() {
-
-                                });
-                    }
-                } catch (Exception e) {
-                    throw e;
-                }
-            } catch (Exception e) {
-                throw e;
-            }
-
-            reachSize = utilData.get("total_size_bytes") / utilData.get("total_records")
-                    * utilData.get("result_records");
+            Workbook workbook = new XSSFWorkbook();
+            Sheet sheet = workbook.createSheet("Data");
+            Row headerRow = sheet.createRow(0);
 
             String query = "SELECT JSON_OBJECT('trxno', itr.trxno, 'txtime', itr.txtime, 'cusid',itr.cusid, 'txamt', itr.txamt, 'custype', itr.custype) FROM unitels_nee itr LIMIT ? OFFSET ?";
 
@@ -260,25 +243,35 @@ public class TestController {
                             data.add(item);
                             batchSizeData.add(item);
                             rowCount++;
+
+                            if (firstMap.size() == 0) {
+                                firstMap = data.get(0);
+                                for (String header : firstMap.keySet()) {
+                                    headerRow.createCell(cellIndex++).setCellValue(header);
+                                }
+                                for (int i = 0; i < firstMap.size(); i++) {
+                                    sheet.autoSizeColumn(i);
+                                }
+                            }
+
+                            Row row = sheet.createRow(rowNum++);
+
+                            cellIndex = 0;
+                            for (Map.Entry<String, Object> entry : firstMap.entrySet()) {
+                                Cell cell = row.createCell(cellIndex++);
+                                Object value = item.get(entry.getKey());
+                                this.fileIOService.setCellValueDynamically(cell, value);
+                            }
+
+                            totalFetchedRows = rowCount;
+
+                            percentage = ((double) totalFetchedRows / MAX_ROWS) * 100;
+
+                            this.customTextWebSocketHandler
+                                    .sendTextMessageToUser(webSocketSessionManagerService.getSession("dataSessionId"),
+                                            String.valueOf(percentage));
+
                         }
-
-                        totalFetchedRows += rowCount;
-
-                        currentByte += this.fileIOService.saveExcelFile(batchSizeData,
-                                "C:\\Users\\Administrator\\Desktop\\rainny_workspace\\static\\excel",
-                                String.format("%s.xlsx", index + 1));
-
-                        System.out.println(reachSize);
-                        System.out.println(currentByte);
-                        System.out.println(((double) currentByte / reachSize) * 100);
-
-                        percentage = ((double) currentByte / reachSize) * 100;
-
-                        this.customTextWebSocketHandler
-                                .sendTextMessageToUser(webSocketSessionManagerService.getSession("sessionId"),
-                                        String.valueOf(percentage));
-
-                        index++;
 
                         if (rowCount < BATCH_SIZE) {
                             break;
@@ -296,12 +289,15 @@ public class TestController {
                 throw e;
             }
 
+            byte[] excelBytes = this.fileIOService.writeExcelByteArray(workbook, data);
+
+            this.customBinaryWebSocketHandler
+                    .sendBinaryMessageToUser(webSocketSessionManagerService.getSession("fileSessionId"), excelBytes);
+
             return ResponseEntity.ok()
-                    /*
-                     * .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=data.xlsx")
-                     * .contentType(MediaType.APPLICATION_OCTET_STREAM)
-                     */
-                    .body(reachSize);
+                    .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=data.xlsx")
+                    .contentType(MediaType.APPLICATION_OCTET_STREAM)
+                    .body(excelBytes);
 
         } catch (
 
@@ -376,7 +372,7 @@ public class TestController {
             }
 
             byte[] excelBytes = excelService.generateExcel(data);
-            this.customTextWebSocketHandler
+            this.customBinaryWebSocketHandler
                     .sendBinaryMessageToUser(webSocketSessionManagerService.getSession("sessionId"), excelBytes);
 
             return ResponseEntity.ok()
