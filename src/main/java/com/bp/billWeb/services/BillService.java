@@ -1,10 +1,15 @@
 package com.bp.billWeb.services;
 
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
+import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.ParameterizedTypeReference;
@@ -18,14 +23,29 @@ import org.springframework.util.LinkedMultiValueMap;
 import org.springframework.web.client.RestTemplate;
 import org.springframework.web.multipart.MultipartFile;
 
+import com.bp.billWeb.builders.QueryBuilder;
+import com.bp.billWeb.builders.QueryStringBuilder2;
 import com.bp.billWeb.configs.BillPropertiesConfig;
+import com.bp.billWeb.dto.CallProcedureDto;
 import com.bp.billWeb.dto.bill.DownloadTelecomZip;
 import com.bp.billWeb.dto.billReconcile.CheckIncorrectDataDto;
 import com.bp.billWeb.dto.billReconcile.CheckTelecomDataDto;
 import com.bp.billWeb.dto.billReconcile.CheckTelecomPendingDataDto;
 import com.bp.billWeb.dto.billReconcile.CheckUploadedFileDto;
 import com.bp.billWeb.dto.billReconcile.MarkTelecomDto;
+import com.bp.billWeb.helpers.ModelField;
 import com.bp.billWeb.helpers.StringHelper;
+import com.bp.billWeb.helpers.query.DataFilter;
+import com.bp.billWeb.helpers.query.DataFormatTypeFilter;
+import com.bp.billWeb.helpers.query.DataOperatorTypeFilter;
+import com.bp.billWeb.helpers.query.DataQueryFilter;
+import com.bp.billWeb.helpers.query.DataTypeFilter;
+import com.bp.billWeb.helpers.query.JsonHelper;
+import com.bp.billWeb.models.QueryMode;
+import com.bp.billWeb.models.billRegister.CallProcedureResponse;
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
 
 @Service
 public class BillService {
@@ -34,6 +54,87 @@ public class BillService {
 
     @Autowired
     private BillPropertiesConfig billPropertiesConfig;
+
+    @Autowired
+    private ObjectMapper objectMapper;
+
+    public List<Map<String, Object>> getPartnerMappedColumns(Connection connection, List<DataFilter> dataFilters,
+            Optional<List<String>> includeFields,
+            Optional<List<String>> excludeFields, QueryMode queryMode) throws Exception {
+        List<Map<String, Object>> data = new ArrayList<>();
+
+        QueryStringBuilder2 qb2 = new QueryStringBuilder2();
+
+        String basePartnerMappedColumns = qb2.getColumns("tpmc",
+                qb2.includeOrExcludeColumns(ModelField.partnerMappedColumnFields, "partner_mapped_column",
+                        includeFields, excludeFields));
+
+        QueryBuilder queryBuilder = new QueryBuilder();
+
+        String resultColumns = qb2.joinColumns(basePartnerMappedColumns);
+
+        queryBuilder
+                .select(String.format(
+                        "JSON_OBJECT(%s)",
+                        resultColumns))
+                .from("tb_partner_mapped_columns tpmc");
+        DataQueryFilter dataQueryFilter = new DataQueryFilter();
+
+        /*
+         * switch (queryMode) {
+         * case SPECIFIC: {
+         * dataFilters.add(new DataFilter("femisd", "m.is_deleted",
+         * DataTypeFilter.FILTER,
+         * DataOperatorTypeFilter.EQUAL,
+         * DataFormatTypeFilter.BOOLEAN, Optional.of(false)));
+         * }
+         * 
+         * break;
+         * 
+         * default:
+         * break;
+         * }
+         */
+
+        dataQueryFilter.filter(dataFilters, queryBuilder);
+
+        String queryBuilderStr = StringHelper.replaceQuestionMarks(queryBuilder.build(),
+                dataQueryFilter.parameterList.entrySet().stream().map(Map.Entry::getValue)
+                        .collect(Collectors.toList()));
+
+        try (PreparedStatement ps = connection.prepareStatement(queryBuilderStr)) {
+
+            int i = 1;
+            for (Map.Entry<String, Object> entry : dataQueryFilter.parameterList.entrySet()) {
+                Object value = entry.getValue();
+                ps.setObject(i, value);
+                i++;
+            }
+
+            try (ResultSet resultSet = ps.executeQuery()) {
+                while (resultSet.next()) {
+                    JsonNode jsonNode = objectMapper.readTree(resultSet.getString(1));
+
+                    JsonNode jsonResult = JsonHelper.parseNestedJsonStrings(jsonNode,
+                            objectMapper);
+
+                    Map<String, Object> item = objectMapper.readValue(
+                            objectMapper.writerWithDefaultPrettyPrinter().writeValueAsString(jsonResult),
+                            new TypeReference<Map<String, Object>>() {
+                            });
+
+                    data.add(item);
+                }
+            } catch (Exception e) {
+                throw e;
+            }
+        } catch (Exception e) {
+            throw e;
+        }
+
+        return data;
+
+    }
 
     public Map<String, Object> downloadTelecomZip(DownloadTelecomZip inputDto)
             throws Exception {

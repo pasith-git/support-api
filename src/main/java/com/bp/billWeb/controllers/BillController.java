@@ -1,7 +1,15 @@
 package com.bp.billWeb.controllers;
 
+import java.io.File;
+import java.sql.Connection;
+import java.sql.SQLException;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpHeaders;
@@ -9,6 +17,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -17,14 +26,27 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
 import com.bp.billWeb.builders.ResponseBuilder;
+import com.bp.billWeb.connectors.HikariConnector;
 import com.bp.billWeb.dto.bill.DownloadTelecomZip;
 import com.bp.billWeb.dto.billReconcile.CheckIncorrectDataDto;
 import com.bp.billWeb.dto.billReconcile.CheckTelecomDataDto;
 import com.bp.billWeb.dto.billReconcile.CheckTelecomPendingDataDto;
 import com.bp.billWeb.dto.billReconcile.CheckUploadedFileDto;
 import com.bp.billWeb.dto.billReconcile.MarkTelecomDto;
+import com.bp.billWeb.exceptions.HttpException;
 import com.bp.billWeb.filter.WithAuthentication;
+import com.bp.billWeb.helpers.query.DataFilter;
+import com.bp.billWeb.helpers.query.DataFormatTypeFilter;
+import com.bp.billWeb.helpers.query.DataOperatorTypeFilter;
+import com.bp.billWeb.helpers.query.DataTypeFilter;
+import com.bp.billWeb.models.PartnerMappedColumn;
+import com.bp.billWeb.models.QueryMode;
 import com.bp.billWeb.services.BillService;
+import com.bp.billWeb.services.ExcelService;
+import com.bp.billWeb.services.FileIOService;
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.zaxxer.hikari.HikariDataSource;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -39,6 +61,142 @@ public class BillController {
 
     @Autowired
     private BillService billService;
+
+    @Autowired
+    private HikariConnector hikariConnector;
+
+    @Autowired
+    private FileIOService fileIOService;
+
+    @Autowired
+    private ExcelService excelService;
+
+    @Autowired
+    private ObjectMapper objectMapper;
+
+    @GetMapping("/reconciles/test")
+    @WithAuthentication
+    public ResponseEntity<Map<String, Object>> test(HttpServletRequest request,
+            HttpServletResponse response,
+            @RequestParam(name = "partner_name", required = true) Optional<String> filterEqualByPartnerName,
+            // @RequestParam(name = "file") MultipartFile file,
+            @RequestParam(name = "offset", required = false) Optional<String> offset,
+            @RequestParam(name = "limit", required = false) Optional<String> limit,
+            @RequestParam(name = "include_fields", required = false) Optional<List<String>> includeFields,
+            @RequestParam(name = "exclude_fields", required = false) Optional<List<String>> excludeFields)
+            throws Exception {
+
+        List<DataFilter> dataFilters = new ArrayList<DataFilter>();
+
+        try {
+            if (filterEqualByPartnerName.get().isEmpty()) {
+                throw new Exception("error");
+            }
+        } catch (Exception e) {
+            throw new HttpException("The partner name is not given", HttpStatus.BAD_REQUEST);
+        }
+
+        if (filterEqualByPartnerName.isPresent()) {
+            dataFilters.add(new DataFilter("f1", "tpmc.partner_name", DataTypeFilter.FILTER,
+                    DataOperatorTypeFilter.LIKE,
+                    DataFormatTypeFilter.STRING, filterEqualByPartnerName));
+        }
+
+        HikariDataSource dataSource = hikariConnector.connect();
+        Connection connection = null;
+        try {
+            connection = dataSource.getConnection();
+            List<Map<String, Object>> basePartnerMappedColumns = this.billService.getPartnerMappedColumns(connection,
+                    dataFilters,
+                    includeFields,
+                    excludeFields, QueryMode.SPECIFIC);
+
+            Set<PartnerMappedColumn> partnerMappedColumns = this.objectMapper.convertValue(basePartnerMappedColumns,
+                    new TypeReference<Set<PartnerMappedColumn>>() {
+
+                    });
+
+            Map<String, PartnerMappedColumn> mappingMap = new HashMap<>();
+            for (PartnerMappedColumn partnerMappedColumn : partnerMappedColumns) {
+                mappingMap.put(partnerMappedColumn.getColumnName(), partnerMappedColumn);
+            }
+
+            /*
+             * this.fileIOService.extractAllZips(
+             * "C:\\Users\\Administrator\\Desktop\\rainny_workspace\\static\\zip-files",
+             * "C:\\Users\\Administrator\\Desktop\\rainny_workspace\\static\\excel-files");
+             */
+            File[] excelFiles = this.fileIOService
+                    .readExcelFiles("C:\\Users\\Administrator\\Desktop\\rainny_workspace\\static\\excel-files");
+
+            List<List<Map<String, Object>>> baseResult = new ArrayList<>();
+            List<List<Map<String, Object>>> result = new ArrayList<>();
+            List<List<Map<String, Object>>> duplicatedResult = new ArrayList<>();
+
+            for (int i = 0; i < excelFiles.length; i++) {
+                if (excelFiles[i].getName().endsWith(".xlsx") || excelFiles[i].getName().endsWith(".xls")) {
+                    baseResult.add(this.fileIOService.getRowFromExcelFile(excelFiles[i], mappingMap));
+                }
+
+                if (excelFiles[i].getName().endsWith(".csv")) {
+                    baseResult.add(this.fileIOService.getRowFromCSVFile(excelFiles[i].getAbsolutePath(), mappingMap));
+                }
+            }
+
+            for (int j = 0; j < baseResult.size(); j++) {
+                Set<Map<String, Object>> seen = new HashSet<>();
+                List<Map<String, Object>> list = new ArrayList<>();
+                List<Map<String, Object>> duplicatedList = new ArrayList<>();
+                for (Map<String, Object> row : baseResult.get(j)) {
+                    if (seen.contains(row)) {
+                        duplicatedList.add(row);
+                    } else {
+                        list.add(row);
+                        seen.add(row);
+                    }
+                }
+
+                result.add(list);
+                duplicatedResult.add(duplicatedList);
+
+            }
+
+            this.fileIOService.insertBatch(connection, "tb_telecom_temp",
+                    new ArrayList<>(
+                            mappingMap.values().stream().map(PartnerMappedColumn::getMappedColumnName).toList()),
+                    result);
+
+            return ResponseEntity.status(HttpStatus.OK).body(new ResponseBuilder()
+                    .setTimestamp()
+                    .setMethod(request.getMethod())
+                    .setPath(request.getRequestURI())
+                    .setStatus(HttpStatus.OK)
+                    .setData(baseResult)
+                    .getResponse());
+
+        } catch (Exception e) {
+            if (connection != null) {
+                try {
+                    connection.rollback();
+                    throw e;
+                } catch (SQLException rollbackEx) {
+                    rollbackEx.printStackTrace();
+                    throw e;
+                }
+            }
+            e.printStackTrace();
+            throw e;
+        } finally {
+            if (connection != null) {
+                try {
+                    connection.close();
+                } catch (SQLException closeEx) {
+                    closeEx.printStackTrace();
+                }
+            }
+        }
+
+    }
 
     @PostMapping("/reconciles/incorrect-data")
     @WithAuthentication

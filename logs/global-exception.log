@@ -1,270 +1,66 @@
-2025-03-04 03:22:08.635 +00:00 ERROR 13588 --- [nio-8088-exec-4] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 03:22:16.675 +00:00 ERROR 13588 --- [nio-8088-exec-4] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 03:22:25.075 +00:00 ERROR 13588 --- [nio-8088-exec-4] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 03:22:34.936 +00:00 ERROR 13588 --- [nio-8088-exec-4] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 03:22:51.026 +00:00 ERROR 13588 --- [nio-8088-exec-4] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 03:22:54.309 +00:00 ERROR 13588 --- [nio-8088-exec-4] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 03:23:00.373 +00:00 ERROR 13588 --- [nio-8088-exec-4] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 03:23:12.311 +00:00 ERROR 13588 --- [nio-8088-exec-1] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 03:23:15.717 +00:00 ERROR 13588 --- [nio-8088-exec-1] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 03:23:17.531 +00:00 ERROR 13588 --- [nio-8088-exec-1] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 03:23:19.692 +00:00 ERROR 13588 --- [nio-8088-exec-1] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 03:23:41.760 +00:00 ERROR 13588 --- [nio-8088-exec-1] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /favicon.ico.
-2025-03-04 03:24:07.679 +00:00 ERROR 13588 --- [nio-8088-exec-6] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 03:24:19.083 +00:00 ERROR 13588 --- [nio-8088-exec-6] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 03:52:37.281 +00:00 ERROR 13588 --- [nio-8088-exec-6] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 03:52:37.311 +00:00 ERROR 13588 --- [nio-8088-exec-7] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 03:52:43.575 +00:00 ERROR 13588 --- [nio-8088-exec-2] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 03:52:43.666 +00:00 ERROR 13588 --- [nio-8088-exec-4] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 03:52:43.699 +00:00 ERROR 13588 --- [nio-8088-exec-6] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 03:52:43.818 +00:00 ERROR 13588 --- [nio-8088-exec-5] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 03:52:43.934 +00:00 ERROR 13588 --- [nio-8088-exec-9] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 03:52:44.057 +00:00 ERROR 13588 --- [nio-8088-exec-2] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 03:52:44.174 +00:00 ERROR 13588 --- [nio-8088-exec-4] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 03:52:44.291 +00:00 ERROR 13588 --- [nio-8088-exec-6] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 03:52:44.400 +00:00 ERROR 13588 --- [nio-8088-exec-5] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 03:52:44.505 +00:00 ERROR 13588 --- [nio-8088-exec-9] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 03:52:44.635 +00:00 ERROR 13588 --- [nio-8088-exec-2] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 03:52:44.776 +00:00 ERROR 13588 --- [nio-8088-exec-4] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 03:52:44.891 +00:00 ERROR 13588 --- [nio-8088-exec-6] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 03:52:45.008 +00:00 ERROR 13588 --- [nio-8088-exec-5] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 03:52:45.121 +00:00 ERROR 13588 --- [nio-8088-exec-9] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 03:52:45.230 +00:00 ERROR 13588 --- [nio-8088-exec-2] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 03:52:45.348 +00:00 ERROR 13588 --- [nio-8088-exec-4] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 03:52:45.455 +00:00 ERROR 13588 --- [nio-8088-exec-6] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 03:52:45.563 +00:00 ERROR 13588 --- [nio-8088-exec-5] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 03:52:47.426 +00:00 ERROR 13588 --- [nio-8088-exec-2] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 06:16:55.608 +00:00 ERROR 19984 --- [nio-8088-exec-7] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.context.request.async.AsyncRequestNotUsableException: ServletOutputStream failed to flush: java.nio.channels.ClosedChannelException
-2025-03-04 06:17:02.970 +00:00 ERROR 19984 --- [nio-8088-exec-1] c.b.b.h.GlobalExceptionHandler           : java.sql.SQLSyntaxErrorException: (conn=5755897) Cannot do an operation on a closed statement
-2025-03-04 06:17:02.970 +00:00 ERROR 19984 --- [nio-8088-exec-1] c.b.b.h.GlobalExceptionHandler           : java.sql.SQLSyntaxErrorException: (conn=5755897) Cannot do an operation on a closed statement
-2025-03-04 06:21:09.066 +00:00 ERROR 19984 --- [nio-8088-exec-7] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.context.request.async.AsyncRequestNotUsableException: ServletOutputStream failed to flush: java.nio.channels.ClosedChannelException
-2025-03-04 06:21:09.703 +00:00 ERROR 19984 --- [nio-8088-exec-1] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 06:21:09.843 +00:00 ERROR 19984 --- [nio-8088-exec-3] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 06:21:09.961 +00:00 ERROR 19984 --- [nio-8088-exec-5] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 06:21:10.076 +00:00 ERROR 19984 --- [nio-8088-exec-7] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 06:21:10.195 +00:00 ERROR 19984 --- [nio-8088-exec-9] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 06:21:10.313 +00:00 ERROR 19984 --- [nio-8088-exec-1] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 06:21:10.431 +00:00 ERROR 19984 --- [nio-8088-exec-3] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 06:21:10.551 +00:00 ERROR 19984 --- [nio-8088-exec-5] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 06:21:10.675 +00:00 ERROR 19984 --- [nio-8088-exec-7] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 06:21:10.798 +00:00 ERROR 19984 --- [nio-8088-exec-9] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 06:21:10.919 +00:00 ERROR 19984 --- [nio-8088-exec-1] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 06:21:11.033 +00:00 ERROR 19984 --- [nio-8088-exec-3] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 06:34:44.173 +00:00 ERROR 19984 --- [nio-8088-exec-8] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.context.request.async.AsyncRequestNotUsableException: ServletOutputStream failed to flush: java.nio.channels.ClosedChannelException
-2025-03-04 06:34:51.568 +00:00 ERROR 19984 --- [nio-8088-exec-1] c.b.b.h.GlobalExceptionHandler           : java.sql.SQLSyntaxErrorException: (conn=5757812) Cannot do an operation on a closed statement
-2025-03-04 06:34:51.569 +00:00 ERROR 19984 --- [nio-8088-exec-1] c.b.b.h.GlobalExceptionHandler           : java.sql.SQLSyntaxErrorException: (conn=5757812) Cannot do an operation on a closed statement
-2025-03-04 06:34:52.192 +00:00 ERROR 19984 --- [nio-8088-exec-1] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 06:34:52.223 +00:00 ERROR 19984 --- [nio-8088-exec-2] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 06:34:52.318 +00:00 ERROR 19984 --- [nio-8088-exec-9] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 06:34:52.351 +00:00 ERROR 19984 --- [nio-8088-exec-6] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 06:34:52.445 +00:00 ERROR 19984 --- [nio-8088-exec-5] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 06:34:52.979 +00:00 ERROR 19984 --- [nio-8088-exec-3] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 06:34:53.145 +00:00 ERROR 19984 --- [nio-8088-exec-7] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 06:34:53.175 +00:00 ERROR 19984 --- [nio-8088-exec-8] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 06:34:55.924 +00:00 ERROR 19984 --- [nio-8088-exec-3] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 06:34:56.014 +00:00 ERROR 19984 --- [nio-8088-exec-9] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 06:34:56.038 +00:00 ERROR 19984 --- [nio-8088-exec-7] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 06:34:56.150 +00:00 ERROR 19984 --- [nio-8088-exec-6] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 06:34:56.264 +00:00 ERROR 19984 --- [io-8088-exec-10] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 06:34:56.382 +00:00 ERROR 19984 --- [nio-8088-exec-3] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 06:34:56.509 +00:00 ERROR 19984 --- [nio-8088-exec-4] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 06:34:56.634 +00:00 ERROR 19984 --- [nio-8088-exec-7] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 06:34:56.753 +00:00 ERROR 19984 --- [nio-8088-exec-6] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 06:34:56.902 +00:00 ERROR 19984 --- [io-8088-exec-10] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 06:34:57.037 +00:00 ERROR 19984 --- [nio-8088-exec-3] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 06:34:57.182 +00:00 ERROR 19984 --- [nio-8088-exec-4] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 06:34:57.302 +00:00 ERROR 19984 --- [nio-8088-exec-7] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 06:34:57.425 +00:00 ERROR 19984 --- [nio-8088-exec-6] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 06:34:57.541 +00:00 ERROR 19984 --- [io-8088-exec-10] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 06:34:57.657 +00:00 ERROR 19984 --- [nio-8088-exec-3] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 06:34:58.131 +00:00 ERROR 19984 --- [nio-8088-exec-7] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 07:03:14.783 +00:00 ERROR 19984 --- [nio-8088-exec-8] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.context.request.async.AsyncRequestNotUsableException: ServletOutputStream failed to flush: java.nio.channels.ClosedChannelException
-2025-03-04 07:03:15.415 +00:00 ERROR 19984 --- [nio-8088-exec-1] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 07:03:15.546 +00:00 ERROR 19984 --- [nio-8088-exec-2] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 07:03:15.665 +00:00 ERROR 19984 --- [nio-8088-exec-5] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 07:03:15.786 +00:00 ERROR 19984 --- [nio-8088-exec-7] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 07:03:15.907 +00:00 ERROR 19984 --- [nio-8088-exec-9] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 07:03:16.022 +00:00 ERROR 19984 --- [nio-8088-exec-1] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 07:03:16.142 +00:00 ERROR 19984 --- [nio-8088-exec-2] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 07:03:16.258 +00:00 ERROR 19984 --- [nio-8088-exec-5] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 07:03:16.404 +00:00 ERROR 19984 --- [nio-8088-exec-7] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 07:03:16.525 +00:00 ERROR 19984 --- [nio-8088-exec-9] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 07:03:16.642 +00:00 ERROR 19984 --- [nio-8088-exec-1] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 07:03:16.758 +00:00 ERROR 19984 --- [nio-8088-exec-2] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 07:03:16.876 +00:00 ERROR 19984 --- [nio-8088-exec-5] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 07:03:16.995 +00:00 ERROR 19984 --- [nio-8088-exec-7] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 07:03:17.110 +00:00 ERROR 19984 --- [nio-8088-exec-9] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 07:03:17.223 +00:00 ERROR 19984 --- [nio-8088-exec-1] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 08:08:17.330 +00:00 ERROR 19984 --- [nio-8088-exec-4] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 08:11:45.522 +00:00 ERROR 23172 --- [io-8088-exec-10] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.client.HttpServerErrorException$ServiceUnavailable: 503 Service Unavailable: "Server-unavailable!"
-2025-03-04 08:11:45.525 +00:00 ERROR 23172 --- [nio-8088-exec-5] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.client.HttpServerErrorException$ServiceUnavailable: 503 Service Unavailable: "Server-unavailable!"
-2025-03-04 08:11:45.527 +00:00 ERROR 23172 --- [nio-8088-exec-9] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.client.HttpServerErrorException$ServiceUnavailable: 503 Service Unavailable: "Server-unavailable!"
-2025-03-04 08:14:56.131 +00:00 ERROR 23172 --- [nio-8088-exec-7] c.b.b.h.GlobalExceptionHandler           : java.sql.SQLSyntaxErrorException: (conn=5766630) Cannot do an operation on a closed statement
-2025-03-04 08:14:56.131 +00:00 ERROR 23172 --- [nio-8088-exec-7] c.b.b.h.GlobalExceptionHandler           : java.sql.SQLSyntaxErrorException: (conn=5766630) Cannot do an operation on a closed statement
-2025-03-04 08:15:07.573 +00:00 ERROR 23172 --- [nio-8088-exec-7] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 08:15:07.606 +00:00 ERROR 23172 --- [nio-8088-exec-8] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 08:15:10.715 +00:00 ERROR 23172 --- [nio-8088-exec-3] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 08:15:10.748 +00:00 ERROR 23172 --- [nio-8088-exec-4] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 08:15:16.999 +00:00 ERROR 23172 --- [nio-8088-exec-9] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 08:15:17.088 +00:00 ERROR 23172 --- [nio-8088-exec-1] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 08:15:17.125 +00:00 ERROR 23172 --- [nio-8088-exec-3] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 08:15:17.248 +00:00 ERROR 23172 --- [nio-8088-exec-2] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 08:15:17.365 +00:00 ERROR 23172 --- [nio-8088-exec-7] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 08:15:17.475 +00:00 ERROR 23172 --- [nio-8088-exec-9] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 08:15:17.598 +00:00 ERROR 23172 --- [nio-8088-exec-1] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 08:15:17.751 +00:00 ERROR 23172 --- [nio-8088-exec-3] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 08:15:17.878 +00:00 ERROR 23172 --- [nio-8088-exec-2] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 08:15:18.001 +00:00 ERROR 23172 --- [nio-8088-exec-7] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 08:15:18.116 +00:00 ERROR 23172 --- [nio-8088-exec-9] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 08:15:18.232 +00:00 ERROR 23172 --- [nio-8088-exec-1] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 08:15:18.346 +00:00 ERROR 23172 --- [nio-8088-exec-3] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 08:15:18.458 +00:00 ERROR 23172 --- [nio-8088-exec-2] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 08:15:18.577 +00:00 ERROR 23172 --- [nio-8088-exec-7] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 08:15:18.693 +00:00 ERROR 23172 --- [nio-8088-exec-9] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 08:15:18.813 +00:00 ERROR 23172 --- [nio-8088-exec-1] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 08:15:18.930 +00:00 ERROR 23172 --- [nio-8088-exec-3] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 08:15:19.051 +00:00 ERROR 23172 --- [nio-8088-exec-2] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 08:15:19.166 +00:00 ERROR 23172 --- [nio-8088-exec-7] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 08:15:19.285 +00:00 ERROR 23172 --- [nio-8088-exec-9] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 08:15:21.238 +00:00 ERROR 23172 --- [nio-8088-exec-1] c.b.b.h.GlobalExceptionHandler           : org.springframework.beans.factory.BeanCreationException: Error creating bean with name 'defaultValidator' defined in class path resource [org/springframework/boot/autoconfigure/validation/ValidationAutoConfiguration.class]: org.springframework.boot.web.servlet.context.AnnotationConfigServletWebServerApplicationContext@43d22b82 has been closed already
-2025-03-04 08:15:29.453 +00:00 ERROR 23172 --- [nio-8088-exec-3] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 08:15:29.579 +00:00 ERROR 23172 --- [nio-8088-exec-2] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 08:15:29.702 +00:00 ERROR 23172 --- [nio-8088-exec-7] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 08:15:29.827 +00:00 ERROR 23172 --- [nio-8088-exec-9] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 08:15:29.960 +00:00 ERROR 23172 --- [nio-8088-exec-1] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 08:15:30.078 +00:00 ERROR 23172 --- [nio-8088-exec-3] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 08:15:30.202 +00:00 ERROR 23172 --- [nio-8088-exec-2] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 08:15:30.319 +00:00 ERROR 23172 --- [nio-8088-exec-7] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 08:15:30.460 +00:00 ERROR 23172 --- [nio-8088-exec-9] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 08:15:30.603 +00:00 ERROR 23172 --- [nio-8088-exec-1] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 08:15:30.728 +00:00 ERROR 23172 --- [nio-8088-exec-3] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 08:15:30.841 +00:00 ERROR 23172 --- [nio-8088-exec-2] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 08:15:30.955 +00:00 ERROR 23172 --- [nio-8088-exec-7] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 15:15:42.374 +07:00 ERROR 16084 --- [nio-8088-exec-2] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 08:20:16.184 +00:00 ERROR 16084 --- [nio-8088-exec-3] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 08:20:16.185 +00:00 ERROR 16084 --- [nio-8088-exec-2] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 08:20:16.188 +00:00 ERROR 16084 --- [nio-8088-exec-5] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 08:20:18.528 +00:00 ERROR 16084 --- [io-8088-exec-10] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 08:20:18.528 +00:00 ERROR 16084 --- [nio-8088-exec-9] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 08:20:18.528 +00:00 ERROR 16084 --- [nio-8088-exec-4] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 08:20:18.664 +00:00 ERROR 16084 --- [nio-8088-exec-3] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 08:20:18.783 +00:00 ERROR 16084 --- [nio-8088-exec-1] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 08:20:18.908 +00:00 ERROR 16084 --- [nio-8088-exec-8] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 08:20:19.043 +00:00 ERROR 16084 --- [nio-8088-exec-4] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 08:20:19.167 +00:00 ERROR 16084 --- [nio-8088-exec-7] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 08:20:19.315 +00:00 ERROR 16084 --- [nio-8088-exec-3] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 08:20:19.448 +00:00 ERROR 16084 --- [nio-8088-exec-1] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 08:20:19.576 +00:00 ERROR 16084 --- [nio-8088-exec-8] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 08:20:19.719 +00:00 ERROR 16084 --- [nio-8088-exec-4] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 08:20:19.850 +00:00 ERROR 16084 --- [nio-8088-exec-7] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 08:20:20.330 +00:00 ERROR 16084 --- [nio-8088-exec-1] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 08:20:20.514 +00:00 ERROR 16084 --- [nio-8088-exec-7] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 08:20:20.517 +00:00 ERROR 16084 --- [nio-8088-exec-4] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 08:20:20.517 +00:00 ERROR 16084 --- [nio-8088-exec-9] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 08:20:28.906 +00:00 ERROR 16084 --- [nio-8088-exec-7] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 08:20:28.906 +00:00 ERROR 16084 --- [nio-8088-exec-6] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 08:20:28.909 +00:00 ERROR 16084 --- [nio-8088-exec-8] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 08:20:29.047 +00:00 ERROR 16084 --- [nio-8088-exec-9] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 08:20:29.179 +00:00 ERROR 16084 --- [nio-8088-exec-3] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 08:20:29.304 +00:00 ERROR 16084 --- [nio-8088-exec-5] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 08:20:29.419 +00:00 ERROR 16084 --- [nio-8088-exec-6] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 08:20:29.540 +00:00 ERROR 16084 --- [nio-8088-exec-1] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 08:20:29.666 +00:00 ERROR 16084 --- [nio-8088-exec-9] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 08:20:29.842 +00:00 ERROR 16084 --- [nio-8088-exec-3] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 08:20:29.992 +00:00 ERROR 16084 --- [nio-8088-exec-5] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 08:20:42.356 +00:00 ERROR 16084 --- [nio-8088-exec-8] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 08:20:42.476 +00:00 ERROR 16084 --- [nio-8088-exec-4] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 08:20:42.593 +00:00 ERROR 16084 --- [io-8088-exec-10] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 08:20:42.707 +00:00 ERROR 16084 --- [nio-8088-exec-2] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 08:20:42.828 +00:00 ERROR 16084 --- [nio-8088-exec-7] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 08:20:42.948 +00:00 ERROR 16084 --- [nio-8088-exec-8] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 08:20:43.070 +00:00 ERROR 16084 --- [nio-8088-exec-4] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 08:20:43.190 +00:00 ERROR 16084 --- [io-8088-exec-10] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 08:20:43.310 +00:00 ERROR 16084 --- [nio-8088-exec-2] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 08:20:43.437 +00:00 ERROR 16084 --- [nio-8088-exec-7] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 08:20:43.544 +00:00 ERROR 16084 --- [nio-8088-exec-8] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 08:20:43.663 +00:00 ERROR 16084 --- [nio-8088-exec-4] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 08:20:43.776 +00:00 ERROR 16084 --- [io-8088-exec-10] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 08:20:43.898 +00:00 ERROR 16084 --- [nio-8088-exec-2] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 08:20:44.025 +00:00 ERROR 16084 --- [nio-8088-exec-7] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 08:20:44.142 +00:00 ERROR 16084 --- [nio-8088-exec-8] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 08:20:44.264 +00:00 ERROR 16084 --- [nio-8088-exec-4] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 08:20:44.377 +00:00 ERROR 16084 --- [io-8088-exec-10] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 08:20:44.490 +00:00 ERROR 16084 --- [nio-8088-exec-2] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 08:20:44.612 +00:00 ERROR 16084 --- [nio-8088-exec-7] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 08:20:44.724 +00:00 ERROR 16084 --- [nio-8088-exec-8] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 08:20:44.841 +00:00 ERROR 16084 --- [nio-8088-exec-4] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 08:20:44.957 +00:00 ERROR 16084 --- [io-8088-exec-10] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 08:20:45.080 +00:00 ERROR 16084 --- [nio-8088-exec-2] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 08:20:45.208 +00:00 ERROR 16084 --- [nio-8088-exec-7] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 08:20:45.327 +00:00 ERROR 16084 --- [nio-8088-exec-8] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 08:20:45.438 +00:00 ERROR 16084 --- [nio-8088-exec-4] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 08:20:45.547 +00:00 ERROR 16084 --- [io-8088-exec-10] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 08:20:50.341 +00:00 ERROR 16084 --- [nio-8088-exec-5] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 08:20:50.563 +00:00 ERROR 16084 --- [nio-8088-exec-4] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 08:20:50.563 +00:00 ERROR 16084 --- [nio-8088-exec-1] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 08:21:06.747 +00:00 ERROR 16084 --- [nio-8088-exec-2] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 09:04:18.089 +00:00 ERROR 16084 --- [nio-8088-exec-2] c.b.b.h.GlobalExceptionHandler           : java.lang.InterruptedException: sleep interrupted
-2025-03-04 09:05:23.058 +00:00 ERROR 31380 --- [nio-8088-exec-9] c.b.b.h.GlobalExceptionHandler           : java.lang.IllegalStateException: The WebSocket session [1] has been closed and no method (apart from close()) may be called on a closed session
-2025-03-04 09:05:33.206 +00:00 ERROR 31380 --- [nio-8088-exec-8] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.context.request.async.AsyncRequestNotUsableException: ServletOutputStream failed to write: java.io.IOException: An established connection was aborted by the software in your host machine
-2025-03-04 09:14:32.332 +00:00 ERROR 31380 --- [nio-8088-exec-3] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 09:14:32.332 +00:00 ERROR 31380 --- [nio-8088-exec-2] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 09:14:32.479 +00:00 ERROR 31380 --- [nio-8088-exec-8] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 09:14:32.641 +00:00 ERROR 31380 --- [nio-8088-exec-4] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 09:14:32.763 +00:00 ERROR 31380 --- [nio-8088-exec-6] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 09:14:32.894 +00:00 ERROR 31380 --- [nio-8088-exec-2] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 09:14:33.023 +00:00 ERROR 31380 --- [nio-8088-exec-1] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 09:14:33.146 +00:00 ERROR 31380 --- [nio-8088-exec-8] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 09:14:33.272 +00:00 ERROR 31380 --- [nio-8088-exec-4] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 09:14:33.399 +00:00 ERROR 31380 --- [nio-8088-exec-6] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 09:14:33.529 +00:00 ERROR 31380 --- [nio-8088-exec-2] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 09:14:33.649 +00:00 ERROR 31380 --- [nio-8088-exec-1] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 09:14:33.774 +00:00 ERROR 31380 --- [nio-8088-exec-8] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 09:14:33.899 +00:00 ERROR 31380 --- [nio-8088-exec-4] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 09:14:34.026 +00:00 ERROR 31380 --- [nio-8088-exec-6] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 09:14:34.149 +00:00 ERROR 31380 --- [nio-8088-exec-2] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 09:14:34.276 +00:00 ERROR 31380 --- [nio-8088-exec-1] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 09:14:34.398 +00:00 ERROR 31380 --- [nio-8088-exec-8] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 09:14:34.527 +00:00 ERROR 31380 --- [nio-8088-exec-4] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 09:14:34.647 +00:00 ERROR 31380 --- [nio-8088-exec-6] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 09:14:34.775 +00:00 ERROR 31380 --- [nio-8088-exec-2] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 09:14:34.896 +00:00 ERROR 31380 --- [nio-8088-exec-1] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 09:14:35.054 +00:00 ERROR 31380 --- [nio-8088-exec-8] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 09:14:35.179 +00:00 ERROR 31380 --- [nio-8088-exec-4] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 09:14:35.304 +00:00 ERROR 31380 --- [nio-8088-exec-6] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 09:14:35.427 +00:00 ERROR 31380 --- [nio-8088-exec-2] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 09:14:35.545 +00:00 ERROR 31380 --- [nio-8088-exec-1] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 09:14:35.659 +00:00 ERROR 31380 --- [nio-8088-exec-8] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 09:14:35.777 +00:00 ERROR 31380 --- [nio-8088-exec-4] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 09:14:35.898 +00:00 ERROR 31380 --- [nio-8088-exec-6] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 09:14:36.024 +00:00 ERROR 31380 --- [nio-8088-exec-2] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 09:14:36.148 +00:00 ERROR 31380 --- [nio-8088-exec-1] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 09:14:36.272 +00:00 ERROR 31380 --- [nio-8088-exec-8] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 09:14:36.395 +00:00 ERROR 31380 --- [nio-8088-exec-4] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 09:14:36.514 +00:00 ERROR 31380 --- [nio-8088-exec-6] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 09:14:36.627 +00:00 ERROR 31380 --- [nio-8088-exec-2] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 09:14:36.738 +00:00 ERROR 31380 --- [nio-8088-exec-1] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 09:14:36.853 +00:00 ERROR 31380 --- [nio-8088-exec-8] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 09:14:36.969 +00:00 ERROR 31380 --- [nio-8088-exec-4] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 09:14:37.089 +00:00 ERROR 31380 --- [nio-8088-exec-6] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 09:14:37.209 +00:00 ERROR 31380 --- [nio-8088-exec-2] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 09:14:37.333 +00:00 ERROR 31380 --- [nio-8088-exec-1] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 09:14:37.455 +00:00 ERROR 31380 --- [nio-8088-exec-8] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 09:14:37.574 +00:00 ERROR 31380 --- [nio-8088-exec-4] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 09:14:37.691 +00:00 ERROR 31380 --- [nio-8088-exec-6] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 09:14:37.814 +00:00 ERROR 31380 --- [nio-8088-exec-2] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 09:14:37.937 +00:00 ERROR 31380 --- [nio-8088-exec-1] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 09:14:38.058 +00:00 ERROR 31380 --- [nio-8088-exec-8] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 09:14:38.183 +00:00 ERROR 31380 --- [nio-8088-exec-4] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 09:14:38.320 +00:00 ERROR 31380 --- [nio-8088-exec-6] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 09:14:38.449 +00:00 ERROR 31380 --- [nio-8088-exec-2] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 09:15:08.481 +00:00 ERROR 31380 --- [nio-8088-exec-6] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 09:15:08.481 +00:00 ERROR 31380 --- [io-8088-exec-10] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 09:15:22.222 +00:00 ERROR 31380 --- [nio-8088-exec-7] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 09:15:37.911 +00:00 ERROR 31380 --- [nio-8088-exec-4] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 09:15:40.125 +00:00 ERROR 31380 --- [nio-8088-exec-5] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 09:32:50.484 +00:00 ERROR 31380 --- [nio-8088-exec-8] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.context.request.async.AsyncRequestNotUsableException: ServletOutputStream failed to write: java.io.IOException: An established connection was aborted by the software in your host machine
-2025-03-04 09:32:55.264 +00:00 ERROR 31380 --- [nio-8088-exec-9] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.context.request.async.AsyncRequestNotUsableException: ServletOutputStream failed to write: java.io.IOException: An established connection was aborted by the software in your host machine
-2025-03-04 09:35:20.730 +00:00 ERROR 31380 --- [nio-8088-exec-1] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.context.request.async.AsyncRequestNotUsableException: ServletOutputStream failed to write: java.io.IOException: An established connection was aborted by the software in your host machine
-2025-03-04 10:36:47.952 +00:00 ERROR 31380 --- [nio-8088-exec-5] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-04 11:10:07.724 +00:00 ERROR 35152 --- [nio-8088-exec-5] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
+2025-03-05 02:30:31.974 +00:00 ERROR 16212 --- [nio-8088-exec-3] c.b.b.h.GlobalExceptionHandler           : java.sql.SQLSyntaxErrorException: (conn=5827192) Table 'reconcile.tb_partner_mapped_columns' doesn't exist
+2025-03-05 02:30:31.976 +00:00 ERROR 16212 --- [nio-8088-exec-3] c.b.b.h.GlobalExceptionHandler           : java.sql.SQLSyntaxErrorException: (conn=5827192) Table 'reconcile.tb_partner_mapped_columns' doesn't exist
+2025-03-05 02:36:06.011 +00:00 ERROR 16212 --- [nio-8088-exec-2] c.b.b.h.GlobalExceptionHandler           : java.sql.SQLTransientConnectionException: (conn=5827505) No database selected
+2025-03-05 02:36:06.011 +00:00 ERROR 16212 --- [nio-8088-exec-2] c.b.b.h.GlobalExceptionHandler           : java.sql.SQLTransientConnectionException: (conn=5827505) No database selected
+2025-03-05 02:36:38.938 +00:00 ERROR 16212 --- [nio-8088-exec-2] c.b.b.h.GlobalExceptionHandler           : java.sql.SQLTransientConnectionException: (conn=5827563) No database selected
+2025-03-05 02:36:38.939 +00:00 ERROR 16212 --- [nio-8088-exec-2] c.b.b.h.GlobalExceptionHandler           : java.sql.SQLTransientConnectionException: (conn=5827563) No database selected
+2025-03-05 02:36:59.963 +00:00 ERROR 16212 --- [nio-8088-exec-2] c.b.b.h.GlobalExceptionHandler           : java.sql.SQLTransientConnectionException: (conn=5827579) No database selected
+2025-03-05 02:36:59.964 +00:00 ERROR 16212 --- [nio-8088-exec-2] c.b.b.h.GlobalExceptionHandler           : java.sql.SQLTransientConnectionException: (conn=5827579) No database selected
+2025-03-05 02:42:59.357 +00:00 ERROR 16212 --- [nio-8088-exec-9] c.b.b.h.GlobalExceptionHandler           : java.sql.SQLTransientConnectionException: (conn=5827832) No database selected
+2025-03-05 02:42:59.357 +00:00 ERROR 16212 --- [nio-8088-exec-9] c.b.b.h.GlobalExceptionHandler           : java.sql.SQLTransientConnectionException: (conn=5827832) No database selected
+2025-03-05 02:45:21.212 +00:00 ERROR 16212 --- [nio-8088-exec-2] c.b.b.h.GlobalExceptionHandler           : java.sql.SQLTransientConnectionException: (conn=5828026) No database selected
+2025-03-05 02:45:21.212 +00:00 ERROR 16212 --- [nio-8088-exec-2] c.b.b.h.GlobalExceptionHandler           : java.sql.SQLTransientConnectionException: (conn=5828026) No database selected
+2025-03-05 02:45:46.058 +00:00 ERROR 16212 --- [nio-8088-exec-4] c.b.b.h.GlobalExceptionHandler           : java.sql.SQLSyntaxErrorException: (conn=5828086) Table 'billweb.tb_partner_mapped_columns' doesn't exist
+2025-03-05 02:45:46.058 +00:00 ERROR 16212 --- [nio-8088-exec-4] c.b.b.h.GlobalExceptionHandler           : java.sql.SQLSyntaxErrorException: (conn=5828086) Table 'billweb.tb_partner_mapped_columns' doesn't exist
+2025-03-05 03:03:49.290 +00:00 ERROR 16212 --- [nio-8088-exec-3] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: java.sql.SQLSyntaxErrorException: (conn=5829086) Unknown column 'Billweb_IO2B' in 'where clause'
+2025-03-05 03:10:12.457 +00:00 ERROR 16212 --- [nio-8088-exec-2] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: java.sql.SQLSyntaxErrorException: (conn=5829540) You have an error in your SQL syntax; check the manual that corresponds to your MariaDB server version for the right syntax to use near ''S''E''L''E''C''T'' ''J''S''O''N''_''O''B''J''E''C''T''('''''i''d''''','' ''s...' at line 1
+2025-03-05 03:11:02.423 +00:00 ERROR 16212 --- [nio-8088-exec-7] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: java.sql.SQLSyntaxErrorException: (conn=5829633) You have an error in your SQL syntax; check the manual that corresponds to your MariaDB server version for the right syntax to use near 'SUPERADMIN'') OR r.name IS NULL) AND (pr.name IN (''SUPERADMIN'') OR pr.name ...' at line 1
+2025-03-05 03:11:02.423 +00:00 ERROR 16212 --- [nio-8088-exec-8] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: java.sql.SQLSyntaxErrorException: (conn=5829635) You have an error in your SQL syntax; check the manual that corresponds to your MariaDB server version for the right syntax to use near 'SUPERADMIN'') OR r.name IS NULL) AND (pr.name IN (''SUPERADMIN'') OR pr.name ...' at line 1
+2025-03-05 03:11:02.423 +00:00 ERROR 16212 --- [io-8088-exec-10] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: java.sql.SQLSyntaxErrorException: (conn=5829634) You have an error in your SQL syntax; check the manual that corresponds to your MariaDB server version for the right syntax to use near 'SUPERADMIN'') OR r.name IS NULL) AND (pr.name IN (''SUPERADMIN'') OR pr.name ...' at line 1
+2025-03-05 03:11:02.505 +00:00 ERROR 16212 --- [nio-8088-exec-1] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: java.sql.SQLSyntaxErrorException: (conn=5829647) You have an error in your SQL syntax; check the manual that corresponds to your MariaDB server version for the right syntax to use near 'SUPERADMIN'') OR r.name IS NULL) AND (pr.name IN (''SUPERADMIN'') OR pr.name ...' at line 1
+2025-03-05 03:11:05.583 +00:00 ERROR 16212 --- [nio-8088-exec-9] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: java.sql.SQLSyntaxErrorException: (conn=5829669) You have an error in your SQL syntax; check the manual that corresponds to your MariaDB server version for the right syntax to use near 'SUPERADMIN'') OR r.name IS NULL) AND (pr.name IN (''SUPERADMIN'') OR pr.name ...' at line 1
+2025-03-05 03:11:05.583 +00:00 ERROR 16212 --- [nio-8088-exec-7] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: java.sql.SQLSyntaxErrorException: (conn=5829668) You have an error in your SQL syntax; check the manual that corresponds to your MariaDB server version for the right syntax to use near 'SUPERADMIN'') OR r.name IS NULL) AND (pr.name IN (''SUPERADMIN'') OR pr.name ...' at line 1
+2025-03-05 03:11:05.585 +00:00 ERROR 16212 --- [nio-8088-exec-8] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: java.sql.SQLSyntaxErrorException: (conn=5829671) You have an error in your SQL syntax; check the manual that corresponds to your MariaDB server version for the right syntax to use near 'SUPERADMIN'') OR r.name IS NULL) AND (pr.name IN (''SUPERADMIN'') OR pr.name ...' at line 1
+2025-03-05 03:11:05.663 +00:00 ERROR 16212 --- [nio-8088-exec-1] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: java.sql.SQLSyntaxErrorException: (conn=5829683) You have an error in your SQL syntax; check the manual that corresponds to your MariaDB server version for the right syntax to use near 'SUPERADMIN'') OR r.name IS NULL) AND (pr.name IN (''SUPERADMIN'') OR pr.name ...' at line 1
+2025-03-05 03:17:41.073 +00:00 ERROR 16212 --- [nio-8088-exec-2] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: The partner name is not given
+2025-03-05 03:20:04.264 +00:00 ERROR 16212 --- [nio-8088-exec-2] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: The partner name is not given
+2025-03-05 03:20:05.342 +00:00 ERROR 16212 --- [nio-8088-exec-3] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: The partner name is not given
+2025-03-05 03:20:08.059 +00:00 ERROR 16212 --- [nio-8088-exec-5] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: The partner name is not given
+2025-03-05 03:20:08.750 +00:00 ERROR 16212 --- [nio-8088-exec-8] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: The partner name is not given
+2025-03-05 03:20:09.275 +00:00 ERROR 16212 --- [io-8088-exec-10] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: The partner name is not given
+2025-03-05 03:53:25.019 +00:00 ERROR 16212 --- [nio-8088-exec-2] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.multipart.MultipartException: Current request is not a multipart request
+2025-03-05 06:13:23.206 +00:00 ERROR 16212 --- [nio-8088-exec-2] c.b.b.h.GlobalExceptionHandler           : java.lang.ArrayIndexOutOfBoundsException: Index 0 out of bounds for length 0
+2025-03-05 06:55:51.909 +00:00 ERROR 16212 --- [nio-8088-exec-2] c.b.b.h.GlobalExceptionHandler           : org.springframework.http.converter.HttpMessageNotWritableException: Could not write JSON: Null key for a Map not allowed in JSON (use a converting NullKeySerializer?)
+2025-03-05 06:57:10.364 +00:00 ERROR 16212 --- [nio-8088-exec-4] c.b.b.h.GlobalExceptionHandler           : org.springframework.http.converter.HttpMessageNotWritableException: Could not write JSON: Null key for a Map not allowed in JSON (use a converting NullKeySerializer?)
+2025-03-05 06:57:53.734 +00:00 ERROR 20032 --- [nio-8088-exec-1] c.b.b.h.GlobalExceptionHandler           : org.springframework.http.converter.HttpMessageNotWritableException: Could not write JSON: Null key for a Map not allowed in JSON (use a converting NullKeySerializer?)
+2025-03-05 07:03:29.103 +00:00 ERROR 20032 --- [nio-8088-exec-2] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.context.request.async.AsyncRequestNotUsableException: ServletOutputStream failed to write: java.io.IOException: An established connection was aborted by the software in your host machine
+2025-03-05 07:03:54.604 +00:00 ERROR 20032 --- [nio-8088-exec-2] c.b.b.h.GlobalExceptionHandler           : org.springframework.http.converter.HttpMessageNotWritableException: Could not write JSON: Null key for a Map not allowed in JSON (use a converting NullKeySerializer?)
+2025-03-05 09:12:37.645 +00:00 ERROR 20032 --- [nio-8088-exec-5] c.b.b.h.GlobalExceptionHandler           : java.sql.SQLSyntaxErrorException: (conn=5853021) Table 'billweb.unitels_nee' doesn't exist
+2025-03-05 09:12:37.645 +00:00 ERROR 20032 --- [nio-8088-exec-5] c.b.b.h.GlobalExceptionHandler           : java.sql.SQLSyntaxErrorException: (conn=5853021) Table 'billweb.unitels_nee' doesn't exist
+2025-03-05 09:12:37.715 +00:00 ERROR 20032 --- [nio-8088-exec-1] c.b.b.h.GlobalExceptionHandler           : java.sql.SQLSyntaxErrorException: (conn=5853021) Table 'billweb.unitels_nee' doesn't exist
+2025-03-05 09:12:37.715 +00:00 ERROR 20032 --- [nio-8088-exec-1] c.b.b.h.GlobalExceptionHandler           : java.sql.SQLSyntaxErrorException: (conn=5853021) Table 'billweb.unitels_nee' doesn't exist
+2025-03-05 09:13:28.746 +00:00 ERROR 20032 --- [nio-8088-exec-6] c.b.b.h.GlobalExceptionHandler           : java.sql.SQLSyntaxErrorException: (conn=5853021) Table 'billweb.unitels_nee' doesn't exist
+2025-03-05 09:13:28.746 +00:00 ERROR 20032 --- [nio-8088-exec-6] c.b.b.h.GlobalExceptionHandler           : java.sql.SQLSyntaxErrorException: (conn=5853021) Table 'billweb.unitels_nee' doesn't exist
+2025-03-05 09:13:29.546 +00:00 ERROR 20032 --- [nio-8088-exec-9] c.b.b.h.GlobalExceptionHandler           : java.sql.SQLSyntaxErrorException: (conn=5853021) Table 'billweb.unitels_nee' doesn't exist
+2025-03-05 09:13:29.546 +00:00 ERROR 20032 --- [nio-8088-exec-9] c.b.b.h.GlobalExceptionHandler           : java.sql.SQLSyntaxErrorException: (conn=5853021) Table 'billweb.unitels_nee' doesn't exist
+2025-03-05 09:15:27.676 +00:00 ERROR 20032 --- [nio-8088-exec-1] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
+2025-03-05 09:17:36.363 +00:00 ERROR 20032 --- [nio-8088-exec-9] c.b.b.h.GlobalExceptionHandler           : java.sql.SQLSyntaxErrorException: (conn=5853021) Table 'billweb.unitels_nee' doesn't exist
+2025-03-05 09:17:36.363 +00:00 ERROR 20032 --- [nio-8088-exec-9] c.b.b.h.GlobalExceptionHandler           : java.sql.SQLSyntaxErrorException: (conn=5853021) Table 'billweb.unitels_nee' doesn't exist
+2025-03-05 09:17:36.433 +00:00 ERROR 20032 --- [nio-8088-exec-4] c.b.b.h.GlobalExceptionHandler           : java.sql.SQLSyntaxErrorException: (conn=5853020) Table 'billweb.unitels_nee' doesn't exist
+2025-03-05 09:17:36.433 +00:00 ERROR 20032 --- [nio-8088-exec-4] c.b.b.h.GlobalExceptionHandler           : java.sql.SQLSyntaxErrorException: (conn=5853020) Table 'billweb.unitels_nee' doesn't exist
+2025-03-05 09:35:27.920 +00:00 ERROR 20032 --- [nio-8088-exec-2] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.context.request.async.AsyncRequestNotUsableException: ServletOutputStream failed to flush: java.nio.channels.ClosedChannelException
+2025-03-05 10:24:03.883 +00:00 ERROR 20032 --- [nio-8088-exec-3] c.b.b.h.GlobalExceptionHandler           : jakarta.servlet.ServletException: Handler dispatch failed: java.lang.Error: Unresolved compilation problem: 
+	value cannot be resolved to a variable
+
+2025-03-05 10:24:04.887 +00:00 ERROR 20032 --- [nio-8088-exec-4] c.b.b.h.GlobalExceptionHandler           : jakarta.servlet.ServletException: Handler dispatch failed: java.lang.Error: Unresolved compilation problem: 
+	value cannot be resolved to a variable
+
+2025-03-05 10:24:22.607 +00:00 ERROR 20032 --- [nio-8088-exec-2] c.b.b.h.GlobalExceptionHandler           : jakarta.servlet.ServletException: Handler dispatch failed: java.lang.Error: Unresolved compilation problem: 
+	value cannot be resolved to a variable
+
+2025-03-05 10:24:24.087 +00:00 ERROR 20032 --- [nio-8088-exec-4] c.b.b.h.GlobalExceptionHandler           : jakarta.servlet.ServletException: Handler dispatch failed: java.lang.Error: Unresolved compilation problem: 
+	value cannot be resolved to a variable
+
+2025-03-05 10:35:22.588 +00:00 ERROR 20032 --- [nio-8088-exec-4] c.b.b.h.GlobalExceptionHandler           : jakarta.servlet.ServletException: Handler dispatch failed: java.lang.Error: Unresolved compilation problem: 
+	value cannot be resolved to a variable
+
