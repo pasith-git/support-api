@@ -1,6 +1,7 @@
 package com.bp.billWeb.controllers;
 
 import java.io.File;
+import java.nio.file.Paths;
 import java.sql.Connection;
 import java.sql.SQLException;
 import java.util.ArrayList;
@@ -10,6 +11,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpHeaders;
@@ -116,65 +118,106 @@ public class BillController {
 
                     });
 
-            Map<String, PartnerMappedColumn> mappingMap = new HashMap<>();
+            Map<String, List<PartnerMappedColumn>> mappingMap = new HashMap<>();
+
             for (PartnerMappedColumn partnerMappedColumn : partnerMappedColumns) {
-                mappingMap.put(partnerMappedColumn.getColumnName(), partnerMappedColumn);
+                // Get the column name
+                String columnName = partnerMappedColumn.getColumnName();
+
+                mappingMap.computeIfAbsent(columnName, k -> new ArrayList<>()).add(partnerMappedColumn);
             }
 
-            /*
-             * this.fileIOService.extractAllZips(
-             * "C:\\Users\\Administrator\\Desktop\\rainny_workspace\\static\\zip-files",
-             * "C:\\Users\\Administrator\\Desktop\\rainny_workspace\\static\\excel-files");
-             */
-            File[] excelFiles = this.fileIOService
-                    .readExcelFiles("C:\\Users\\Administrator\\Desktop\\rainny_workspace\\static\\excel-files");
+            File[] folders = this.fileIOService
+                    .getFolders("C:\\Users\\Administrator\\Desktop\\rainny_workspace\\static\\imported-files");
 
             List<List<Map<String, Object>>> baseResult = new ArrayList<>();
             List<List<Map<String, Object>>> result = new ArrayList<>();
             List<List<Map<String, Object>>> duplicatedResult = new ArrayList<>();
+            Map<String, Object> telecomResult = new HashMap<>();
 
-            for (int i = 0; i < excelFiles.length; i++) {
-                if (excelFiles[i].getName().endsWith(".xlsx") || excelFiles[i].getName().endsWith(".xls")) {
-                    baseResult.add(this.fileIOService.getRowFromExcelFile(excelFiles[i], mappingMap));
-                }
+            for (int h = 0; h < folders.length; h++) {
+                File folder = folders[h];
 
-                if (excelFiles[i].getName().endsWith(".csv")) {
-                    baseResult.add(this.fileIOService.getRowFromCSVFile(excelFiles[i].getAbsolutePath(), mappingMap));
-                }
-            }
+                String destinationPath = Paths
+                        .get("C:\\Users\\Administrator\\Desktop\\rainny_workspace\\static\\finalize-files",
+                                folder.getName())
+                        .toString();
 
-            for (int j = 0; j < baseResult.size(); j++) {
-                Set<Map<String, Object>> seen = new HashSet<>();
-                List<Map<String, Object>> list = new ArrayList<>();
-                List<Map<String, Object>> duplicatedList = new ArrayList<>();
-                for (Map<String, Object> row : baseResult.get(j)) {
-                    if (seen.contains(row)) {
-                        duplicatedList.add(row);
-                    } else {
-                        list.add(row);
-                        seen.add(row);
+                this.fileIOService.extractAll(
+                        Paths.get("C:\\Users\\Administrator\\Desktop\\rainny_workspace\\static\\imported-files",
+                                folder.getName()).toString(),
+                        destinationPath);
+
+                File[] excelFiles = this.fileIOService
+                        .readExcelFiles(destinationPath);
+
+                for (int i = 0; i < excelFiles.length; i++) {
+                    if (excelFiles[i].getName().endsWith(".xlsx") || excelFiles[i].getName().endsWith(".xls")) {
+                        baseResult.add(
+                                this.fileIOService.getRowFromExcelFile(excelFiles[i].getAbsolutePath(), mappingMap));
+                    }
+
+                    if (excelFiles[i].getName().endsWith(".csv")) {
+                        baseResult
+                                .add(this.fileIOService.getRowFromCSVFile(excelFiles[i].getAbsolutePath(), mappingMap));
                     }
                 }
 
-                result.add(list);
-                duplicatedResult.add(duplicatedList);
+                for (int j = 0; j < baseResult.size(); j++) {
+                    Set<Map<String, Object>> seen = new HashSet<>();
+                    List<Map<String, Object>> list = new ArrayList<>();
+                    List<Map<String, Object>> duplicatedList = new ArrayList<>();
+                    for (Map<String, Object> row : baseResult.get(j)) {
+                        if (seen.contains(row)) {
+                            row.put("status", "duplicated");
+                            duplicatedList.add(row);
+                        } else {
+                            seen.add(row);
+                        }
+                        list.add(row);
+                    }
+
+                    result.add(list);
+                    duplicatedResult.add(duplicatedList);
+
+                }
+
+                List<String> columns = new ArrayList<>(
+                        mappingMap.values().stream()
+                                .flatMap(List::stream)
+                                .map(PartnerMappedColumn::getMappedColumnName)
+                                .distinct()
+                                .collect(Collectors.toList()));
+
+                columns.add("file_name");
+                columns.add("status");
+                columns.add("created_at");
+                columns.add("updated_at");
+
+                this.fileIOService.insertBatch(connection, "tb_telecom_reconcile",
+                        columns,
+                        result);
+
+                Map<String, Object> telecomItem = new HashMap<>();
+
+                telecomItem.put("total_length", baseResult.get(h).size());
+                telecomItem.put("duplicated_length", duplicatedResult.get(h).size());
+
+                telecomResult.put(folder.getName().toString(), telecomItem);
 
             }
-
-            this.fileIOService.insertBatch(connection, "tb_telecom_temp",
-                    new ArrayList<>(
-                            mappingMap.values().stream().map(PartnerMappedColumn::getMappedColumnName).toList()),
-                    result);
 
             return ResponseEntity.status(HttpStatus.OK).body(new ResponseBuilder()
                     .setTimestamp()
                     .setMethod(request.getMethod())
                     .setPath(request.getRequestURI())
                     .setStatus(HttpStatus.OK)
-                    .setData(baseResult)
+                    .setData(telecomResult)
                     .getResponse());
 
-        } catch (Exception e) {
+        } catch (
+
+        Exception e) {
             if (connection != null) {
                 try {
                     connection.rollback();

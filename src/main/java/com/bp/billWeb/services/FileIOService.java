@@ -11,11 +11,15 @@ import java.lang.reflect.Field;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.nio.file.StandardCopyOption;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.SQLException;
 import java.text.SimpleDateFormat;
 import java.time.LocalDateTime;
+import java.time.ZoneId;
+import java.time.ZoneOffset;
+import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -44,6 +48,8 @@ import org.springframework.web.multipart.MultipartFile;
 
 import com.bp.billWeb.exceptions.HttpException;
 import com.bp.billWeb.models.PartnerMappedColumn;
+import com.opencsv.CSVReader;
+import com.opencsv.exceptions.CsvException;
 
 @Service
 public class FileIOService {
@@ -107,6 +113,11 @@ public class FileIOService {
      * }
      */
 
+    public File[] getFolders(String directory) throws Exception {
+        File folder = new File(directory);
+        return folder.listFiles(File::isDirectory);
+    }
+
     public File[] readExcelFiles(String directory) throws Exception {
         File folder = new File(directory);
         File[] excelFiles = folder
@@ -117,17 +128,35 @@ public class FileIOService {
 
     }
 
-    public void extractAllZips(String sourceDir, String destinationDir) throws Exception {
+    public void extractAll(String sourceDir, String destinationDir) throws Exception {
         try (Stream<Path> paths = Files.walk(Paths.get(sourceDir))) {
             paths.filter(Files::isRegularFile)
-                    .filter(path -> path.toString().endsWith(".zip") || path.toString().endsWith(".rar"))
                     .forEach(path -> {
-                        try {
-                            extractZip(path.toFile(), destinationDir);
-                            path.toFile().delete();
-                        } catch (Exception e) {
-                            ;
+                        if (path.toString().endsWith(".zip") || path.toString().endsWith(".rar")) {
+                            try {
+                                extractZip(path.toFile(), destinationDir);
+                                path.toFile().delete();
+                            } catch (Exception e) {
+                                ;
+                            }
                         }
+
+                        if (path.toString().endsWith(".xlsx") || path.toString().endsWith(".xls")
+                                || path.toString().endsWith(".csv")) {
+                            try {
+                                try {
+                                    Files.createDirectories(Paths.get(destinationDir));
+                                } catch (Exception e) {
+                                    ;
+                                }
+                                Files.move(path, Paths.get(destinationDir, path.getFileName().toString()),
+                                        StandardCopyOption.REPLACE_EXISTING);
+                            } catch (Exception e) {
+                                System.out.println(e);
+                                ;
+                            }
+                        }
+
                     });
         } catch (Exception e) {
             throw e;
@@ -173,8 +202,9 @@ public class FileIOService {
 
         try (
                 PreparedStatement ps = connection.prepareStatement(sql)) {
-
             for (List<Map<String, Object>> rowData : dataList) {
+                int batchSize = 1000;
+                int count = 0;
                 for (int i = 0; i < rowData.size(); i++) {
                     Map<?, ?> rowResult = (Map<?, ?>) rowData.get(i);
                     for (int j = 0; j < columnNames.size(); j++) {
@@ -182,18 +212,24 @@ public class FileIOService {
                     }
                     ps.addBatch();
 
+                    if (++count % batchSize == 0) {
+                        ps.executeBatch();
+                    }
+
+                }
+
+                if (count % batchSize != 0) {
+                    ps.executeBatch();
                 }
             }
-
-            ps.executeBatch();
 
         } catch (SQLException e) {
             e.printStackTrace();
         }
     }
 
-    public List<Map<String, Object>> getRowFromExcelFile(File excelFile,
-            Map<String, PartnerMappedColumn> mappingColumns) {
+    public List<Map<String, Object>> getRowFromExcelFile(String excelFile,
+            Map<String, List<PartnerMappedColumn>> mappingColumns) {
         List<Map<String, Object>> data = new ArrayList<>();
         try (FileInputStream fis = new FileInputStream(excelFile);
                 Workbook workbook = new XSSFWorkbook(fis)) {
@@ -211,18 +247,16 @@ public class FileIOService {
                 if (row.getRowNum() == 0)
                     continue;
                 for (int i = 0; i < headers.size(); i++) {
-                    PartnerMappedColumn partnerMappedColumn = mappingColumns.get(headers.get(i).toLowerCase());
+                    PartnerMappedColumn partnerMappedColumn = mappingColumns.get(headers.get(i).toLowerCase()).get(0);
                     Object value = getCellValue(row.getCell(i));
                     if (row.getCell(i).getCellType() == CellType.STRING) {
-                        if (partnerMappedColumn.getColumnFormatType() != null) {
-                            if (partnerMappedColumn.getColumnFormatType().toLowerCase() == "date") {
-                                SimpleDateFormat sdf = new SimpleDateFormat(partnerMappedColumn.getColumnFormatValue());
-                                value = sdf.format(sdf.parse((String) value));
-                            }
-                        }
+                        value = parseValues(mappingColumns.get(headers.get(i).toLowerCase()), value);
                     }
 
                     item.put(partnerMappedColumn.getMappedColumnName(), value);
+                    item.put("file_name", Paths.get(excelFile).getFileName().toString());
+                    item.put("created_at", LocalDateTime.now());
+                    item.put("updated_at", LocalDateTime.now());
                 }
                 /*
                  * item.put("svrcat", "01");
@@ -240,7 +274,7 @@ public class FileIOService {
     }
 
     public List<Map<String, Object>> getRowFromCSVFile(String csvFile,
-            Map<String, PartnerMappedColumn> mappingColumns) {
+            Map<String, List<PartnerMappedColumn>> mappingColumns) {
         List<Map<String, Object>> resultList = new ArrayList<>();
 
         try (BufferedReader br = new BufferedReader(new FileReader(csvFile))) {
@@ -255,37 +289,54 @@ public class FileIOService {
                 String[] values = line.split(",");
                 Map<String, Object> rowMap = new HashMap<>();
 
-                int minLength = Math.min(headers.length, values.length);
-
-                for (int i = 0; i < minLength; i++) {
+                for (int i = 0; i < headers.length; i++) {
                     String key = headers[i].trim().toLowerCase();
-                    PartnerMappedColumn partnerMappedColumn = mappingColumns.get(key);
-                    String value = values[i].trim();
-                    if (partnerMappedColumn.getColumnFormatType() != null) {
-                        if (partnerMappedColumn.getColumnFormatType().toLowerCase().equals("date")) {
-                            DateTimeFormatter inputFormatter = DateTimeFormatter.ofPattern("M/d/yyyy H:mm");
-
-                            DateTimeFormatter outputFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
-
-                            LocalDateTime dateTime = LocalDateTime.parse((String) value, inputFormatter);
-
-                            value = dateTime.format(outputFormatter);
-
+                    PartnerMappedColumn partnerMappedColumn = mappingColumns.get(key).get(0);
+                    String value = values.length > 0 ? values[i].trim() : "";
+                    if (!value.isBlank()) {
+                        value = (String) parseValues(mappingColumns.get(key), value);
+                        if (mappingColumns.containsKey(key)) {
+                            rowMap.put(partnerMappedColumn.getMappedColumnName(), parseValue(value));
+                            rowMap.put("file_name", Paths.get(csvFile).getFileName().toString());
+                            rowMap.put("created_at", LocalDateTime.now());
+                            rowMap.put("updated_at", LocalDateTime.now());
                         }
                     }
 
-                    if (mappingColumns.containsKey(key)) {
-                        rowMap.put(mappingColumns.get(key).getMappedColumnName(), parseValue(value));
-                    }
                 }
-
-                resultList.add(rowMap);
+                if (rowMap.size() > 0) {
+                    resultList.add(rowMap);
+                }
             }
         } catch (Exception e) {
             e.printStackTrace();
         }
 
         return resultList;
+    }
+
+    public Object parseValues(List<PartnerMappedColumn> columns, Object value) {
+        for (PartnerMappedColumn partnerMappedColumn : columns) {
+            try {
+                if (partnerMappedColumn.getColumnFormatType() != null) {
+                    if (partnerMappedColumn.getColumnFormatType().toLowerCase().equals("date")) {
+                        DateTimeFormatter inputFormatter = DateTimeFormatter
+                                .ofPattern(partnerMappedColumn.getColumnFormatValue());
+                        DateTimeFormatter outputFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
+
+                        LocalDateTime dateTime = LocalDateTime.parse((String) value, inputFormatter);
+
+                        value = dateTime.format(outputFormatter);
+
+                        break;
+                    }
+                }
+            } catch (Exception e) {
+                ;
+            }
+        }
+
+        return value;
     }
 
     public byte[] writeExcelByteArray(Workbook workbook, List<Map<String, Object>> dataList)
