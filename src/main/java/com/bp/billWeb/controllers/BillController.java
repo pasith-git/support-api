@@ -1,25 +1,31 @@
 package com.bp.billWeb.controllers;
 
 import java.io.File;
+import java.math.BigDecimal;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.nio.file.StandardCopyOption;
 import java.sql.Connection;
+import java.sql.PreparedStatement;
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 
+import org.apache.commons.io.FileUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
-import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -29,6 +35,7 @@ import org.springframework.web.multipart.MultipartFile;
 
 import com.bp.billWeb.builders.ResponseBuilder;
 import com.bp.billWeb.connectors.HikariConnector;
+import com.bp.billWeb.dto.CreateComparisonDto;
 import com.bp.billWeb.dto.bill.DownloadTelecomZip;
 import com.bp.billWeb.dto.billReconcile.CheckIncorrectDataDto;
 import com.bp.billWeb.dto.billReconcile.CheckTelecomDataDto;
@@ -43,6 +50,7 @@ import com.bp.billWeb.helpers.query.DataOperatorTypeFilter;
 import com.bp.billWeb.helpers.query.DataTypeFilter;
 import com.bp.billWeb.models.PartnerMappedColumn;
 import com.bp.billWeb.models.QueryMode;
+import com.bp.billWeb.models.Reconcile;
 import com.bp.billWeb.services.BillService;
 import com.bp.billWeb.services.ExcelService;
 import com.bp.billWeb.services.FileIOService;
@@ -76,12 +84,12 @@ public class BillController {
     @Autowired
     private ObjectMapper objectMapper;
 
-    @GetMapping("/reconciles/test")
+    @PostMapping("/reconciles/import-files")
     @WithAuthentication
-    public ResponseEntity<Map<String, Object>> test(HttpServletRequest request,
+    public ResponseEntity<Map<String, Object>> importFiles(HttpServletRequest request,
             HttpServletResponse response,
-            @RequestParam(name = "partner_name", required = true) Optional<String> filterEqualByPartnerName,
-            // @RequestParam(name = "file") MultipartFile file,
+            @RequestParam(name = "partner_name", required = true) Optional<String> partnerName,
+            @RequestParam(name = "file") MultipartFile file,
             @RequestParam(name = "offset", required = false) Optional<String> offset,
             @RequestParam(name = "limit", required = false) Optional<String> limit,
             @RequestParam(name = "include_fields", required = false) Optional<List<String>> includeFields,
@@ -91,17 +99,19 @@ public class BillController {
         List<DataFilter> dataFilters = new ArrayList<DataFilter>();
 
         try {
-            if (filterEqualByPartnerName.get().isEmpty()) {
+            if (partnerName.get().isEmpty()) {
                 throw new Exception("error");
             }
         } catch (Exception e) {
-            throw new HttpException("The partner name is not given", HttpStatus.BAD_REQUEST);
+            throw new HttpException("The partner name is not given",
+                    HttpStatus.BAD_REQUEST);
         }
 
-        if (filterEqualByPartnerName.isPresent()) {
-            dataFilters.add(new DataFilter("f1", "tpmc.partner_name", DataTypeFilter.FILTER,
+        if (partnerName.isPresent()) {
+            dataFilters.add(new DataFilter("f1", "tpmc.partner_name",
+                    DataTypeFilter.FILTER,
                     DataOperatorTypeFilter.LIKE,
-                    DataFormatTypeFilter.STRING, filterEqualByPartnerName));
+                    DataFormatTypeFilter.STRING, partnerName));
         }
 
         HikariDataSource dataSource = hikariConnector.connect();
@@ -127,8 +137,9 @@ public class BillController {
                 mappingMap.computeIfAbsent(columnName, k -> new ArrayList<>()).add(partnerMappedColumn);
             }
 
-            File[] folders = this.fileIOService
-                    .getFolders("C:\\Users\\Administrator\\Desktop\\rainny_workspace\\static\\imported-files");
+            File[] folders = new File[] {
+                    Paths.get("C:\\Users\\Administrator\\Desktop\\rainny_workspace\\static\\imported-files",
+                            partnerName.get().toLowerCase()).toFile() };
 
             List<List<Map<String, Object>>> baseResult = new ArrayList<>();
             List<List<Map<String, Object>>> result = new ArrayList<>();
@@ -137,6 +148,14 @@ public class BillController {
 
             for (int h = 0; h < folders.length; h++) {
                 File folder = folders[h];
+                try {
+                    folder.mkdirs();
+                } catch (Exception e) {
+                    ;
+                }
+
+                Path filePath = folder.toPath().resolve(file.getOriginalFilename());
+                Files.copy(file.getInputStream(), filePath, StandardCopyOption.REPLACE_EXISTING);
 
                 String destinationPath = Paths
                         .get("C:\\Users\\Administrator\\Desktop\\rainny_workspace\\static\\finalize-files",
@@ -200,10 +219,14 @@ public class BillController {
 
                 Map<String, Object> telecomItem = new HashMap<>();
 
+                telecomItem.put("partner_name", partnerName.get().toLowerCase());
                 telecomItem.put("total_length", baseResult.get(h).size());
                 telecomItem.put("duplicated_length", duplicatedResult.get(h).size());
-
                 telecomResult.put(folder.getName().toString(), telecomItem);
+
+                FileUtils.cleanDirectory(
+                        Paths.get("C:\\Users\\Administrator\\Desktop\\rainny_workspace\\static\\imported-files",
+                                folder.getName().toString()).toFile());
 
             }
 
@@ -218,6 +241,149 @@ public class BillController {
         } catch (
 
         Exception e) {
+            if (connection != null) {
+                try {
+                    connection.rollback();
+                    throw e;
+                } catch (SQLException rollbackEx) {
+                    rollbackEx.printStackTrace();
+                    throw e;
+                }
+            }
+            e.printStackTrace();
+            throw e;
+        } finally {
+            if (connection != null) {
+                try {
+                    connection.close();
+                } catch (SQLException closeEx) {
+                    closeEx.printStackTrace();
+                }
+            }
+        }
+
+    }
+
+    @PostMapping("/reconciles/compare")
+    @WithAuthentication
+    public ResponseEntity<Map<String, Object>> compare(HttpServletRequest request,
+            HttpServletResponse response, @Valid @RequestBody CreateComparisonDto inputDto,
+            @RequestParam(name = "partner_name", required = true) Optional<String> partnerName,
+            @RequestParam(name = "offset", required = false) Optional<String> offset,
+            @RequestParam(name = "limit", required = false) Optional<String> limit,
+            @RequestParam(name = "include_fields", required = false) Optional<List<String>> includeFields,
+            @RequestParam(name = "exclude_fields", required = false) Optional<List<String>> excludeFields)
+            throws Exception {
+
+        try {
+            if (partnerName.get().isEmpty()) {
+                throw new Exception("error");
+            }
+        } catch (Exception e) {
+            throw new HttpException("The partner name is not given",
+                    HttpStatus.BAD_REQUEST);
+        }
+
+        HikariDataSource dataSource = hikariConnector.connect();
+        Connection connection = null;
+        try {
+            connection = dataSource.getConnection();
+
+            {
+                String sql = "INSERT INTO tb_inx_trx_req_comparison (SELECT * FROM inx_trx_req itr WHERE itr.pvdid = ? AND itr.txtime BETWEEN ? AND ?)";
+                int insertedRows = 0;
+                try (PreparedStatement cs = connection.prepareStatement(sql)) {
+
+                    cs.setObject(1, partnerName.get());
+                    cs.setObject(2, inputDto.getStartDate());
+                    cs.setObject(3, inputDto.getEndDate());
+
+                    insertedRows = cs.executeUpdate();
+
+                } catch (Exception e) {
+                    throw e;
+                }
+            }
+
+            List<DataFilter> dataFilters = new ArrayList<DataFilter>();
+
+            List<Map<String, Object>> baseComparisonReconciles = this.billService.getComparisonReconcile(connection,
+                    dataFilters,
+                    includeFields,
+                    excludeFields, QueryMode.SPECIFIC);
+
+            List<Reconcile> comparisonReconciles = this.objectMapper.convertValue(baseComparisonReconciles,
+                    new TypeReference<List<Reconcile>>() {
+
+                    }).stream().toList();
+
+            List<Map<String, Object>> baseTelecomReconciles = this.billService.getTelecomReconciles(connection,
+                    dataFilters,
+                    includeFields,
+                    excludeFields, QueryMode.SPECIFIC);
+
+            List<Reconcile> telecomReconciles = this.objectMapper.convertValue(baseTelecomReconciles,
+                    new TypeReference<List<Reconcile>>() {
+
+                    }).stream().toList();
+
+            Set<Integer> trxnoSet2 = comparisonReconciles.stream()
+                    .map(Reconcile::getTrxno)
+                    .collect(Collectors.toSet());
+
+            List<Reconcile> matches = telecomReconciles.stream()
+                    .filter(c -> trxnoSet2.contains(c.getTrxno()))
+                    .collect(Collectors.toList());
+
+            List<Reconcile> mismatches = telecomReconciles.stream()
+                    .filter(c -> !trxnoSet2.contains(c.getTrxno()))
+                    .collect(Collectors.toList());
+
+            Map<String, Object> result = new LinkedHashMap<>();
+
+            result.put("partner_name", partnerName.get());
+            result.put("telecom_bcel_reconcile_length", comparisonReconciles.size());
+            result.put("telecom_partner_reconcile_length", telecomReconciles.size());
+            result.put("telecom_match_length", matches.size());
+            result.put("telecom_mismatch_length", mismatches.size());
+            result.put("telecom_mismatch_amount",
+                    mismatches.stream().map(Reconcile::getTxamt).reduce(BigDecimal.ZERO, BigDecimal::add));
+            result.put("telecom_mismatch_result", mismatches);
+
+            {
+                String sql = "TRUNCATE TABLE tb_inx_trx_req_comparison";
+                try (PreparedStatement cs = connection.prepareStatement(sql)) {
+
+                    cs.execute();
+
+                } catch (Exception e) {
+                    throw e;
+                }
+            }
+
+            {
+                String sql = "TRUNCATE TABLE tb_telecom_reconcile";
+                try (PreparedStatement cs = connection.prepareStatement(sql)) {
+
+                    cs.execute();
+
+                } catch (Exception e) {
+                    throw e;
+                }
+            }
+
+            return ResponseEntity.status(HttpStatus.OK).body(new ResponseBuilder()
+                    .setTimestamp()
+                    .setMethod(request.getMethod())
+                    .setPath(request.getRequestURI())
+                    .setStatus(HttpStatus.OK)
+                    .setData(result)
+                    .getResponse());
+
+        } catch (
+
+        Exception e) {
+            System.out.println(e);
             if (connection != null) {
                 try {
                     connection.rollback();
@@ -391,7 +557,7 @@ public class BillController {
 
     }
 
-    @PostMapping("/reconciles/import-files")
+    @PostMapping("/reconciles/import-files2")
     @WithAuthentication
     public ResponseEntity<Map<String, Object>> importFiles(HttpServletRequest request,
             HttpServletResponse response,

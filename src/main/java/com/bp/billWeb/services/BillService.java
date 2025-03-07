@@ -58,6 +58,130 @@ public class BillService {
     @Autowired
     private ObjectMapper objectMapper;
 
+    public List<Map<String, Object>> getTelecomReconciles(Connection connection, List<DataFilter> dataFilters,
+            Optional<List<String>> includeFields,
+            Optional<List<String>> excludeFields, QueryMode queryMode) throws Exception {
+        List<Map<String, Object>> data = new ArrayList<>();
+
+        QueryStringBuilder2 qb2 = new QueryStringBuilder2();
+
+        String baseColumns = qb2.getColumns("ttr",
+                qb2.includeOrExcludeColumns(ModelField.inxTrxReqFields, "telecom_reconcile",
+                        includeFields, excludeFields));
+
+        QueryBuilder queryBuilder = new QueryBuilder();
+
+        String resultColumns = qb2.joinColumns(baseColumns);
+
+        queryBuilder
+                .select(String.format(
+                        "JSON_OBJECT(%s)",
+                        resultColumns))
+                .from("tb_telecom_reconcile ttr");
+        DataQueryFilter dataQueryFilter = new DataQueryFilter();
+
+        dataQueryFilter.filter(dataFilters, queryBuilder);
+
+        String queryBuilderStr = StringHelper.replaceQuestionMarks(queryBuilder.build(),
+                dataQueryFilter.parameterList.entrySet().stream().map(Map.Entry::getValue)
+                        .collect(Collectors.toList()));
+
+        try (PreparedStatement ps = connection.prepareStatement(queryBuilderStr)) {
+
+            int i = 1;
+            for (Map.Entry<String, Object> entry : dataQueryFilter.parameterList.entrySet()) {
+                Object value = entry.getValue();
+                ps.setObject(i, value);
+                i++;
+            }
+
+            try (ResultSet resultSet = ps.executeQuery()) {
+                while (resultSet.next()) {
+                    JsonNode jsonNode = objectMapper.readTree(resultSet.getString(1));
+
+                    JsonNode jsonResult = JsonHelper.parseNestedJsonStrings(jsonNode,
+                            objectMapper);
+
+                    Map<String, Object> item = objectMapper.readValue(
+                            objectMapper.writerWithDefaultPrettyPrinter().writeValueAsString(jsonResult),
+                            new TypeReference<Map<String, Object>>() {
+                            });
+
+                    data.add(item);
+                }
+            } catch (Exception e) {
+                throw e;
+            }
+        } catch (Exception e) {
+            throw e;
+        }
+
+        return data;
+
+    }
+
+    public List<Map<String, Object>> getComparisonReconcile(Connection connection, List<DataFilter> dataFilters,
+            Optional<List<String>> includeFields,
+            Optional<List<String>> excludeFields, QueryMode queryMode) throws Exception {
+        List<Map<String, Object>> data = new ArrayList<>();
+
+        QueryStringBuilder2 qb2 = new QueryStringBuilder2();
+
+        String baseColumns = qb2.getColumns("titrc",
+                qb2.includeOrExcludeColumns(ModelField.inxTrxReqFields, "inx_trx_req_comparison",
+                        includeFields, excludeFields));
+
+        QueryBuilder queryBuilder = new QueryBuilder();
+
+        String resultColumns = qb2.joinColumns(baseColumns);
+
+        queryBuilder
+                .select(String.format(
+                        "JSON_OBJECT(%s)",
+                        resultColumns))
+                .from("tb_inx_trx_req_comparison titrc");
+        DataQueryFilter dataQueryFilter = new DataQueryFilter();
+
+        dataQueryFilter.filter(dataFilters, queryBuilder);
+
+        String queryBuilderStr = StringHelper.replaceQuestionMarks(queryBuilder.build(),
+                dataQueryFilter.parameterList.entrySet().stream().map(Map.Entry::getValue)
+                        .collect(Collectors.toList()));
+
+        try (PreparedStatement ps = connection.prepareStatement(queryBuilderStr)) {
+
+            int i = 1;
+            for (Map.Entry<String, Object> entry : dataQueryFilter.parameterList.entrySet()) {
+                Object value = entry.getValue();
+                ps.setObject(i, value);
+                i++;
+            }
+
+            try (ResultSet resultSet = ps.executeQuery()) {
+                while (resultSet.next()) {
+                    JsonNode jsonNode = objectMapper.readTree(resultSet.getString(1));
+
+                    JsonNode jsonResult = JsonHelper.parseNestedJsonStrings(jsonNode,
+                            objectMapper);
+
+                    Map<String, Object> item = objectMapper.readValue(
+                            objectMapper.writerWithDefaultPrettyPrinter().writeValueAsString(jsonResult),
+                            new TypeReference<Map<String, Object>>() {
+                            });
+
+                    data.add(item);
+                }
+            } catch (Exception e) {
+                throw e;
+            }
+        } catch (Exception e) {
+            throw e;
+        }
+
+        return data;
+
+    }
+
     public List<Map<String, Object>> getPartnerMappedColumns(Connection connection, List<DataFilter> dataFilters,
             Optional<List<String>> includeFields,
             Optional<List<String>> excludeFields, QueryMode queryMode) throws Exception {

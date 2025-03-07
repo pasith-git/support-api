@@ -91,4 +91,6 @@ public class ModelField {
         public static final String[] partnerMappedColumnFields = { "id", "partner_name", "column_name",
                         "mapped_column_name", "column_format_type", "column_format_value" };
 
+        public static final String[] inxTrxReqFields = { "trxno", "txamt" };
+
 }
