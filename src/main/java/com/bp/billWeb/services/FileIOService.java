@@ -16,7 +16,9 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.SQLException;
 import java.text.SimpleDateFormat;
+import java.time.Instant;
 import java.time.LocalDateTime;
+import java.time.OffsetDateTime;
 import java.time.ZoneId;
 import java.time.ZoneOffset;
 import java.time.ZonedDateTime;
@@ -44,17 +46,22 @@ import org.apache.poi.ss.usermodel.Row;
 import org.apache.poi.ss.usermodel.Sheet;
 import org.apache.poi.ss.usermodel.Workbook;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
 import com.bp.billWeb.exceptions.HttpException;
 import com.bp.billWeb.models.PartnerMappedColumn;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.opencsv.CSVReader;
 import com.opencsv.exceptions.CsvException;
 
 @Service
 public class FileIOService {
+
+    @Autowired
+    private ObjectMapper objectMapper;
 
     public void zipDirectory(String sourceDir, String destinationDir, String zipFileName) throws Exception {
         Path sourcePath = Paths.get(sourceDir);
@@ -233,6 +240,7 @@ public class FileIOService {
     public List<Map<String, Object>> getRowFromExcelFile(String excelFile,
             Map<String, List<PartnerMappedColumn>> mappingColumns) {
         List<Map<String, Object>> data = new ArrayList<>();
+        LocalDateTime now = LocalDateTime.now();
         try (FileInputStream fis = new FileInputStream(excelFile);
                 Workbook workbook = new XSSFWorkbook(fis)) {
 
@@ -246,19 +254,30 @@ public class FileIOService {
 
             for (Row row : sheet) {
                 Map<String, Object> item = new HashMap<>();
+                Map<String, Object> description = new HashMap<>();
+
                 if (row.getRowNum() == 0)
                     continue;
                 for (int i = 0; i < headers.size(); i++) {
-                    PartnerMappedColumn partnerMappedColumn = mappingColumns.get(headers.get(i).toLowerCase()).get(0);
+                    String key = headers.get(i).toLowerCase();
+                    PartnerMappedColumn partnerMappedColumn = mappingColumns.get(key).get(0);
                     Object value = getCellValue(row.getCell(i));
                     if (row.getCell(i).getCellType() == CellType.STRING) {
-                        value = parseValues(mappingColumns.get(headers.get(i).toLowerCase()), value);
+                        value = parseValues(mappingColumns.get(key), value, description);
+                    }
+
+                    if (!key.equals(partnerMappedColumn.getMappedColumnName())) {
+                        description.put("column_mapping",
+                                String.format("%s -> %s", key, partnerMappedColumn.getMappedColumnName()));
                     }
 
                     item.put(partnerMappedColumn.getMappedColumnName(), value);
+                    if (description.size() > 0) {
+                        item.put("description", this.objectMapper.writeValueAsString(description));
+                    }
                     item.put("file_name", Paths.get(excelFile).getFileName().toString());
-                    item.put("created_at", LocalDateTime.now());
-                    item.put("updated_at", LocalDateTime.now());
+                    item.put("created_at", now);
+                    item.put("updated_at", now);
                 }
                 /*
                  * item.put("svrcat", "01");
@@ -278,7 +297,7 @@ public class FileIOService {
     public List<Map<String, Object>> getRowFromCSVFile(String csvFile,
             Map<String, List<PartnerMappedColumn>> mappingColumns) {
         List<Map<String, Object>> resultList = new ArrayList<>();
-
+        LocalDateTime now = LocalDateTime.now();
         try (BufferedReader br = new BufferedReader(new FileReader(csvFile))) {
             String headerLine = br.readLine();
             if (headerLine == null)
@@ -291,21 +310,34 @@ public class FileIOService {
                 String[] values = line.split(",");
                 Map<String, Object> rowMap = new HashMap<>();
 
+                Map<String, Object> description = new HashMap<>();
+
                 for (int i = 0; i < headers.length; i++) {
                     String key = headers[i].trim().toLowerCase();
                     PartnerMappedColumn partnerMappedColumn = mappingColumns.get(key).get(0);
                     String value = values.length > 0 ? values[i].trim() : "";
                     if (!value.isBlank()) {
-                        value = (String) parseValues(mappingColumns.get(key), value);
+                        value = (String) parseValues(mappingColumns.get(key), value, description);
                         if (mappingColumns.containsKey(key)) {
+
+                            if (!key.equals(partnerMappedColumn.getMappedColumnName())) {
+                                description.put(
+                                        String.format("column_name_mapping_%s",
+                                                partnerMappedColumn.getMappedColumnName()),
+                                        String.format("%s -> %s", key, partnerMappedColumn.getMappedColumnName()));
+                            }
+
                             rowMap.put(partnerMappedColumn.getMappedColumnName(), parseValue(value));
                             rowMap.put("file_name", Paths.get(csvFile).getFileName().toString());
-                            rowMap.put("created_at", LocalDateTime.now());
-                            rowMap.put("updated_at", LocalDateTime.now());
+                            rowMap.put("created_at", now);
+                            rowMap.put("updated_at", now);
                         }
                     }
 
                 }
+
+                rowMap.put("description", this.objectMapper.writeValueAsString(description));
+
                 if (rowMap.size() > 0) {
                     resultList.add(rowMap);
                 }
@@ -317,7 +349,7 @@ public class FileIOService {
         return resultList;
     }
 
-    public Object parseValues(List<PartnerMappedColumn> columns, Object value) {
+    public Object parseValues(List<PartnerMappedColumn> columns, Object value, Map<String, Object> description) {
         for (PartnerMappedColumn partnerMappedColumn : columns) {
             try {
                 if (partnerMappedColumn.getColumnFormatType() != null) {
@@ -329,19 +361,30 @@ public class FileIOService {
                         LocalDateTime dateTime = LocalDateTime.parse((String) value, inputFormatter);
 
                         value = dateTime.format(outputFormatter);
-
+                        description.put(
+                                String.format("column_format_value_mapping_%s",
+                                        partnerMappedColumn.getMappedColumnName()),
+                                String.format("%s -> yyyy-MM-dd HH:mm:ss successful",
+                                        partnerMappedColumn.getColumnFormatValue()));
                         break;
                     }
                 }
             } catch (Exception e) {
-                ;
+                if (partnerMappedColumn.getColumnFormatType() != null) {
+                    if (partnerMappedColumn.getColumnFormatType().toLowerCase().equals("date")) {
+                        description.put(String.format("column_format_value_mapping_%s",
+                                partnerMappedColumn.getMappedColumnName()),
+                                String.format("%s -> yyyy-MM-dd HH:mm:ss failed",
+                                        partnerMappedColumn.getColumnFormatValue()));
+                    }
+                }
             }
-        }
 
+        }
         return value;
     }
 
-    public byte[] writeExcelByteArray(Workbook workbook, List<Map<String, Object>> dataList)
+    public byte[] writeExcelByteArray(Workbook workbook)
             throws Exception {
         try {
 
@@ -481,7 +524,7 @@ public class FileIOService {
         }
     }
 
-    public static void setCellValueDynamically(Cell cell, Object value) {
+    public void setCellValueDynamically(Cell cell, Object value) {
         if (value == null) {
             cell.setCellValue("");
         } else if (value instanceof Number) {

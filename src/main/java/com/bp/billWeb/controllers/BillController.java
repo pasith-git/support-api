@@ -1,7 +1,6 @@
 package com.bp.billWeb.controllers;
 
 import java.io.File;
-import java.math.BigDecimal;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
@@ -20,6 +19,10 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 import org.apache.commons.io.FileUtils;
+import org.apache.poi.ss.usermodel.Row;
+import org.apache.poi.ss.usermodel.Sheet;
+import org.apache.poi.ss.usermodel.Workbook;
+import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
@@ -32,8 +35,11 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
-
+import org.springframework.web.socket.WebSocketHandler;
+import org.springframework.web.socket.WebSocketSession;
+import com.bp.billWeb.Application;
 import com.bp.billWeb.builders.ResponseBuilder;
+import com.bp.billWeb.configs.AppPropertiesConfig;
 import com.bp.billWeb.connectors.HikariConnector;
 import com.bp.billWeb.dto.CreateComparisonDto;
 import com.bp.billWeb.dto.bill.DownloadTelecomZip;
@@ -44,16 +50,18 @@ import com.bp.billWeb.dto.billReconcile.CheckUploadedFileDto;
 import com.bp.billWeb.dto.billReconcile.MarkTelecomDto;
 import com.bp.billWeb.exceptions.HttpException;
 import com.bp.billWeb.filter.WithAuthentication;
+import com.bp.billWeb.handlers.CustomBinaryWebSocketHandler;
+import com.bp.billWeb.handlers.CustomTextWebSocketHandler;
 import com.bp.billWeb.helpers.query.DataFilter;
 import com.bp.billWeb.helpers.query.DataFormatTypeFilter;
 import com.bp.billWeb.helpers.query.DataOperatorTypeFilter;
 import com.bp.billWeb.helpers.query.DataTypeFilter;
+import com.bp.billWeb.helpers.query.SeperatorFilter;
 import com.bp.billWeb.models.PartnerMappedColumn;
 import com.bp.billWeb.models.QueryMode;
-import com.bp.billWeb.models.Reconcile;
-import com.bp.billWeb.services.BillService;
-import com.bp.billWeb.services.ExcelService;
-import com.bp.billWeb.services.FileIOService;
+import com.bp.billWeb.models.Session;
+import com.bp.billWeb.models.projectors.CheckPointProjector;
+import com.bp.billWeb.services.*;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.zaxxer.hikari.HikariDataSource;
@@ -67,10 +75,23 @@ import jakarta.validation.Valid;
 @Validated
 public class BillController {
 
+    private final WebSocketHandler customBinaryWebSocket;
+
+    private final BillPayInternalService billPayInternalService;
+
+    private final AuthController authController;
+
+    private final Application application;
+
+    private final AppPropertiesConfig appPropertiesConfig;
+
     private final Long MAX_FILE_SIZE = (long) 20 * 1024 * 1024;
 
     @Autowired
     private BillService billService;
+
+    @Autowired
+    private WebSocketSessionManagerService webSocketSessionManagerService;
 
     @Autowired
     private HikariConnector hikariConnector;
@@ -84,6 +105,207 @@ public class BillController {
     @Autowired
     private ObjectMapper objectMapper;
 
+    @Autowired
+    private CustomTextWebSocketHandler customTextWebSocketHandler;
+
+    @Autowired
+    private CustomBinaryWebSocketHandler customBinaryWebSocketHandler;
+
+    BillController(AppPropertiesConfig appPropertiesConfig, Application application, AuthController authController,
+            BillPayInternalService billPayInternalService, WebSocketHandler customBinaryWebSocket) {
+        this.appPropertiesConfig = appPropertiesConfig;
+        this.application = application;
+        this.authController = authController;
+        this.billPayInternalService = billPayInternalService;
+        this.customBinaryWebSocket = customBinaryWebSocket;
+    }
+
+    @PostMapping("/reconciles/check")
+    @WithAuthentication
+    public ResponseEntity<Map<String, Object>> check(HttpServletRequest request,
+            HttpServletResponse response, @Valid @RequestBody CreateComparisonDto inputDto,
+            @RequestParam(name = "partner_name", required = true) Optional<String> partnerName,
+            @RequestParam(name = "offset", required = false) Optional<String> offset,
+            @RequestParam(name = "limit", required = false) Optional<String> limit,
+            @RequestParam(name = "include_fields", required = false) Optional<List<String>> includeFields,
+            @RequestParam(name = "exclude_fields", required = false) Optional<List<String>> excludeFields)
+            throws Exception {
+
+        Session draftSession = request.getAttribute("activeSession") != null
+                ? Optional.of((Session) request.getAttribute("activeSession")).get()
+                : new Session();
+
+        CheckPointProjector activeSession = objectMapper.convertValue(draftSession,
+                new TypeReference<CheckPointProjector>() {
+                });
+
+        this.customBinaryWebSocketHandler.closeAllSessions();
+        this.customTextWebSocketHandler.closeAllSessions();
+
+        WebSocketSession dataSession = this.webSocketSessionManagerService.getSession("dataSession");
+
+        if (dataSession != null) {
+            if (dataSession.getAttributes().get("count") != null) {
+                dataSession.getAttributes().put("count", (int) dataSession.getAttributes().get("count") + 1);
+            } else {
+                dataSession.getAttributes().put("count", 0);
+            }
+        }
+
+        try {
+            if (partnerName.get().isEmpty()) {
+                throw new Exception("error");
+            }
+        } catch (Exception e) {
+            throw new HttpException("The partner name is not given",
+                    HttpStatus.BAD_REQUEST);
+        }
+
+        HikariDataSource dataSource = hikariConnector.connect();
+        Connection connection = null;
+        try {
+            connection = dataSource.getConnection();
+
+            List<DataFilter> dataFilters = new ArrayList<DataFilter>();
+
+            dataFilters.add(new DataFilter("partner_name", "itr.pvdid", DataTypeFilter.FILTER,
+                    DataOperatorTypeFilter.EQUAL,
+                    DataFormatTypeFilter.STRING,
+                    partnerName));
+
+            dataFilters.add(new DataFilter("txtime_between", "itr.txtime",
+                    DataTypeFilter.FILTER,
+                    DataOperatorTypeFilter.ANY,
+                    DataFormatTypeFilter.STRING, SeperatorFilter.AND,
+                    Optional.of(String.format("itr.txtime BETWEEN '%s' AND '%s'", inputDto.getStartDate(),
+                            inputDto.getEndDate()))));
+
+            List<Map<String, Object>> baseReconciles = this.billService.getComparedReconcile(connection,
+                    dataFilters,
+                    includeFields,
+                    excludeFields, new String[] {}, QueryMode.SPECIFIC);
+
+            int baseReconcileCount = baseReconciles.size();
+            int rowCount = 1;
+            double percentage = 0;
+
+            String[] columns = new String[] { "no", "trxno", "txtime", "cusid", "custype", "txamt", "pvdid", "res_code",
+                    "res_des" };
+
+            {
+
+                Map<String, Object> eventWebSocket = new HashMap<>();
+
+                int countWebSocketSession = 0;
+
+                if (dataSession != null) {
+                    countWebSocketSession = (int) dataSession.getAttributes().get("count");
+                }
+
+                eventWebSocket.put("name",
+                        String.format("checking%s", countWebSocketSession > 0 ? countWebSocketSession : ""));
+
+                try (Workbook workbook = new XSSFWorkbook();) {
+                    {
+                        if (baseReconciles.size() > 0) {
+                            Sheet sheet = workbook.createSheet("Matches");
+
+                            Row headerRow = sheet.createRow(0);
+                            for (int i = 0; i < columns.length; i++) {
+                                headerRow.createCell(i).setCellValue(columns[i]);
+                            }
+
+                            int rowNum = 1;
+                            int index = 0;
+                            for (Map<String, Object> data : baseReconciles) {
+                                Row row = sheet.createRow(rowNum++);
+                                if (index == 0) {
+                                    for (int i = 0; i < columns.length; i++) {
+                                        headerRow.createCell(i).setCellValue(columns[i]);
+                                        sheet.autoSizeColumn(i);
+                                    }
+                                }
+
+                                for (int i = 0; i < columns.length; i++) {
+                                    this.fileIOService.setCellValueDynamically(row.createCell(i),
+                                            !columns[i].equals("no") ? data.get(columns[i]) : index + 1);
+                                }
+
+                                index++;
+                                rowCount++;
+                                percentage = ((double) rowCount / baseReconcileCount) * 100;
+                                eventWebSocket.put("percentage", percentage >= 100 ? 99 : percentage);
+
+                                this.customTextWebSocketHandler
+                                        .sendTextMessageToUser(
+                                                webSocketSessionManagerService.getSession("dataSession"),
+                                                String.valueOf(this.objectMapper.writeValueAsString(eventWebSocket)));
+                            }
+
+                            byte[] excelBytes = this.fileIOService.writeExcelByteArray(workbook);
+
+                            eventWebSocket.put("percentage", 99);
+
+                            this.customTextWebSocketHandler
+                                    .sendTextMessageToUser(
+                                            webSocketSessionManagerService.getSession("dataSession"),
+                                            String.valueOf(this.objectMapper.writeValueAsString(eventWebSocket)));
+
+                            this.customBinaryWebSocketHandler
+                                    .sendBinaryMessageToUser(webSocketSessionManagerService.getSession("fileSession"),
+                                            excelBytes);
+
+                            eventWebSocket.put("percentage", 100);
+
+                            this.customTextWebSocketHandler
+                                    .sendTextMessageToUser(webSocketSessionManagerService.getSession("dataSession"),
+                                            String.valueOf(this.objectMapper.writeValueAsString(eventWebSocket)));
+
+                        }
+
+                    }
+
+                } catch (Exception e) {
+                    ;
+                }
+
+            }
+
+            return ResponseEntity.status(HttpStatus.OK).body(new ResponseBuilder()
+                    .setTimestamp()
+                    .setMethod(request.getMethod())
+                    .setPath(request.getRequestURI())
+                    .setStatus(HttpStatus.OK)
+                    .setMessage("Imported successfully")
+                    .getResponse());
+
+        } catch (
+
+        Exception e) {
+            System.out.println(e);
+            if (connection != null) {
+                try {
+                    connection.rollback();
+                    throw e;
+                } catch (SQLException rollbackEx) {
+                    rollbackEx.printStackTrace();
+                    throw e;
+                }
+            }
+            e.printStackTrace();
+            throw e;
+        } finally {
+            if (connection != null) {
+                try {
+                    connection.close();
+                } catch (SQLException closeEx) {
+                    closeEx.printStackTrace();
+                }
+            }
+        }
+
+    }
+
     @PostMapping("/reconciles/import-files")
     @WithAuthentication
     public ResponseEntity<Map<String, Object>> importFiles(HttpServletRequest request,
@@ -96,7 +318,26 @@ public class BillController {
             @RequestParam(name = "exclude_fields", required = false) Optional<List<String>> excludeFields)
             throws Exception {
 
+        Session draftSession = request.getAttribute("activeSession") != null
+                ? Optional.of((Session) request.getAttribute("activeSession")).get()
+                : new Session();
+
+        CheckPointProjector activeSession = objectMapper.convertValue(draftSession,
+                new TypeReference<CheckPointProjector>() {
+                });
+
         List<DataFilter> dataFilters = new ArrayList<DataFilter>();
+
+        WebSocketSession fileSession = webSocketSessionManagerService.getSession("fileComparingSessionId");
+        WebSocketSession dataSession = webSocketSessionManagerService.getSession("dataComparingSessionId");
+
+        if (fileSession != null) {
+            fileSession.getAttributes().put("fileComparingSessionId", activeSession.getUserId());
+        }
+
+        if (dataSession != null) {
+            dataSession.getAttributes().put("dataComparingSessionId", activeSession.getUserId());
+        }
 
         try {
             if (partnerName.get().isEmpty()) {
@@ -141,9 +382,9 @@ public class BillController {
                     Paths.get("C:\\Users\\Administrator\\Desktop\\rainny_workspace\\static\\imported-files",
                             partnerName.get().toLowerCase()).toFile() };
 
-            List<List<Map<String, Object>>> baseResult = new ArrayList<>();
-            List<List<Map<String, Object>>> result = new ArrayList<>();
-            List<List<Map<String, Object>>> duplicatedResult = new ArrayList<>();
+            List<List<Map<String, Object>>> baseImportedFileData = new ArrayList<>();
+            List<List<Map<String, Object>>> importedFileData = new ArrayList<>();
+            List<List<Map<String, Object>>> duplicatedImportedFileData = new ArrayList<>();
             Map<String, Object> telecomResult = new HashMap<>();
 
             for (int h = 0; h < folders.length; h++) {
@@ -172,32 +413,33 @@ public class BillController {
 
                 for (int i = 0; i < excelFiles.length; i++) {
                     if (excelFiles[i].getName().endsWith(".xlsx") || excelFiles[i].getName().endsWith(".xls")) {
-                        baseResult.add(
+                        baseImportedFileData.add(
                                 this.fileIOService.getRowFromExcelFile(excelFiles[i].getAbsolutePath(), mappingMap));
                     }
 
                     if (excelFiles[i].getName().endsWith(".csv")) {
-                        baseResult
+                        baseImportedFileData
                                 .add(this.fileIOService.getRowFromCSVFile(excelFiles[i].getAbsolutePath(), mappingMap));
                     }
                 }
 
-                for (int j = 0; j < baseResult.size(); j++) {
+                for (int j = 0; j < baseImportedFileData.size(); j++) {
                     Set<Map<String, Object>> seen = new HashSet<>();
                     List<Map<String, Object>> list = new ArrayList<>();
                     List<Map<String, Object>> duplicatedList = new ArrayList<>();
-                    for (Map<String, Object> row : baseResult.get(j)) {
+                    for (Map<String, Object> row : baseImportedFileData.get(j)) {
                         if (seen.contains(row)) {
                             row.put("status", "duplicated");
                             duplicatedList.add(row);
                         } else {
+                            row.put("is_matched", 1);
                             seen.add(row);
                         }
                         list.add(row);
                     }
 
-                    result.add(list);
-                    duplicatedResult.add(duplicatedList);
+                    importedFileData.add(list);
+                    duplicatedImportedFileData.add(duplicatedList);
 
                 }
 
@@ -209,157 +451,119 @@ public class BillController {
                                 .collect(Collectors.toList()));
 
                 columns.add("file_name");
+                columns.add("is_matched");
+                columns.add("description");
                 columns.add("status");
                 columns.add("created_at");
                 columns.add("updated_at");
 
                 this.fileIOService.insertBatch(connection, "tb_telecom_reconcile",
                         columns,
-                        result);
+                        importedFileData);
 
                 Map<String, Object> telecomItem = new HashMap<>();
 
                 telecomItem.put("partner_name", partnerName.get().toLowerCase());
-                telecomItem.put("total_length", baseResult.get(h).size());
-                telecomItem.put("duplicated_length", duplicatedResult.get(h).size());
+                telecomItem.put("total_length", baseImportedFileData.get(h).size());
+                telecomItem.put("duplicated_length", duplicatedImportedFileData.get(h).size());
                 telecomResult.put(folder.getName().toString(), telecomItem);
 
                 FileUtils.cleanDirectory(
                         Paths.get("C:\\Users\\Administrator\\Desktop\\rainny_workspace\\static\\imported-files",
                                 folder.getName().toString()).toFile());
 
+                FileUtils.cleanDirectory(
+                        Paths.get("C:\\Users\\Administrator\\Desktop\\rainny_workspace\\static\\finalize-files",
+                                folder.getName().toString()).toFile());
+
             }
 
-            return ResponseEntity.status(HttpStatus.OK).body(new ResponseBuilder()
-                    .setTimestamp()
-                    .setMethod(request.getMethod())
-                    .setPath(request.getRequestURI())
-                    .setStatus(HttpStatus.OK)
-                    .setData(telecomResult)
-                    .getResponse());
+            List<DataFilter> reconDataFilters = new ArrayList<>();
 
-        } catch (
+            Long baseCountReconcile = this.billService.getCountComparedReconcile(connection, reconDataFilters,
+                    Optional.of(List.of()),
+                    Optional.of(List.of()), new String[] {}, QueryMode.ALL);
 
-        Exception e) {
-            if (connection != null) {
-                try {
-                    connection.rollback();
-                    throw e;
-                } catch (SQLException rollbackEx) {
-                    rollbackEx.printStackTrace();
-                    throw e;
+            String queryCheckingMatchReconcile = "INNER JOIN tb_telecom_reconcile ttr ON ttr.trxno = itr.trxno AND itr.res_code != '00'";
+
+            List<Map<String, Object>> comparedReconcile = this.billService.getComparedReconcile(connection,
+                    reconDataFilters,
+                    Optional.of(List.of()),
+                    Optional.of(List.of()), new String[] { queryCheckingMatchReconcile }, QueryMode.ALL);
+
+            Long countComparedReconcile = this.billService.getCountComparedReconcile(connection, reconDataFilters,
+                    Optional.of(List.of()),
+                    Optional.of(List.of()), new String[] { queryCheckingMatchReconcile }, QueryMode.ALL);
+
+            double percentage = 0;
+
+            try (Workbook workbook = new XSSFWorkbook();) {
+
+                String[] columns = new String[] { "no", "trxno", "txtime", "cusid", "custype", "txamt", "pvdid",
+                        "res_code" };
+
+                {
+                    if (comparedReconcile.size() > 0) {
+                        Sheet sheet = workbook.createSheet("Matches");
+
+                        Row headerRow = sheet.createRow(0);
+                        for (int i = 0; i < columns.length; i++) {
+                            headerRow.createCell(i).setCellValue(columns[i]);
+                        }
+
+                        int rowNum = 1;
+                        int index = 0;
+                        int rowCount = 1;
+                        for (Map<String, Object> data : comparedReconcile) {
+                            Row row = sheet.createRow(rowNum++);
+                            for (int i = 0; i < columns.length; i++) {
+                                headerRow.createCell(i).setCellValue(columns[i]);
+                                this.fileIOService.setCellValueDynamically(row.createCell(i),
+                                        !columns[i].equals("no") ? data.get(columns[i]) : index + 1);
+                            }
+                            percentage = (rowCount / countComparedReconcile) * 100;
+
+                            Map<String, Object> eventWebSocket = new HashMap<>();
+                            eventWebSocket.put("name", "comparing");
+                            eventWebSocket.put("percentage", percentage);
+
+                            this.customTextWebSocketHandler
+                                    .sendTextMessageToUser(
+                                            webSocketSessionManagerService.getSession("dataComparingSessionId"),
+                                            String.valueOf(this.objectMapper.writeValueAsString(eventWebSocket)));
+                            index++;
+                        }
+
+                        for (int i = 0; i < columns.length; i++) {
+                            sheet.autoSizeColumn(i);
+                        }
+
+                        byte[] reconBytes = this.fileIOService.writeExcelByteArray(workbook);
+
+                        this.customBinaryWebSocketHandler
+                                .sendBinaryMessageToUser(
+                                        webSocketSessionManagerService.getSession("fileComparingSessionId"),
+                                        reconBytes);
+
+                    }
+
                 }
+
             }
-            e.printStackTrace();
-            throw e;
-        } finally {
-            if (connection != null) {
-                try {
-                    connection.close();
-                } catch (SQLException closeEx) {
-                    closeEx.printStackTrace();
-                }
-            }
-        }
-
-    }
-
-    @PostMapping("/reconciles/compare")
-    @WithAuthentication
-    public ResponseEntity<Map<String, Object>> compare(HttpServletRequest request,
-            HttpServletResponse response, @Valid @RequestBody CreateComparisonDto inputDto,
-            @RequestParam(name = "partner_name", required = true) Optional<String> partnerName,
-            @RequestParam(name = "offset", required = false) Optional<String> offset,
-            @RequestParam(name = "limit", required = false) Optional<String> limit,
-            @RequestParam(name = "include_fields", required = false) Optional<List<String>> includeFields,
-            @RequestParam(name = "exclude_fields", required = false) Optional<List<String>> excludeFields)
-            throws Exception {
-
-        try {
-            if (partnerName.get().isEmpty()) {
-                throw new Exception("error");
-            }
-        } catch (Exception e) {
-            throw new HttpException("The partner name is not given",
-                    HttpStatus.BAD_REQUEST);
-        }
-
-        HikariDataSource dataSource = hikariConnector.connect();
-        Connection connection = null;
-        try {
-            connection = dataSource.getConnection();
-
-            {
-                String sql = "INSERT INTO tb_inx_trx_req_comparison (SELECT * FROM inx_trx_req itr WHERE itr.pvdid = ? AND itr.txtime BETWEEN ? AND ?)";
-                int insertedRows = 0;
-                try (PreparedStatement cs = connection.prepareStatement(sql)) {
-
-                    cs.setObject(1, partnerName.get());
-                    cs.setObject(2, inputDto.getStartDate());
-                    cs.setObject(3, inputDto.getEndDate());
-
-                    insertedRows = cs.executeUpdate();
-
-                } catch (Exception e) {
-                    throw e;
-                }
-            }
-
-            List<DataFilter> dataFilters = new ArrayList<DataFilter>();
-
-            List<Map<String, Object>> baseComparisonReconciles = this.billService.getComparisonReconcile(connection,
-                    dataFilters,
-                    includeFields,
-                    excludeFields, QueryMode.SPECIFIC);
-
-            List<Reconcile> comparisonReconciles = this.objectMapper.convertValue(baseComparisonReconciles,
-                    new TypeReference<List<Reconcile>>() {
-
-                    }).stream().toList();
-
-            List<Map<String, Object>> baseTelecomReconciles = this.billService.getTelecomReconciles(connection,
-                    dataFilters,
-                    includeFields,
-                    excludeFields, QueryMode.SPECIFIC);
-
-            List<Reconcile> telecomReconciles = this.objectMapper.convertValue(baseTelecomReconciles,
-                    new TypeReference<List<Reconcile>>() {
-
-                    }).stream().toList();
-
-            Set<Integer> trxnoSet2 = comparisonReconciles.stream()
-                    .map(Reconcile::getTrxno)
-                    .collect(Collectors.toSet());
-
-            List<Reconcile> matches = telecomReconciles.stream()
-                    .filter(c -> trxnoSet2.contains(c.getTrxno()))
-                    .collect(Collectors.toList());
-
-            List<Reconcile> mismatches = telecomReconciles.stream()
-                    .filter(c -> !trxnoSet2.contains(c.getTrxno()))
-                    .collect(Collectors.toList());
 
             Map<String, Object> result = new LinkedHashMap<>();
 
+            int partnerReconcilelength = importedFileData.stream().mapToInt(List::size).sum();
+
             result.put("partner_name", partnerName.get());
-            result.put("telecom_bcel_reconcile_length", comparisonReconciles.size());
-            result.put("telecom_partner_reconcile_length", telecomReconciles.size());
-            result.put("telecom_match_length", matches.size());
-            result.put("telecom_mismatch_length", mismatches.size());
-            result.put("telecom_mismatch_amount",
-                    mismatches.stream().map(Reconcile::getTxamt).reduce(BigDecimal.ZERO, BigDecimal::add));
-            result.put("telecom_mismatch_result", mismatches);
-
-            {
-                String sql = "TRUNCATE TABLE tb_inx_trx_req_comparison";
-                try (PreparedStatement cs = connection.prepareStatement(sql)) {
-
-                    cs.execute();
-
-                } catch (Exception e) {
-                    throw e;
-                }
-            }
+            result.put("telecom_partner_reconcile_length", partnerReconcilelength);
+            result.put("telecom_mismatch_length", countComparedReconcile);
+            /*
+             * result.put("telecom_mismatch_amount",
+             * mismatches.stream().map(v -> new
+             * BigDecimal(v.get("txamt").toString())).reduce(BigDecimal.ZERO,
+             * BigDecimal::add));
+             */
 
             {
                 String sql = "TRUNCATE TABLE tb_telecom_reconcile";
@@ -383,7 +587,6 @@ public class BillController {
         } catch (
 
         Exception e) {
-            System.out.println(e);
             if (connection != null) {
                 try {
                     connection.rollback();

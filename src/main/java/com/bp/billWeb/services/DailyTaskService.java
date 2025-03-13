@@ -13,7 +13,5 @@ public class DailyTaskService {
         LocalDateTime now = LocalDateTime.now();
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
         String formattedDate = now.format(formatter);
-        System.out.println(formattedDate);
-        System.out.println("This task runs every second.");
     }
 }

@@ -26,25 +26,17 @@ public class CustomBinaryWebSocketHandler extends TextWebSocketHandler {
             throw new IllegalStateException("sessionManager is null");
         }
 
-        webSocketSessionManagerService.addSession("fileSessionId", session);
+        webSocketSessionManagerService.addSession("fileSession", session);
 
-        String sessionId = generateSessionId();
-
-        webSocketSessionManagerService.addSession(sessionId, session);
-
-        session.getAttributes().put("fileSessionId", sessionId);
-
-        System.out.println(session);
     }
 
     @Override
     public void afterConnectionClosed(WebSocketSession session, CloseStatus status) throws Exception {
         webSocketSessionManagerService.removeSession(session);
+        webSocketSessionManagerService.addSession("dataSession", session);
     }
 
     public void sendBinaryMessageToUser(WebSocketSession session, byte[] data) {
-
-        System.out.println(session);
 
         if (session != null && session.isOpen()) {
             synchronized (session) {
@@ -73,7 +65,6 @@ public class CustomBinaryWebSocketHandler extends TextWebSocketHandler {
         for (WebSocketSession session : this.webSocketSessionManagerService.getAllSessions().values()) {
             if (session.isOpen()) {
                 session.close(CloseStatus.NORMAL);
-                System.out.println("WebSocket closed: " + session.getId());
             }
         }
         this.webSocketSessionManagerService.getAllSessions().clear();

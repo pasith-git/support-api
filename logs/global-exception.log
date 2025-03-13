@@ -1,65 +1,109 @@
-2025-03-07 01:17:19.070 +00:00 ERROR 19192 --- [nio-8088-exec-6] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-07 02:30:33.314 +00:00 ERROR 19192 --- [nio-8088-exec-2] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: The partner name is not given
-2025-03-07 03:06:39.379 +00:00 ERROR 19192 --- [nio-8088-exec-3] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-07 03:44:56.583 +00:00 ERROR 19192 --- [nio-8088-exec-2] c.b.b.h.GlobalExceptionHandler           : java.sql.SQLTransientConnectionException: HikariPool-483 - Connection is not available, request timed out after 30009ms.
-2025-03-07 03:44:56.589 +00:00 ERROR 19192 --- [nio-8088-exec-2] c.b.b.h.GlobalExceptionHandler           : java.sql.SQLTransientConnectionException: HikariPool-483 - Connection is not available, request timed out after 30009ms.
-2025-03-07 03:46:40.367 +00:00 ERROR 19192 --- [nio-8088-exec-4] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: The partner name is not given
-2025-03-07 05:49:41.055 +00:00 ERROR 19192 --- [nio-8088-exec-3] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.HttpRequestMethodNotSupportedException: Request method 'GET' is not supported
-2025-03-07 05:49:43.998 +00:00 ERROR 19192 --- [nio-8088-exec-5] c.b.b.h.GlobalExceptionHandler           : org.springframework.http.converter.HttpMessageNotReadableException: Required request body is missing: public org.springframework.http.ResponseEntity<java.util.Map<java.lang.String, java.lang.Object>> com.bp.billWeb.controllers.BillController.compare(jakarta.servlet.http.HttpServletRequest,jakarta.servlet.http.HttpServletResponse,com.bp.billWeb.dto.CreateComparisonDto,java.util.Optional<java.lang.String>,java.util.Optional<java.lang.String>,java.util.Optional<java.util.List<java.lang.String>>,java.util.Optional<java.util.List<java.lang.String>>) throws java.lang.Exception
-2025-03-07 05:53:40.754 +00:00 ERROR 19192 --- [nio-8088-exec-7] c.b.b.h.GlobalExceptionHandler           : java.sql.SQLNonTransientConnectionException: (conn=5982463) Socket error
-2025-03-07 05:53:40.754 +00:00 ERROR 19192 --- [nio-8088-exec-7] c.b.b.h.GlobalExceptionHandler           : java.sql.SQLNonTransientConnectionException: (conn=5982463) Socket error
-2025-03-07 05:58:41.038 +00:00 ERROR 19192 --- [nio-8088-exec-2] c.b.b.h.GlobalExceptionHandler           : java.sql.SQLNonTransientConnectionException: (conn=5983178) Socket error
-2025-03-07 05:58:41.038 +00:00 ERROR 19192 --- [nio-8088-exec-2] c.b.b.h.GlobalExceptionHandler           : java.sql.SQLNonTransientConnectionException: (conn=5983178) Socket error
-2025-03-07 13:05:52.769 +07:00 ERROR 37472 --- [nio-8088-exec-2] c.b.b.h.GlobalExceptionHandler           : java.sql.SQLNonTransientConnectionException: (conn=5983526) Socket error
-2025-03-07 13:05:52.770 +07:00 ERROR 37472 --- [nio-8088-exec-2] c.b.b.h.GlobalExceptionHandler           : java.sql.SQLNonTransientConnectionException: (conn=5983526) Socket error
-2025-03-07 06:05:56.563 +00:00 ERROR 37472 --- [nio-8088-exec-2] c.b.b.h.GlobalExceptionHandler           : java.sql.SQLSyntaxErrorException: (conn=5983653) You have an error in your SQL syntax; check the manual that corresponds to your MariaDB server version for the right syntax to use near 'LEFT JOIN tb_telecom_reconcile ttr ON ttr.trxno = titrc.trxno' at line 1
-2025-03-07 06:05:56.564 +00:00 ERROR 37472 --- [nio-8088-exec-2] c.b.b.h.GlobalExceptionHandler           : java.sql.SQLSyntaxErrorException: (conn=5983653) You have an error in your SQL syntax; check the manual that corresponds to your MariaDB server version for the right syntax to use near 'LEFT JOIN tb_telecom_reconcile ttr ON ttr.trxno = titrc.trxno' at line 1
-2025-03-07 06:07:29.958 +00:00 ERROR 37472 --- [nio-8088-exec-3] c.b.b.h.GlobalExceptionHandler           : java.lang.ClassCastException: class java.lang.Integer cannot be cast to class java.lang.String (java.lang.Integer and java.lang.String are in module java.base of loader 'bootstrap')
-2025-03-07 06:09:11.233 +00:00 ERROR 37472 --- [nio-8088-exec-2] c.b.b.h.GlobalExceptionHandler           : java.lang.ClassCastException: class java.lang.Integer cannot be cast to class java.lang.String (java.lang.Integer and java.lang.String are in module java.base of loader 'bootstrap')
-2025-03-07 06:09:44.376 +00:00 ERROR 37472 --- [nio-8088-exec-2] c.b.b.h.GlobalExceptionHandler           : java.lang.ClassCastException: class java.lang.Integer cannot be cast to class java.lang.String (java.lang.Integer and java.lang.String are in module java.base of loader 'bootstrap')
-2025-03-07 06:10:08.415 +00:00 ERROR 37472 --- [nio-8088-exec-2] c.b.b.h.GlobalExceptionHandler           : java.lang.ClassCastException: class java.lang.Integer cannot be cast to class java.lang.String (java.lang.Integer and java.lang.String are in module java.base of loader 'bootstrap')
-2025-03-07 06:10:09.902 +00:00 ERROR 37472 --- [nio-8088-exec-3] c.b.b.h.GlobalExceptionHandler           : java.lang.ClassCastException: class java.lang.Integer cannot be cast to class java.lang.String (java.lang.Integer and java.lang.String are in module java.base of loader 'bootstrap')
-2025-03-07 06:10:34.178 +00:00 ERROR 37472 --- [nio-8088-exec-2] c.b.b.h.GlobalExceptionHandler           : jakarta.servlet.ServletException: Handler dispatch failed: java.lang.Error: Unresolved compilation problem: 
-	accurateReconciles cannot be resolved
+2025-03-13 02:24:10.605 +00:00 ERROR 20072 --- [nio-8088-exec-1] c.b.b.h.GlobalExceptionHandler           : java.sql.SQLSyntaxErrorException: (conn=6383359) Unknown column 'tpmc.partner_name' in 'where clause'
+2025-03-13 02:24:10.610 +00:00 ERROR 20072 --- [nio-8088-exec-1] c.b.b.h.GlobalExceptionHandler           : java.sql.SQLSyntaxErrorException: (conn=6383359) Unknown column 'tpmc.partner_name' in 'where clause'
+2025-03-13 02:43:35.784 +00:00 ERROR 20072 --- [nio-8088-exec-1] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
+2025-03-13 02:43:35.842 +00:00 ERROR 20072 --- [nio-8088-exec-3] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
+2025-03-13 02:43:35.979 +00:00 ERROR 20072 --- [nio-8088-exec-9] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
+2025-03-13 02:43:36.672 +00:00 ERROR 20072 --- [io-8088-exec-10] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
+2025-03-13 02:43:36.907 +00:00 ERROR 20072 --- [nio-8088-exec-2] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
+2025-03-13 02:43:36.960 +00:00 ERROR 20072 --- [nio-8088-exec-9] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
+2025-03-13 02:43:40.727 +00:00 ERROR 20072 --- [nio-8088-exec-3] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
+2025-03-13 02:43:40.782 +00:00 ERROR 20072 --- [nio-8088-exec-2] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
+2025-03-13 02:43:48.260 +00:00 ERROR 20072 --- [nio-8088-exec-7] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
+2025-03-13 02:43:48.306 +00:00 ERROR 20072 --- [nio-8088-exec-5] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
+2025-03-13 02:43:59.132 +00:00 ERROR 20072 --- [nio-8088-exec-5] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
+2025-03-13 02:43:59.297 +00:00 ERROR 20072 --- [io-8088-exec-10] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
+2025-03-13 02:43:59.341 +00:00 ERROR 20072 --- [nio-8088-exec-3] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
+2025-03-13 02:43:59.521 +00:00 ERROR 20072 --- [nio-8088-exec-1] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
+2025-03-13 02:43:59.711 +00:00 ERROR 20072 --- [nio-8088-exec-9] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
+2025-03-13 02:43:59.880 +00:00 ERROR 20072 --- [nio-8088-exec-5] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
+2025-03-13 02:44:00.050 +00:00 ERROR 20072 --- [nio-8088-exec-8] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
+2025-03-13 09:44:12.074 +07:00 ERROR 15880 --- [nio-8088-exec-7] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
+2025-03-13 09:44:12.234 +07:00 ERROR 15880 --- [nio-8088-exec-9] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
+2025-03-13 09:44:12.269 +07:00 ERROR 15880 --- [nio-8088-exec-4] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
+2025-03-13 09:44:12.286 +07:00 ERROR 15880 --- [nio-8088-exec-3] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
+2025-03-13 09:44:12.337 +07:00 ERROR 15880 --- [nio-8088-exec-1] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
+2025-03-13 09:44:12.482 +07:00 ERROR 15880 --- [nio-8088-exec-6] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
+2025-03-13 09:44:12.666 +07:00 ERROR 15880 --- [io-8088-exec-10] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
+2025-03-13 09:44:12.856 +07:00 ERROR 15880 --- [nio-8088-exec-5] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
+2025-03-13 09:44:13.039 +07:00 ERROR 15880 --- [nio-8088-exec-4] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
+2025-03-13 09:44:13.231 +07:00 ERROR 15880 --- [nio-8088-exec-1] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
+2025-03-13 09:44:13.421 +07:00 ERROR 15880 --- [nio-8088-exec-6] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
+2025-03-13 09:44:13.600 +07:00 ERROR 15880 --- [io-8088-exec-10] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
+2025-03-13 09:44:13.779 +07:00 ERROR 15880 --- [nio-8088-exec-5] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
+2025-03-13 09:44:13.950 +07:00 ERROR 15880 --- [nio-8088-exec-4] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
+2025-03-13 09:44:14.120 +07:00 ERROR 15880 --- [nio-8088-exec-1] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
+2025-03-13 09:44:14.298 +07:00 ERROR 15880 --- [nio-8088-exec-6] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
+2025-03-13 09:44:14.482 +07:00 ERROR 15880 --- [io-8088-exec-10] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
+2025-03-13 09:44:14.661 +07:00 ERROR 15880 --- [nio-8088-exec-5] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
+2025-03-13 09:44:15.884 +07:00 ERROR 15880 --- [nio-8088-exec-6] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
+2025-03-13 09:44:45.338 +07:00 ERROR 15880 --- [nio-8088-exec-2] c.b.b.h.GlobalExceptionHandler           : com.fasterxml.jackson.databind.exc.MismatchedInputException: Cannot deserialize value of type `java.util.LinkedHashMap<java.lang.String,java.lang.Object>` from Integer value (token `JsonToken.VALUE_NUMBER_INT`)
+ at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 1]
+2025-03-13 09:45:20.152 +07:00 ERROR 15880 --- [nio-8088-exec-6] c.b.b.h.GlobalExceptionHandler           : com.fasterxml.jackson.databind.exc.MismatchedInputException: Cannot deserialize value of type `java.util.LinkedHashMap<java.lang.String,java.lang.Object>` from Integer value (token `JsonToken.VALUE_NUMBER_INT`)
+ at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 1]
+2025-03-13 02:46:52.554 +00:00 ERROR 15880 --- [nio-8088-exec-7] c.b.b.h.GlobalExceptionHandler           : java.lang.ClassCastException: class java.lang.Integer cannot be cast to class java.lang.String (java.lang.Integer and java.lang.String are in module java.base of loader 'bootstrap')
+2025-03-13 02:48:34.682 +00:00 ERROR 15880 --- [nio-8088-exec-5] c.b.b.h.GlobalExceptionHandler           : java.lang.ClassCastException: class java.lang.Integer cannot be cast to class java.lang.String (java.lang.Integer and java.lang.String are in module java.base of loader 'bootstrap')
+2025-03-13 02:49:48.292 +00:00 ERROR 15880 --- [nio-8088-exec-5] c.b.b.h.GlobalExceptionHandler           : java.lang.ClassCastException: class java.lang.Integer cannot be cast to class java.lang.Long (java.lang.Integer and java.lang.Long are in module java.base of loader 'bootstrap')
+2025-03-13 03:14:54.889 +00:00 ERROR 15880 --- [nio-8088-exec-3] c.b.b.h.GlobalExceptionHandler           : jakarta.servlet.ServletException: Handler dispatch failed: java.lang.Error: Unresolved compilation problem: 
+	recon cannot be resolved to a variable
 
-2025-03-07 06:10:57.262 +00:00 ERROR 37472 --- [nio-8088-exec-4] c.b.b.h.GlobalExceptionHandler           : java.lang.ClassCastException: class java.lang.Integer cannot be cast to class java.lang.String (java.lang.Integer and java.lang.String are in module java.base of loader 'bootstrap')
-2025-03-07 06:11:22.177 +00:00 ERROR 37472 --- [nio-8088-exec-4] c.b.b.h.GlobalExceptionHandler           : java.lang.ClassCastException: class java.lang.Integer cannot be cast to class java.lang.String (java.lang.Integer and java.lang.String are in module java.base of loader 'bootstrap')
-2025-03-07 06:22:15.003 +00:00 ERROR 37472 --- [nio-8088-exec-2] c.b.b.h.GlobalExceptionHandler           : java.sql.SQLNonTransientConnectionException: (conn=5984464) Socket error
-2025-03-07 06:22:15.003 +00:00 ERROR 37472 --- [nio-8088-exec-2] c.b.b.h.GlobalExceptionHandler           : java.sql.SQLNonTransientConnectionException: (conn=5984464) Socket error
-2025-03-07 06:25:56.474 +00:00 ERROR 37472 --- [nio-8088-exec-2] c.b.b.h.GlobalExceptionHandler           : java.sql.SQLNonTransientConnectionException: (conn=5985403) Socket error
-2025-03-07 06:25:56.474 +00:00 ERROR 37472 --- [nio-8088-exec-2] c.b.b.h.GlobalExceptionHandler           : java.sql.SQLNonTransientConnectionException: (conn=5985403) Socket error
-2025-03-07 06:29:02.670 +00:00 ERROR 37472 --- [nio-8088-exec-2] c.b.b.h.GlobalExceptionHandler           : java.sql.SQLNonTransientConnectionException: (conn=5985420) Socket error
-2025-03-07 06:29:02.670 +00:00 ERROR 37472 --- [nio-8088-exec-2] c.b.b.h.GlobalExceptionHandler           : java.sql.SQLNonTransientConnectionException: (conn=5985420) Socket error
-2025-03-07 06:32:24.978 +00:00 ERROR 37472 --- [nio-8088-exec-2] c.b.b.h.GlobalExceptionHandler           : java.sql.SQLNonTransientConnectionException: (conn=5985606) Socket error
-2025-03-07 06:32:24.979 +00:00 ERROR 37472 --- [nio-8088-exec-2] c.b.b.h.GlobalExceptionHandler           : java.sql.SQLNonTransientConnectionException: (conn=5985606) Socket error
-2025-03-07 06:33:08.445 +00:00 ERROR 37472 --- [nio-8088-exec-2] c.b.b.h.GlobalExceptionHandler           : java.sql.SQLNonTransientConnectionException: (conn=5985787) Socket error
-2025-03-07 06:33:08.446 +00:00 ERROR 37472 --- [nio-8088-exec-2] c.b.b.h.GlobalExceptionHandler           : java.sql.SQLNonTransientConnectionException: (conn=5985787) Socket error
-2025-03-07 06:34:01.876 +00:00 ERROR 37472 --- [nio-8088-exec-2] c.b.b.h.GlobalExceptionHandler           : java.sql.SQLNonTransientConnectionException: (conn=5985892) Socket error
-2025-03-07 06:34:01.877 +00:00 ERROR 37472 --- [nio-8088-exec-2] c.b.b.h.GlobalExceptionHandler           : java.sql.SQLNonTransientConnectionException: (conn=5985892) Socket error
-2025-03-07 07:18:35.206 +00:00 ERROR 37472 --- [nio-8088-exec-8] c.b.b.h.GlobalExceptionHandler           : java.sql.SQLNonTransientConnectionException: (conn=5987243) Socket error
-2025-03-07 07:18:35.207 +00:00 ERROR 37472 --- [nio-8088-exec-8] c.b.b.h.GlobalExceptionHandler           : java.sql.SQLNonTransientConnectionException: (conn=5987243) Socket error
-2025-03-07 07:18:54.150 +00:00 ERROR 37472 --- [nio-8088-exec-4] c.b.b.h.GlobalExceptionHandler           : java.sql.SQLNonTransientConnectionException: (conn=5985951) Socket error
-2025-03-07 07:18:54.150 +00:00 ERROR 37472 --- [nio-8088-exec-4] c.b.b.h.GlobalExceptionHandler           : java.sql.SQLNonTransientConnectionException: (conn=5985951) Socket error
-2025-03-07 07:21:18.816 +00:00 ERROR 37472 --- [nio-8088-exec-2] c.b.b.h.GlobalExceptionHandler           : java.sql.SQLNonTransientConnectionException: (conn=5988321) Socket error
-2025-03-07 07:21:18.817 +00:00 ERROR 37472 --- [nio-8088-exec-2] c.b.b.h.GlobalExceptionHandler           : java.sql.SQLNonTransientConnectionException: (conn=5988321) Socket error
-2025-03-07 07:21:26.012 +00:00 ERROR 37472 --- [nio-8088-exec-2] c.b.b.h.GlobalExceptionHandler           : java.sql.SQLNonTransientConnectionException: (conn=5988521) Socket error
-2025-03-07 07:21:26.013 +00:00 ERROR 37472 --- [nio-8088-exec-2] c.b.b.h.GlobalExceptionHandler           : java.sql.SQLNonTransientConnectionException: (conn=5988521) Socket error
-2025-03-07 07:22:24.890 +00:00 ERROR 37472 --- [nio-8088-exec-4] c.b.b.h.GlobalExceptionHandler           : java.sql.SQLNonTransientConnectionException: (conn=5988545) Socket error
-2025-03-07 07:22:24.891 +00:00 ERROR 37472 --- [nio-8088-exec-4] c.b.b.h.GlobalExceptionHandler           : java.sql.SQLNonTransientConnectionException: (conn=5988545) Socket error
-2025-03-07 07:29:59.842 +00:00 ERROR 37472 --- [nio-8088-exec-2] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.context.request.async.AsyncRequestNotUsableException: ServletOutputStream failed to flush: java.nio.channels.ClosedChannelException
-2025-03-07 07:54:22.583 +00:00 ERROR 37472 --- [nio-8088-exec-4] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
-2025-03-07 08:11:12.726 +00:00 ERROR 37472 --- [nio-8088-exec-2] c.b.b.h.GlobalExceptionHandler           : org.springframework.beans.factory.BeanCreationException: Error creating bean with name 'defaultValidator' defined in class path resource [org/springframework/boot/autoconfigure/validation/ValidationAutoConfiguration.class]: org.springframework.boot.web.servlet.context.AnnotationConfigServletWebServerApplicationContext@2781f563 has been closed already
-2025-03-07 08:17:18.745 +00:00 ERROR 37472 --- [nio-8088-exec-3] c.b.b.h.GlobalExceptionHandler           : org.springframework.beans.factory.BeanCreationException: Error creating bean with name 'defaultValidator' defined in class path resource [org/springframework/boot/autoconfigure/validation/ValidationAutoConfiguration.class]: org.springframework.boot.web.servlet.context.AnnotationConfigServletWebServerApplicationContext@6183e772 has been closed already
-2025-03-07 08:48:20.346 +00:00 ERROR 37472 --- [nio-8088-exec-5] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.context.request.async.AsyncRequestNotUsableException: ServletOutputStream failed to flush: java.nio.channels.ClosedChannelException
-2025-03-07 09:18:22.596 +00:00 ERROR 37472 --- [nio-8088-exec-2] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.multipart.MaxUploadSizeExceededException: Maximum upload size exceeded
-2025-03-07 09:20:22.108 +00:00 ERROR 37472 --- [nio-8088-exec-2] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: The partner name is not given
-2025-03-07 09:21:06.955 +00:00 ERROR 37472 --- [nio-8088-exec-4] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: The partner name is not given
-2025-03-07 09:21:45.925 +00:00 ERROR 37472 --- [nio-8088-exec-2] c.b.b.h.GlobalExceptionHandler           : org.springframework.beans.factory.BeanCreationException: Error creating bean with name 'defaultValidator' defined in class path resource [org/springframework/boot/autoconfigure/validation/ValidationAutoConfiguration.class]: org.springframework.boot.web.servlet.context.AnnotationConfigServletWebServerApplicationContext@3d994f3d has been closed already
-2025-03-07 10:45:40.678 +00:00 ERROR 37472 --- [nio-8088-exec-5] c.b.b.h.GlobalExceptionHandler           : java.sql.SQLTransientConnectionException: HikariPool-438 - Connection is not available, request timed out after 30011ms.
-2025-03-07 10:45:40.678 +00:00 ERROR 37472 --- [nio-8088-exec-5] c.b.b.h.GlobalExceptionHandler           : java.sql.SQLTransientConnectionException: HikariPool-438 - Connection is not available, request timed out after 30011ms.
-2025-03-07 10:54:39.496 +00:00 ERROR 37472 --- [nio-8088-exec-2] c.b.b.h.GlobalExceptionHandler           : java.sql.SQLIntegrityConstraintViolationException: (conn=6005370) Duplicate entry '711767749' for key 'PRIMARY'
-2025-03-07 10:54:39.496 +00:00 ERROR 37472 --- [nio-8088-exec-2] c.b.b.h.GlobalExceptionHandler           : java.sql.SQLIntegrityConstraintViolationException: (conn=6005370) Duplicate entry '711767749' for key 'PRIMARY'
-2025-03-07 10:55:18.835 +00:00 ERROR 37472 --- [nio-8088-exec-9] c.b.b.h.GlobalExceptionHandler           : java.sql.SQLSyntaxErrorException: (conn=6005370) You have an error in your SQL syntax; check the manual that corresponds to your MariaDB server version for the right syntax to use near 'TRUNCATE TABLE tb_telecom_reconcile' at line 1
-2025-03-07 10:55:18.835 +00:00 ERROR 37472 --- [nio-8088-exec-9] c.b.b.h.GlobalExceptionHandler           : java.sql.SQLSyntaxErrorException: (conn=6005370) You have an error in your SQL syntax; check the manual that corresponds to your MariaDB server version for the right syntax to use near 'TRUNCATE TABLE tb_telecom_reconcile' at line 1
-2025-03-07 10:56:56.311 +00:00 ERROR 37472 --- [nio-8088-exec-3] c.b.b.h.GlobalExceptionHandler           : java.sql.SQLIntegrityConstraintViolationException: (conn=6005521) Duplicate entry '711767749' for key 'PRIMARY'
-2025-03-07 10:56:56.311 +00:00 ERROR 37472 --- [nio-8088-exec-3] c.b.b.h.GlobalExceptionHandler           : java.sql.SQLIntegrityConstraintViolationException: (conn=6005521) Duplicate entry '711767749' for key 'PRIMARY'
+2025-03-13 03:14:59.082 +00:00 ERROR 15880 --- [nio-8088-exec-4] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
+2025-03-13 03:14:59.264 +00:00 ERROR 15880 --- [nio-8088-exec-8] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
+2025-03-13 03:14:59.471 +00:00 ERROR 15880 --- [io-8088-exec-10] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
+2025-03-13 03:14:59.657 +00:00 ERROR 15880 --- [nio-8088-exec-2] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
+2025-03-13 03:14:59.706 +00:00 ERROR 15880 --- [nio-8088-exec-5] c.b.b.h.GlobalExceptionHandler           : jakarta.servlet.ServletException: Handler dispatch failed: java.lang.Error: Unresolved compilation problem: 
+	recon cannot be resolved to a variable
+
+2025-03-13 03:14:59.843 +00:00 ERROR 15880 --- [nio-8088-exec-3] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
+2025-03-13 03:15:00.029 +00:00 ERROR 15880 --- [nio-8088-exec-7] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
+2025-03-13 03:15:00.284 +00:00 ERROR 15880 --- [nio-8088-exec-9] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
+2025-03-13 03:15:00.479 +00:00 ERROR 15880 --- [nio-8088-exec-1] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
+2025-03-13 03:15:00.667 +00:00 ERROR 15880 --- [nio-8088-exec-5] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
+2025-03-13 03:15:00.855 +00:00 ERROR 15880 --- [nio-8088-exec-3] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
+2025-03-13 03:15:01.036 +00:00 ERROR 15880 --- [nio-8088-exec-7] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
+2025-03-13 03:15:01.253 +00:00 ERROR 15880 --- [nio-8088-exec-9] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
+2025-03-13 03:15:01.444 +00:00 ERROR 15880 --- [nio-8088-exec-1] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
+2025-03-13 03:15:01.627 +00:00 ERROR 15880 --- [nio-8088-exec-5] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
+2025-03-13 03:15:01.812 +00:00 ERROR 15880 --- [nio-8088-exec-3] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
+2025-03-13 03:15:02.030 +00:00 ERROR 15880 --- [nio-8088-exec-7] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
+2025-03-13 03:15:02.236 +00:00 ERROR 15880 --- [nio-8088-exec-9] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
+2025-03-13 03:15:02.420 +00:00 ERROR 15880 --- [nio-8088-exec-1] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
+2025-03-13 03:15:02.610 +00:00 ERROR 15880 --- [nio-8088-exec-5] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
+2025-03-13 03:15:02.796 +00:00 ERROR 15880 --- [nio-8088-exec-3] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
+2025-03-13 03:15:03.019 +00:00 ERROR 15880 --- [nio-8088-exec-7] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
+2025-03-13 03:15:03.196 +00:00 ERROR 15880 --- [nio-8088-exec-9] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
+2025-03-13 03:15:03.408 +00:00 ERROR 15880 --- [nio-8088-exec-1] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
+2025-03-13 03:15:03.614 +00:00 ERROR 15880 --- [nio-8088-exec-5] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
+2025-03-13 03:15:03.796 +00:00 ERROR 15880 --- [nio-8088-exec-3] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
+2025-03-13 03:15:03.977 +00:00 ERROR 15880 --- [nio-8088-exec-7] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
+2025-03-13 03:15:04.149 +00:00 ERROR 15880 --- [nio-8088-exec-9] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
+2025-03-13 03:15:04.328 +00:00 ERROR 15880 --- [nio-8088-exec-1] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
+2025-03-13 03:15:04.511 +00:00 ERROR 15880 --- [nio-8088-exec-5] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
+2025-03-13 03:15:04.696 +00:00 ERROR 15880 --- [nio-8088-exec-3] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
+2025-03-13 03:15:04.878 +00:00 ERROR 15880 --- [nio-8088-exec-7] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
+2025-03-13 03:15:05.061 +00:00 ERROR 15880 --- [nio-8088-exec-9] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
+2025-03-13 03:15:05.250 +00:00 ERROR 15880 --- [nio-8088-exec-1] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
+2025-03-13 03:15:05.445 +00:00 ERROR 15880 --- [nio-8088-exec-5] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
+2025-03-13 03:15:05.635 +00:00 ERROR 15880 --- [nio-8088-exec-3] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
+2025-03-13 03:15:05.818 +00:00 ERROR 15880 --- [nio-8088-exec-7] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
+2025-03-13 03:15:05.997 +00:00 ERROR 15880 --- [nio-8088-exec-9] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
+2025-03-13 03:15:06.172 +00:00 ERROR 15880 --- [nio-8088-exec-1] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
+2025-03-13 03:15:06.357 +00:00 ERROR 15880 --- [nio-8088-exec-5] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
+2025-03-13 03:15:06.544 +00:00 ERROR 15880 --- [nio-8088-exec-3] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
+2025-03-13 03:15:06.730 +00:00 ERROR 15880 --- [nio-8088-exec-7] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
+2025-03-13 03:15:06.914 +00:00 ERROR 15880 --- [nio-8088-exec-9] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
+2025-03-13 03:15:07.122 +00:00 ERROR 15880 --- [nio-8088-exec-1] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
+2025-03-13 03:15:07.354 +00:00 ERROR 15880 --- [nio-8088-exec-5] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
+2025-03-13 03:15:07.550 +00:00 ERROR 15880 --- [nio-8088-exec-3] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
+2025-03-13 03:15:07.744 +00:00 ERROR 15880 --- [nio-8088-exec-7] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
+2025-03-13 03:15:07.957 +00:00 ERROR 15880 --- [nio-8088-exec-9] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
+2025-03-13 03:15:08.152 +00:00 ERROR 15880 --- [nio-8088-exec-1] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
+2025-03-13 03:15:08.376 +00:00 ERROR 15880 --- [nio-8088-exec-5] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
+2025-03-13 03:15:08.564 +00:00 ERROR 15880 --- [nio-8088-exec-3] c.b.b.h.GlobalExceptionHandler           : com.bp.billWeb.exceptions.HttpException: Unauthorized
+2025-03-13 03:15:08.745 +00:00 ERROR 15880 --- [nio-8088-exec-7] c.b.b.h.GlobalExceptionHandler           : jakarta.servlet.ServletException: Handler dispatch failed: java.lang.Error: Unresolved compilation problem: 
+	recon cannot be resolved to a variable
+
+2025-03-13 04:07:27.285 +00:00 ERROR 22728 --- [nio-8088-exec-7] c.b.b.h.GlobalExceptionHandler           : org.springframework.web.context.request.async.AsyncRequestNotUsableException: ServletOutputStream failed to flush: java.nio.channels.ClosedChannelException
+2025-03-13 08:00:05.253 +00:00 ERROR 16192 --- [nio-8088-exec-6] c.b.b.h.GlobalExceptionHandler           : org.springframework.beans.factory.BeanCreationException: Error creating bean with name 'defaultValidator' defined in class path resource [org/springframework/boot/autoconfigure/validation/ValidationAutoConfiguration.class]: org.springframework.boot.web.servlet.context.AnnotationConfigServletWebServerApplicationContext@4eb9a5c5 has been closed already
+2025-03-13 08:18:28.027 +00:00 ERROR 6904 --- [nio-8088-exec-3] c.b.b.h.GlobalExceptionHandler           : org.springframework.beans.factory.BeanCreationException: Error creating bean with name 'defaultValidator' defined in class path resource [org/springframework/boot/autoconfigure/validation/ValidationAutoConfiguration.class]: org.springframework.boot.web.servlet.context.AnnotationConfigServletWebServerApplicationContext@e213c03 has been closed already
+2025-03-13 08:53:29.613 +00:00 ERROR 6904 --- [nio-8088-exec-3] c.b.b.h.GlobalExceptionHandler           : java.sql.SQLTransientConnectionException: HikariPool-30 - Connection is not available, request timed out after 30014ms.
+2025-03-13 08:53:29.613 +00:00 ERROR 6904 --- [nio-8088-exec-3] c.b.b.h.GlobalExceptionHandler           : java.sql.SQLTransientConnectionException: HikariPool-30 - Connection is not available, request timed out after 30014ms.

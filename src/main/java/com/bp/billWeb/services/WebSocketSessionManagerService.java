@@ -10,7 +10,6 @@ import org.springframework.web.socket.WebSocketSession;
 public class WebSocketSessionManagerService {
 
     private final ConcurrentMap<String, WebSocketSession> sessionMap = new ConcurrentHashMap<>();
-    
 
     public void addSession(String sessionId, WebSocketSession session) {
         sessionMap.put(sessionId, session);

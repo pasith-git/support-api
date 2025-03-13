@@ -1,12 +1,10 @@
 package com.bp.billWeb.handlers;
 
 import java.io.IOException;
-import java.nio.ByteBuffer;
 import java.util.UUID;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
-import org.springframework.web.socket.BinaryMessage;
 import org.springframework.web.socket.CloseStatus;
 import org.springframework.web.socket.TextMessage;
 import org.springframework.web.socket.WebSocketSession;
@@ -26,15 +24,8 @@ public class CustomTextWebSocketHandler extends TextWebSocketHandler {
 			throw new IllegalStateException("sessionManager is null");
 		}
 
-		webSocketSessionManagerService.addSession("dataSessionId", session);
+		webSocketSessionManagerService.addSession("dataSession", session);
 
-		String sessionId = generateSessionId();
-
-		webSocketSessionManagerService.addSession(sessionId, session);
-
-		session.getAttributes().put("dataSessionId", sessionId);
-
-		System.out.println(session);
 	}
 
 	@Override
@@ -43,9 +34,6 @@ public class CustomTextWebSocketHandler extends TextWebSocketHandler {
 	}
 
 	public void sendTextMessageToUser(WebSocketSession session, String data) {
-
-		System.out.println(session);
-
 		if (session != null && session.isOpen()) {
 			synchronized (session) {
 				try {
@@ -73,7 +61,6 @@ public class CustomTextWebSocketHandler extends TextWebSocketHandler {
 		for (WebSocketSession session : this.webSocketSessionManagerService.getAllSessions().values()) {
 			if (session.isOpen()) {
 				session.close(CloseStatus.NORMAL);
-				System.out.println("WebSocket closed: " + session.getId());
 			}
 		}
 		this.webSocketSessionManagerService.getAllSessions().clear();

@@ -1,13 +1,9 @@
 package com.bp.billWeb.controllers;
 
-import java.io.File;
-import java.math.BigDecimal;
-import java.math.RoundingMode;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.text.DecimalFormat;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -34,7 +30,6 @@ import com.bp.billWeb.connectors.HikariConnector;
 import com.bp.billWeb.filter.WithAuthentication;
 import com.bp.billWeb.handlers.CustomBinaryWebSocketHandler;
 import com.bp.billWeb.handlers.CustomTextWebSocketHandler;
-import com.bp.billWeb.models.QueryMode;
 import com.bp.billWeb.models.Session;
 import com.bp.billWeb.models.projectors.CheckPointProjector;
 import com.bp.billWeb.services.ExcelService;
@@ -289,7 +284,7 @@ public class TestController {
                 throw e;
             }
 
-            byte[] excelBytes = this.fileIOService.writeExcelByteArray(workbook, data);
+            byte[] excelBytes = this.fileIOService.writeExcelByteArray(workbook);
 
             this.customBinaryWebSocketHandler
                     .sendBinaryMessageToUser(webSocketSessionManagerService.getSession("fileSessionId"), excelBytes);
