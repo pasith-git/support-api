@@ -37,9 +37,11 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.socket.WebSocketHandler;
 import org.springframework.web.socket.WebSocketSession;
+
 import com.bp.billWeb.Application;
 import com.bp.billWeb.builders.ResponseBuilder;
 import com.bp.billWeb.configs.AppPropertiesConfig;
+import com.bp.billWeb.configs.BillPropertiesConfig;
 import com.bp.billWeb.connectors.HikariConnector;
 import com.bp.billWeb.dto.CreateComparisonDto;
 import com.bp.billWeb.dto.bill.DownloadTelecomZip;
@@ -61,7 +63,12 @@ import com.bp.billWeb.models.PartnerMappedColumn;
 import com.bp.billWeb.models.QueryMode;
 import com.bp.billWeb.models.Session;
 import com.bp.billWeb.models.projectors.CheckPointProjector;
-import com.bp.billWeb.services.*;
+import com.bp.billWeb.services.BillPayInternalService;
+import com.bp.billWeb.services.BillRegisterService;
+import com.bp.billWeb.services.BillService;
+import com.bp.billWeb.services.ExcelService;
+import com.bp.billWeb.services.FileIOService;
+import com.bp.billWeb.services.WebSocketSessionManagerService;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.zaxxer.hikari.HikariDataSource;
@@ -74,6 +81,10 @@ import jakarta.validation.Valid;
 @RequestMapping("${api-prefix}")
 @Validated
 public class BillController {
+
+    private final BillRegisterService billRegisterService;
+
+    private final BillPropertiesConfig billPropertiesConfig;
 
     private final WebSocketHandler customBinaryWebSocket;
 
@@ -112,14 +123,18 @@ public class BillController {
     private CustomBinaryWebSocketHandler customBinaryWebSocketHandler;
 
     BillController(AppPropertiesConfig appPropertiesConfig, Application application, AuthController authController,
-            BillPayInternalService billPayInternalService, WebSocketHandler customBinaryWebSocket) {
+            BillPayInternalService billPayInternalService, WebSocketHandler customBinaryWebSocket,
+            BillPropertiesConfig billPropertiesConfig, BillRegisterService billRegisterService) {
         this.appPropertiesConfig = appPropertiesConfig;
         this.application = application;
         this.authController = authController;
         this.billPayInternalService = billPayInternalService;
         this.customBinaryWebSocket = customBinaryWebSocket;
+        this.billPropertiesConfig = billPropertiesConfig;
+        this.billRegisterService = billRegisterService;
     }
 
+    @SuppressWarnings("unchecked")
     @PostMapping("/reconciles/check")
     @WithAuthentication
     public ResponseEntity<Map<String, Object>> check(HttpServletRequest request,
@@ -131,6 +146,26 @@ public class BillController {
             @RequestParam(name = "exclude_fields", required = false) Optional<List<String>> excludeFields)
             throws Exception {
 
+        WebSocketSession dataSession = this.webSocketSessionManagerService.getSession("dataSession");
+
+        Map<String, Object> attributes = dataSession.getAttributes();
+
+        int count = 0;
+
+        if (dataSession != null) {
+            count = attributes.containsKey("count") ? (int) attributes.get("count") + 1 : 1;
+            attributes.put("count", count);
+
+        }
+
+        attributes.put(String.format("checking_%s", count),
+                1);
+
+        this.customTextWebSocketHandler
+                .sendTextMessageToUser(
+                        webSocketSessionManagerService.getSession("dataSession"),
+                        String.valueOf(this.objectMapper.writeValueAsString(attributes)));
+
         Session draftSession = request.getAttribute("activeSession") != null
                 ? Optional.of((Session) request.getAttribute("activeSession")).get()
                 : new Session();
@@ -138,19 +173,6 @@ public class BillController {
         CheckPointProjector activeSession = objectMapper.convertValue(draftSession,
                 new TypeReference<CheckPointProjector>() {
                 });
-
-        this.customBinaryWebSocketHandler.closeAllSessions();
-        this.customTextWebSocketHandler.closeAllSessions();
-
-        WebSocketSession dataSession = this.webSocketSessionManagerService.getSession("dataSession");
-
-        if (dataSession != null) {
-            if (dataSession.getAttributes().get("count") != null) {
-                dataSession.getAttributes().put("count", (int) dataSession.getAttributes().get("count") + 1);
-            } else {
-                dataSession.getAttributes().put("count", 0);
-            }
-        }
 
         try {
             if (partnerName.get().isEmpty()) {
@@ -194,17 +216,6 @@ public class BillController {
 
             {
 
-                Map<String, Object> eventWebSocket = new HashMap<>();
-
-                int countWebSocketSession = 0;
-
-                if (dataSession != null) {
-                    countWebSocketSession = (int) dataSession.getAttributes().get("count");
-                }
-
-                eventWebSocket.put("name",
-                        String.format("checking%s", countWebSocketSession > 0 ? countWebSocketSession : ""));
-
                 try (Workbook workbook = new XSSFWorkbook();) {
                     {
                         if (baseReconciles.size() > 0) {
@@ -218,6 +229,12 @@ public class BillController {
                             int rowNum = 1;
                             int index = 0;
                             for (Map<String, Object> data : baseReconciles) {
+
+                                if (!dataSession.isOpen()) {
+                                    dataSession.close();
+                                    break;
+                                }
+
                                 Row row = sheet.createRow(rowNum++);
                                 if (index == 0) {
                                     for (int i = 0; i < columns.length; i++) {
@@ -234,32 +251,34 @@ public class BillController {
                                 index++;
                                 rowCount++;
                                 percentage = ((double) rowCount / baseReconcileCount) * 100;
-                                eventWebSocket.put("percentage", percentage >= 100 ? 99 : percentage);
+
+                                percentage = percentage >= 100 ? 99 : percentage;
+
+                            }
+
+                            if (dataSession.isOpen()) {
+                                byte[] excelBytes = this.fileIOService.writeExcelByteArray(workbook);
+
+                                attributes.put(String.format("checking_%s", count),
+                                        99);
 
                                 this.customTextWebSocketHandler
                                         .sendTextMessageToUser(
                                                 webSocketSessionManagerService.getSession("dataSession"),
-                                                String.valueOf(this.objectMapper.writeValueAsString(eventWebSocket)));
+                                                String.valueOf(this.objectMapper.writeValueAsString(attributes)));
+
+                                this.customBinaryWebSocketHandler
+                                        .sendBinaryMessageToUser(
+                                                webSocketSessionManagerService.getSession("fileSession"),
+                                                excelBytes);
+
+                                attributes.put(String.format("checking_%s", count),
+                                        100);
+
+                                this.customTextWebSocketHandler
+                                        .sendTextMessageToUser(webSocketSessionManagerService.getSession("dataSession"),
+                                                String.valueOf(this.objectMapper.writeValueAsString(attributes)));
                             }
-
-                            byte[] excelBytes = this.fileIOService.writeExcelByteArray(workbook);
-
-                            eventWebSocket.put("percentage", 99);
-
-                            this.customTextWebSocketHandler
-                                    .sendTextMessageToUser(
-                                            webSocketSessionManagerService.getSession("dataSession"),
-                                            String.valueOf(this.objectMapper.writeValueAsString(eventWebSocket)));
-
-                            this.customBinaryWebSocketHandler
-                                    .sendBinaryMessageToUser(webSocketSessionManagerService.getSession("fileSession"),
-                                            excelBytes);
-
-                            eventWebSocket.put("percentage", 100);
-
-                            this.customTextWebSocketHandler
-                                    .sendTextMessageToUser(webSocketSessionManagerService.getSession("dataSession"),
-                                            String.valueOf(this.objectMapper.writeValueAsString(eventWebSocket)));
 
                         }
 

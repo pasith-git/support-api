@@ -9,7 +9,6 @@ import org.springframework.web.socket.CloseStatus;
 import org.springframework.web.socket.TextMessage;
 import org.springframework.web.socket.WebSocketSession;
 import org.springframework.web.socket.handler.TextWebSocketHandler;
-
 import com.bp.billWeb.services.WebSocketSessionManagerService;
 
 @Component
@@ -30,10 +29,12 @@ public class CustomTextWebSocketHandler extends TextWebSocketHandler {
 
 	@Override
 	public void afterConnectionClosed(WebSocketSession session, CloseStatus status) throws Exception {
+		session.close(status);
 		webSocketSessionManagerService.removeSession(session);
 	}
 
 	public void sendTextMessageToUser(WebSocketSession session, String data) {
+
 		if (session != null && session.isOpen()) {
 			synchronized (session) {
 				try {

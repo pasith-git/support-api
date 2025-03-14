@@ -25,7 +25,6 @@ public class CustomBinaryWebSocketHandler extends TextWebSocketHandler {
         if (webSocketSessionManagerService == null) {
             throw new IllegalStateException("sessionManager is null");
         }
-
         webSocketSessionManagerService.addSession("fileSession", session);
 
     }
@@ -33,7 +32,6 @@ public class CustomBinaryWebSocketHandler extends TextWebSocketHandler {
     @Override
     public void afterConnectionClosed(WebSocketSession session, CloseStatus status) throws Exception {
         webSocketSessionManagerService.removeSession(session);
-        webSocketSessionManagerService.addSession("dataSession", session);
     }
 
     public void sendBinaryMessageToUser(WebSocketSession session, byte[] data) {
