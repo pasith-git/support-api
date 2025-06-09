@@ -1,0 +1,27 @@
+/* register a new user req http://localhost:8090/v1/auth/register */
+{
+    "username": "zomby",
+    "password": "Pth@41532363",
+    "providers": [
+        {
+            "db_link": "WATER",
+            "acct_no": "160120001010436001"
+        }
+    ],
+    "allow_ips": [
+        {
+            "ip_address": "10.0.10.86"
+        }
+    ],
+    "allow_pays": [
+        {
+            "service_code": "WATER",
+            "provider_code": "NAMPAPA_NAKHONELUANG"
+        },
+        {
+            "service_code": "ELECTRICT",
+            "provider_code": "EDL_VIENTIANE"
+        }
+    ]
+}
+

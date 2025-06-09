@@ -29,6 +29,41 @@
       "name": "upload-file-path",
       "type": "java.lang.String",
       "description": "A description for 'upload-file-path'"
+    },
+    {
+      "name": "cors.allowed.origin",
+      "type": "java.lang.String",
+      "description": "A description for 'cors.allowed.origin'"
+    },
+    {
+      "name": "app.active",
+      "type": "java.lang.String",
+      "description": "A description for 'app.active'"
+    },
+    {
+      "name": "app.unactive.message",
+      "type": "java.lang.String",
+      "description": "A description for 'app.unactive.message'"
+    },
+    {
+      "name": "app.rate-limit-tokens",
+      "type": "java.lang.String",
+      "description": "A description for 'app.rate-limit-tokens'"
+    },
+    {
+      "name": "app.refill-in-minutes",
+      "type": "java.lang.String",
+      "description": "A description for 'app.refill-in-minutes'"
+    },
+    {
+      "name": "app.refill-in-seconds",
+      "type": "java.lang.String",
+      "description": "A description for 'app.refill-in-seconds'"
+    },
+    {
+      "name": "spring.websocket.enabled",
+      "type": "java.lang.String",
+      "description": "A description for 'spring.websocket.enabled'"
     }
   ]
 }

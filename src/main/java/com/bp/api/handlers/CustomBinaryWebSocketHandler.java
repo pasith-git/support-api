@@ -1,0 +1,70 @@
+package com.bp.api.handlers;
+
+import java.io.IOException;
+import java.nio.ByteBuffer;
+import java.util.UUID;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Component;
+import org.springframework.web.socket.BinaryMessage;
+import org.springframework.web.socket.CloseStatus;
+import org.springframework.web.socket.TextMessage;
+import org.springframework.web.socket.WebSocketSession;
+import org.springframework.web.socket.handler.TextWebSocketHandler;
+
+import com.bp.api.services.WebSocketSessionManagerService;
+
+@Component
+public class CustomBinaryWebSocketHandler extends TextWebSocketHandler {
+
+    @Autowired
+    private WebSocketSessionManagerService webSocketSessionManagerService;
+
+    @Override
+    public void afterConnectionEstablished(WebSocketSession session) throws Exception {
+        if (webSocketSessionManagerService == null) {
+            throw new IllegalStateException("sessionManager is null");
+        }
+        webSocketSessionManagerService.addSession("fileSession", session);
+
+    }
+
+    @Override
+    public void afterConnectionClosed(WebSocketSession session, CloseStatus status) throws Exception {
+        webSocketSessionManagerService.removeSession(session);
+    }
+
+    public void sendBinaryMessageToUser(WebSocketSession session, byte[] data) throws Exception {
+
+        if (session != null && session.isOpen()) {
+            synchronized (session) {
+                try {
+                    session.sendMessage(new BinaryMessage(ByteBuffer.wrap(data)));
+                } catch (IOException e) {
+                    throw e;
+                }
+            }
+        }
+    }
+
+    private String generateSessionId() {
+        return UUID.randomUUID().toString();
+    }
+
+    public void sendMessageToAll(WebSocketSession session, String message) throws Exception {
+        try {
+            session.sendMessage(new TextMessage(message));
+        } catch (IOException e) {
+            throw e;
+        }
+    }
+
+    public void closeAllSessions() throws Exception {
+        for (WebSocketSession session : this.webSocketSessionManagerService.getAllSessions().values()) {
+            if (session.isOpen()) {
+                session.close(CloseStatus.NORMAL);
+            }
+        }
+        this.webSocketSessionManagerService.getAllSessions().clear();
+    }
+}
