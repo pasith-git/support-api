@@ -105,9 +105,7 @@ public class ModelField {
                         "RES_FCREF", "RES_REVERT", "RES_DATE", "REVERSE_FCCREF", "REVERTED", "REQ_USER", "REQ_DATA1",
                         "REQ_DATA2", "IBSDESCRIPTION" };
 
-        public static final String[] tbWsTxnLogFields = { "xref", "provider_code", "jrn_date",
-                        "consumer_no", "consumer_name", "offset_amt", "date_log",
-                        "statement_bill_no", "is_reverse" };
+        public static final String[] tbWsTxnLogFields = { "xref", "provider_code" };
 
         public static final String[] allowedIpFields = { "ip_address" };
 

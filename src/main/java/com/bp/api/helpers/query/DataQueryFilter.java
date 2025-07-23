@@ -40,7 +40,7 @@ public class DataQueryFilter {
                             resultValue = "STR_TO_DATE('?', '%H:%i:%s')";
                             break;
                         case STRING:
-                            resultValue = "'" + resultValue + "'";
+                            resultValue = "" + resultValue + "";
                             break;
                         default:
                             break;

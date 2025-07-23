@@ -118,7 +118,51 @@ public class QueryBuilder {
                 whereClauseStr,
                 groupByClauseStr, orderByClauseStr, limitStr, offsetStr).trim().replaceAll(" +", " ");
 
-
         return queryResult;
     }
+
+    public String buildOracle11g() {
+        if (this.tableName == null) {
+            throw new IllegalStateException("Table name is required.");
+        }
+
+        String selectClauseStr = this.selectClauses != null ? this.selectClauses : "*";
+        String tableName = this.tableName;
+
+        String whereClauseStr = this.whereClauses.size() > 0
+                ? " WHERE " + String.join(" ", this.whereClauses) + " "
+                : "";
+
+        String joinClauseStr = this.joinClauses.size() > 0
+                ? " " + String.join(" ", this.joinClauses) + " "
+                : "";
+
+        String orderByClauseStr = this.orderByClauses.size() > 0
+                ? " ORDER BY " + String.join(", ", this.orderByClauses)
+                : "";
+
+        String groupByClauseStr = this.groupByClauses.size() > 0
+                ? " GROUP BY " + String.join(" ", this.groupByClauses)
+                : "";
+
+        String baseQuery = String.format(
+                "SELECT %s FROM %s%s%s%s%s",
+                selectClauseStr,
+                tableName,
+                joinClauseStr,
+                whereClauseStr,
+                groupByClauseStr,
+                orderByClauseStr).trim().replaceAll(" +", " ");
+
+        if (limit != null || offset != null) {
+            int l = limit != null ? Integer.parseInt(limit.trim()) : Integer.MAX_VALUE;
+            int o = offset != null ? Integer.parseInt(offset.trim()) : 0;
+            return String.format(
+                    "SELECT * FROM (SELECT inner_query.*, ROWNUM rn FROM (%s) inner_query WHERE ROWNUM <= %d) WHERE rn > %d",
+                    baseQuery, l + o, o);
+        }
+
+        return baseQuery;
+    }
+
 }

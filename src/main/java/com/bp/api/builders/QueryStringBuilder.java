@@ -2,8 +2,12 @@ package com.bp.api.builders;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 
+import org.springframework.stereotype.Component;
+
+@Component
 public class QueryStringBuilder {
     public String prefix;
     public List<String> columnList;
@@ -115,5 +119,11 @@ public class QueryStringBuilder {
         }
         return String.format("IF(COUNT(%s.id) != NULL, JSON_ARRAYAGG(%s), JSON_ARRAY())", this.prefix,
                 String.join(", ", resultColumnList));
+    }
+
+    public String buildOracleJsonObject(Map<String, String> fields) {
+        return fields.entrySet().stream()
+                .map(e -> "'\"" + e.getKey() + "\":' || '\"' || " + e.getValue() + " || '\"'")
+                .collect(Collectors.joining(" || ',' || ", "'{' || ", " || '}'"));
     }
 }
