@@ -105,14 +105,19 @@ public class ModelField {
                         "RES_FCREF", "RES_REVERT", "RES_DATE", "REVERSE_FCCREF", "REVERTED", "REQ_USER", "REQ_DATA1",
                         "REQ_DATA2", "IBSDESCRIPTION" };
 
-        public static final String[] tbWsTxnLogFields = { "xref", "provider_code" };
+        public static final String[] tbWsTxnLogFields = { "xref", "fccref", "provider_code", "service_code", "txacc",
+                        "user_req", "is_reverse", "date_log", "txdesc", "txn_ccy", "txn_amt",
+                        "consumer_no",
+                        "offsetacc" };
+        public static final String[] tbServiceLogFields = { "xref", "action", "resp_desc", "resp_code", "char04",
+                        "consumer_no", "ex_source" };
 
         public static final String[] allowedIpFields = { "ip_address" };
 
         public static final String[] allowedPayFields = { "service_code", "provider_code" };
 
         public static final String[] providerFields = { "cod_inst_id", "provider_group",
-                        "acct_no", "acct_ccy", "acct_type", "connect_mode" };
+                        "acct_no", "acct_ccy", "acct_type", "connect_mode", "is_disabled" };
 
         public static final String[] apiKeyFields = { "id", "key_value", "user_id", "is_deleted", "created_at",
                         "updated_at" };
@@ -124,5 +129,26 @@ public class ModelField {
                         "source" };
 
         public static final String[] externalUserFields = { "username", "pwd", "role_id", "api_key" };
+
+        public static final String[] tblEdlServiceFields = { "provider_code", "schema_code", "db_link", "status" };
+
+        public static final String[] finLinkReconcileFields = { "provider_code", "offset_ccy", "data_date", "tran",
+                        "total_amt", "finlink_amt", "l_tran", "l_total_amt", "l_finlink_amt", "dr_account_no",
+                        "dr_account_name", "nostro_code", "lapass_amt" };
+
+        public static final String[] reverseMofLogFields = { "xref", "xref_rev", "txdesc", "ex_source", "resp_code",
+                        "resp_desc", "date_log", "user_rev", "action", "res" };
+
+        public static final String[] wipoFeeFields = { "xref", "consumer_no", "txn_fee_acc_dr", "total_fee_amt",
+                        "txn_fee_amt",
+                        "offset_fee_amt", "offset_fee_acc_cr", "resp_code", "resp_desc", "statement_bill_no", "jrn_no",
+                        "jrn_date", "record_date", "txn_desc", "type_fee", "status", "user_branch", "suspense_no" };
+
+        public static final String[] autoDebitFields = { "data_date", "account_number_cr", "auto_debit_amount",
+                        "core_amount", "company", "t_type", "tx_time" };
+
+        public static final String[] providerAccMappingFields = { "provider_code", "provider_acc", "provider_acc_ccy",
+                        "status", "min_amt", "provider_fee_acc", "provider_fee_type", "acct_type", "provider_fee_name",
+                        "date_create", "account_name", "max_amt", "provider_branch_code" };
 
 }

@@ -7,11 +7,43 @@ import com.bp.api.models.MappingNode;
 
 public class MappingHelper {
 
+    private static void processChildren(ResultSet rs, Map<String, Object> parentMap, MappingNode parentNode)
+            throws SQLException {
+        for (MappingNode child : parentNode.children) {
+            Object childId = rs.getObject(child.idField);
+
+            if (!parentMap.containsKey(child.fieldName)) {
+                if (child.isCollection) {
+                    parentMap.put(child.fieldName, new ArrayList<>());
+                } else {
+                    parentMap.put(child.fieldName, new LinkedHashMap<String, Object>());
+                }
+            }
+
+            if (childId == null)
+                continue;
+
+            Map<String, Object> childRow = extractRow(rs, child.alias, child.columns);
+
+            if (child.isCollection) {
+                List<Map<String, Object>> list = (List<Map<String, Object>>) parentMap.get(child.fieldName);
+
+                if (!list.contains(childRow)) {
+                    list.add(childRow);
+                    processChildren(rs, childRow, child);
+                }
+            } else {
+                parentMap.put(child.fieldName, childRow);
+                processChildren(rs, childRow, child);
+            }
+        }
+    }
+
     public static List<Map<String, Object>> mapResultSet(ResultSet rs, MappingNode root) throws SQLException {
         Map<Object, Map<String, Object>> rootMap = new LinkedHashMap<>();
 
         while (rs.next()) {
-            Object rootId = rs.getObject(root.idField);
+            Object rootId = root.idField != null ? rs.getObject(root.idField) : UUID.randomUUID();
 
             Map<String, Object> rootRow = rootMap.computeIfAbsent(rootId, id -> {
                 try {
@@ -30,29 +62,9 @@ public class MappingHelper {
                 }
             });
 
-            for (MappingNode child : root.children) {
-                Object childId = rs.getObject(child.idField);
-
-                // If childId is null, skip adding child data, but the empty list/object is
-                // already initialized above
-                if (childId == null)
-                    continue;
-
-                Map<String, Object> childRow = extractRow(rs, child.alias, child.columns);
-
-                if (child.isCollection) {
-                    List<Map<String, Object>> list = (List<Map<String, Object>>) rootRow.get(child.fieldName);
-                    if (!list.contains(childRow)) {
-                        list.add(childRow);
-                    }
-                } else {
-                    rootRow.put(child.fieldName, childRow);
-                }
-            }
+            processChildren(rs, rootRow, root);
         }
 
-        // After processing all rows, all parents will have empty list/object if no
-        // children found
         return new ArrayList<>(rootMap.values());
     }
 

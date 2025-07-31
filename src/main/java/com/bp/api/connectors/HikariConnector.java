@@ -31,12 +31,7 @@ public class HikariConnector {
 
     public HikariDataSource connectUatBpdr() {
         HikariConfig config = new HikariConfig();
-        config.setMaximumPoolSize(20);
-        config.setValidationTimeout(5000);
-        config.setMinimumIdle(5);
         config.setDriverClassName("oracle.jdbc.OracleDriver");
-        config.setIdleTimeout(600000);
-        config.setKeepaliveTime(30000);
         config.setJdbcUrl("jdbc:oracle:thin:@//10.2.17.20:1521/bpdr");
         config.setUsername("billapp");
         config.setPassword("billapp");
@@ -47,12 +42,7 @@ public class HikariConnector {
 
     public HikariDataSource connectProdBpdr() {
         HikariConfig config = new HikariConfig();
-        config.setMaximumPoolSize(20);
-        config.setValidationTimeout(5000);
-        config.setMinimumIdle(5);
         config.setDriverClassName("oracle.jdbc.OracleDriver");
-        config.setIdleTimeout(600000);
-        config.setKeepaliveTime(30000);
         config.setJdbcUrl("jdbc:oracle:thin:@//10.0.4.45:1522/bpaydb");
         config.setUsername("bpdb");
         config.setPassword("bpdb");
@@ -63,12 +53,7 @@ public class HikariConnector {
 
     public HikariDataSource connectBpw() {
         HikariConfig config = new HikariConfig();
-        config.setMaximumPoolSize(20);
-        config.setValidationTimeout(5000);
-        config.setMinimumIdle(5);
         config.setDriverClassName("oracle.jdbc.OracleDriver");
-        config.setIdleTimeout(600000);
-        config.setKeepaliveTime(30000);
         config.setJdbcUrl("jdbc:oracle:thin:@//10.0.4.46:1522/bpw");
         config.setUsername("bpay_web");
         config.setPassword("BillPayApp158");
@@ -79,12 +64,7 @@ public class HikariConnector {
 
     public HikariDataSource connectCardBPay() {
         HikariConfig config = new HikariConfig();
-        config.setMaximumPoolSize(20);
-        config.setValidationTimeout(5000);
-        config.setMinimumIdle(5);
         config.setDriverClassName("oracle.jdbc.OracleDriver");
-        config.setIdleTimeout(600000);
-        config.setKeepaliveTime(30000);
         config.setJdbcUrl("jdbc:oracle:thin:@//192.168.131.160:1521/cardbpay");
         config.setUsername("interconnex");
         config.setPassword("123");

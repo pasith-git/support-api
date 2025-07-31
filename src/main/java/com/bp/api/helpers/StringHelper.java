@@ -9,6 +9,11 @@ import java.util.Map;
 import java.util.stream.Collectors;
 
 public class StringHelper {
+
+    public static String generatePlaceholders(String _char, int count) {
+        return String.join(", ", java.util.Collections.nCopies(count, _char));
+    }
+
     public static String toQueryString(Map<String, Object> params) {
         return params.entrySet().stream()
                 .map(entry -> {

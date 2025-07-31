@@ -74,4 +74,10 @@ public class QueryStringBuilder2 {
         return condition ? inputStr : "";
     }
 
+    public String generateCustomColumns(String[] fields, String prefix) {
+        return Arrays.stream(fields)
+                .map(field -> prefix + "." + field + " AS " + prefix + "_" + field)
+                .collect(Collectors.joining(", "));
+    }
+
 }
